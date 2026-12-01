@@ -2,7 +2,7 @@
 name: build_linux
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 on:
   pull_request:
   push:
@@ -20,6 +20,9 @@ jobs:
         - os: ubuntu-26.04
           compiler: 'gcc'
           configure_options: ''
+        - os: ubuntu-26.04
+          compiler: 'gcc'
+          configure_options: 'CPPFLAGS=-D_GNU_SOURCE'
         - os: ubuntu-26.04-arm
           compiler: 'clang'
           configure_options: ''

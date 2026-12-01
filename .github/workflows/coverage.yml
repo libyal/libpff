@@ -2,7 +2,7 @@
 name: coverage
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 on:
   pull_request:
   push:
@@ -82,6 +82,10 @@ jobs:
           compiler: 'gcc'
           configure_options: '--enable-code-coverage --enable-wide-character-type CPPFLAGS=-DHAVE_MEMORY_TESTS=1'
           codecov_name: 'ubuntu-26.04-gcc-no-optimization'
+        - os: ubuntu-26.04
+          compiler: 'gcc'
+          configure_options: '--enable-code-coverage CPPFLAGS="-D_GNU_SOURCE -DHAVE_MEMORY_TESTS=1"'
+          codecov_name: 'ubuntu-26.04-gcc-no-optimization-gnu-source'
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
@@ -133,7 +137,7 @@ jobs:
       with:
         msystem: MINGW64
         update: true
-        install: autoconf automake curl git libtool make mingw-w64-x86_64-gcc mingw-w64-x86_64-gettext-runtime mingw-w64-x86_64-gettext-tools mingw-w64-x86_64-python3 mingw-w64-x86_64-zlib pkg-config
+        install: autoconf automake curl git libtool make mingw-w64-x86_64-gcc mingw-w64-x86_64-gettext-runtime mingw-w64-x86_64-gettext-tools mingw-w64-x86_64-python mingw-w64-x86_64-zlib pkg-config
     - name: Download test data
       shell: msys2 {0}
       run: |

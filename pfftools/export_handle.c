@@ -3314,7 +3314,7 @@ int export_handle_item_get_value_string_by_type(
 		}
 	}
 	if( libpff_record_set_free(
-	     &record_entry,
+	     &record_set,
 	     error ) != 1 )
 	{
 		libcerror_error_set(
@@ -7797,6 +7797,11 @@ int export_handle_get_attachment_filename(
 		 log_handle,
 		 "Saving attachment with filename: %" PRIs_SYSTEM "",
 		 long_filename );
+
+		/* The name consists of the "<index>_" prefix (name_index characters)
+		 * followed by the long filename (name_length characters)
+		 */
+		name_length += name_index;
 
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 		if( libcpath_path_get_sanitized_filename_wide(

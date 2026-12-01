@@ -77,7 +77,7 @@ int libpff_error_sprint(
  */
 int libpff_error_backtrace_fprint(
      libpff_error_t *error,
-      FILE *stream )
+     FILE *stream )
 {
 	int print_count = 0;
 

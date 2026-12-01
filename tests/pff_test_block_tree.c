@@ -46,14 +46,14 @@
 int pff_test_block_tree_initialize(
      void )
 {
-	libcerror_error_t *error          = NULL;
+	libcerror_error_t *error        = NULL;
 	libpff_block_tree_t *block_tree = NULL;
-	int result                        = 0;
+	int result                      = 0;
 
 #if defined( HAVE_PFF_TEST_MEMORY )
-	int number_of_malloc_fail_tests   = 2;
-	int number_of_memset_fail_tests   = 1;
-	int test_number                   = 0;
+	int number_of_malloc_fail_tests = 2;
+	int number_of_memset_fail_tests = 1;
+	int test_number                 = 0;
 #endif
 
 	/* Test block_tree initialization
