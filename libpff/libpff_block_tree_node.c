@@ -88,7 +88,7 @@ int libpff_block_tree_node_initialize(
 		return( -1 );
 	}
 	if( ( leaf_value_size == 0 )
-	 || ( leaf_value_size > ( SIZE_MAX / LIBPFF_BLOCK_TREE_NUMBER_OF_SUB_NODES ) ) )
+	 || ( leaf_value_size > ( (size64_t) UINT64_MAX / LIBPFF_BLOCK_TREE_NUMBER_OF_SUB_NODES ) ) )
 	{
 		libcerror_error_set(
 		 error,
@@ -137,7 +137,7 @@ int libpff_block_tree_node_initialize(
 
 	while( size > next_sub_node_size )
 	{
-		if( next_sub_node_size > ( SIZE_MAX / LIBPFF_BLOCK_TREE_NUMBER_OF_SUB_NODES ) )
+		if( next_sub_node_size > ( (size64_t) UINT64_MAX / LIBPFF_BLOCK_TREE_NUMBER_OF_SUB_NODES ) )
 		{
 			libcerror_error_set(
 			 error,

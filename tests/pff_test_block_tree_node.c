@@ -34,6 +34,7 @@
 #include "pff_test_unused.h"
 
 #include "../libpff/libpff_block_tree_node.h"
+#include "../libpff/libpff_definitions.h"
 
 #if defined( __GNUC__ ) && !defined( LIBPFF_DLL_IMPORT )
 
@@ -60,6 +61,44 @@ int pff_test_block_tree_node_initialize(
 	          0,
 	          1024,
 	          256,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	PFF_TEST_ASSERT_IS_NOT_NULL(
+	 "block_tree_node",
+	 block_tree_node );
+
+	PFF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libpff_block_tree_node_free(
+	          &block_tree_node,
+	          NULL,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	PFF_TEST_ASSERT_IS_NULL(
+	 "block_tree_node",
+	 block_tree_node );
+
+	PFF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libpff_block_tree_node_initialize(
+	          &block_tree_node,
+	          0,
+	          0x800000000ULL,
+	          0x4000,
 	          &error );
 
 	PFF_TEST_ASSERT_EQUAL_INT(
@@ -124,6 +163,120 @@ int pff_test_block_tree_node_initialize(
 	          &error );
 
 	block_tree_node = NULL;
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	PFF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libpff_block_tree_node_initialize(
+	          &block_tree_node,
+	          -1,
+	          1024,
+	          256,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	PFF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libpff_block_tree_node_initialize(
+	          &block_tree_node,
+	          0,
+	          0,
+	          256,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	PFF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libpff_block_tree_node_initialize(
+	          &block_tree_node,
+	          0,
+	          (size64_t) INT64_MAX + 1,
+	          256,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	PFF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libpff_block_tree_node_initialize(
+	          &block_tree_node,
+	          0,
+	          1024,
+	          0,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	PFF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libpff_block_tree_node_initialize(
+	          &block_tree_node,
+	          0,
+	          1024,
+	          ( (size64_t) UINT64_MAX / LIBPFF_BLOCK_TREE_NUMBER_OF_SUB_NODES ) + 1,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	PFF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libpff_block_tree_node_initialize(
+	          &block_tree_node,
+	          0,
+	          (size64_t) INT64_MAX,
+	          0x4000,
+	          &error );
 
 	PFF_TEST_ASSERT_EQUAL_INT(
 	 "result",

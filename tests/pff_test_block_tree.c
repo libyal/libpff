@@ -60,7 +60,7 @@ int pff_test_block_tree_initialize(
 	 */
 	result = libpff_block_tree_initialize(
 	          &block_tree,
-	          0x800000000UL,
+	          0x800000000ULL,
 	          0x4000,
 	          &error );
 
@@ -99,7 +99,7 @@ int pff_test_block_tree_initialize(
 	 */
 	result = libpff_block_tree_initialize(
 	          NULL,
-	          0x800000000UL,
+	          0x800000000ULL,
 	          0x4000,
 	          &error );
 
@@ -119,7 +119,7 @@ int pff_test_block_tree_initialize(
 
 	result = libpff_block_tree_initialize(
 	          &block_tree,
-	          0x800000000UL,
+	          0x800000000ULL,
 	          0x4000,
 	          &error );
 
@@ -149,7 +149,7 @@ int pff_test_block_tree_initialize(
 
 		result = libpff_block_tree_initialize(
 		          &block_tree,
-		          0x800000000UL,
+		          0x800000000ULL,
 		          0x4000,
 		          &error );
 
@@ -194,7 +194,7 @@ int pff_test_block_tree_initialize(
 
 		result = libpff_block_tree_initialize(
 		          &block_tree,
-		          0x800000000UL,
+		          0x800000000ULL,
 		          0x4000,
 		          &error );
 
@@ -304,7 +304,7 @@ int pff_test_block_tree_get_block_descriptor_by_offset(
 	 */
 	result = libpff_block_tree_initialize(
 	          &block_tree,
-	          0x800000000UL,
+	          0x800000000ULL,
 	          0x4000,
 	          &error );
 
@@ -458,7 +458,7 @@ int pff_test_block_tree_insert_block_descriptor_by_offset(
 	 */
 	result = libpff_block_tree_initialize(
 	          &block_tree,
-	          0x800000000UL,
+	          0x800000000ULL,
 	          0x4000,
 	          &error );
 
