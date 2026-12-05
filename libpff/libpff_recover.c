@@ -2490,7 +2490,9 @@ int libpff_recover_data_blocks(
 	off64_t page_block_offset               = 0;
 	size64_t block_size                     = 0;
 	size64_t data_block_size                = 0;
+	size64_t file_size                      = 0;
 	size64_t page_block_size                = 0;
+	size64_t scan_file_size                 = 0;
 	size_t block_buffer_offset              = 0;
 	size_t block_buffer_size_available      = 0;
 	size_t data_block_data_offset           = 0;
@@ -2570,6 +2572,37 @@ int libpff_recover_data_blocks(
 
 		return( -1 );
 	}
+	if( libbfio_handle_get_size(
+	     file_io_handle,
+	     &file_size,
+	     error ) != 1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+		 "%s: unable to retrieve file size.",
+		 function );
+
+		return( -1 );
+	}
+	scan_file_size = io_handle->file_size;
+
+	if( file_size < scan_file_size )
+	{
+		scan_file_size = file_size;
+	}
+	if( scan_file_size > (size64_t) INT64_MAX )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_VALUE_EXCEEDS_MAXIMUM,
+		 "%s: invalid file size value exceeds maximum.",
+		 function );
+
+		return( -1 );
+	}
 	/* Scan the unallocated page block list or all blocks for index nodes
 	 */
 	if( ( recovery_flags & LIBPFF_RECOVERY_FLAG_IGNORE_ALLOCATION_DATA ) == 0 )
@@ -2641,7 +2674,7 @@ int libpff_recover_data_blocks(
 		data_block_offset = -1;
 		page_block_offset = -1;
 
-		while( block_offset < (off64_t) io_handle->file_size )
+		while( block_offset < (off64_t) scan_file_size )
 		{
 			if( io_handle->abort != 0 )
 			{
@@ -2675,7 +2708,7 @@ int libpff_recover_data_blocks(
 					}
 					else
 					{
-						data_block_offset = (off64_t) io_handle->file_size;
+						data_block_offset = (off64_t) scan_file_size;
 						data_block_size   = 0;
 					}
 				}
@@ -2705,15 +2738,15 @@ int libpff_recover_data_blocks(
 					}
 					else
 					{
-						page_block_offset = (off64_t) io_handle->file_size;
+						page_block_offset = (off64_t) scan_file_size;
 						page_block_size   = 0;
 					}
 				}
 			}
 			if( ( recovery_flags & LIBPFF_RECOVERY_FLAG_IGNORE_ALLOCATION_DATA ) == 0 )
 			{
-				if( ( data_block_offset >= (off64_t) io_handle->file_size )
-				 && ( page_block_offset >= (off64_t) io_handle->file_size ) )
+				if( ( data_block_offset >= (off64_t) scan_file_size )
+				 && ( page_block_offset >= (off64_t) scan_file_size ) )
 				{
 					break;
 				}
@@ -2753,10 +2786,24 @@ int libpff_recover_data_blocks(
 				block_offset  = ( ( block_offset / scan_block_size ) + 1 ) * scan_block_size;
 				block_size   -= block_size % scan_block_size;
 			}
+			if( block_offset >= (off64_t) scan_file_size )
+			{
+				break;
+			}
+			if( block_size > (size64_t) ( (off64_t) scan_file_size - block_offset ) )
+			{
+				block_size = (size64_t) ( (off64_t) scan_file_size - block_offset );
+			}
 			if( block_size < scan_block_size )
 			{
-				block_offset += block_size;
-
+				if( block_size == 0 )
+				{
+					block_offset += scan_block_size;
+				}
+				else
+				{
+					block_offset += block_size;
+				}
 				continue;
 			}
 			while( block_size >= scan_block_size )
@@ -2784,7 +2831,7 @@ int libpff_recover_data_blocks(
 						 error,
 						 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 						 LIBCERROR_RUNTIME_ERROR_VALUE_MISSING,
-						 "%s: unable to recover index node at offset: %" PRIi64 ".\n",
+						 "%s: unable to recover index node at offset: %" PRIi64 ".",
 						 function,
 						 block_offset );
 
@@ -4171,6 +4218,16 @@ int libpff_recover_analyze_local_descriptors(
 #endif
 				node_entry_data += 8;
 			}
+#if defined( HAVE_DEBUG_OUTPUT )
+			if( libcnotify_verbose != 0 )
+			{
+				libcnotify_printf(
+				 "%s: local descriptor entry: %" PRIu16 " local descriptors identifier\t: %" PRIu64 "\n",
+				 function,
+				 entry_index,
+				 local_descriptor_value_local_descriptors_identifier );
+			}
+#endif
 			/* Ignore local descriptor values without a data identifier
 			 */
 			if( local_descriptor_value_data_identifier == 0 )

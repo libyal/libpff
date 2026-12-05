@@ -159,7 +159,7 @@ int libpff_multi_value_get_number_of_values(
      libcerror_error_t **error )
 {
 	libpff_internal_multi_value_t *internal_multi_value = NULL;
-	static char *function                               = "libpff_multi_value_get_number_of_entries";
+	static char *function                               = "libpff_multi_value_get_number_of_values";
 
 	if( multi_value == NULL )
 	{
@@ -240,6 +240,28 @@ int libpff_multi_value_get_value(
 
 		return( -1 );
 	}
+	if( value_data == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
+		 "%s: invalid value data.",
+		 function );
+
+		return( -1 );
+	}
+	if( value_data_size == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
+		 "%s: invalid value data size.",
+		 function );
+
+		return( -1 );
+	}
 	if( ( value_index < 0 )
 	 || ( value_index >= (int) internal_multi_value->number_of_values ) )
 	{
@@ -276,8 +298,8 @@ int libpff_multi_value_get_value(
 
 		return( -1 );
 	}
-	if( ( ( size_t ) value_offset > internal_multi_value->value_data_size )
-	 || ( ( size_t ) internal_multi_value->value_size[ value_index ] > ( internal_multi_value->value_data_size - ( size_t ) value_offset ) ) )
+	if( ( (size_t) value_offset > internal_multi_value->value_data_size )
+	 || ( (size_t) internal_multi_value->value_size[ value_index ] > ( internal_multi_value->value_data_size - (size_t) value_offset ) ) )
 	{
 		libcerror_error_set(
 		 error,

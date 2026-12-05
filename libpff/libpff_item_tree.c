@@ -1015,6 +1015,12 @@ int libpff_item_tree_create_node_from_descriptor_index_node(
 				 entry_index,
 				 sub_node_offset,
 				 sub_node_offset );
+
+				libcnotify_printf(
+				 "%s: node entry: %" PRIu16 " sub node back pointer\t: %" PRIu64 "\n",
+				 function,
+				 entry_index,
+				 sub_node_back_pointer );
 			}
 #endif /* defined( HAVE_DEBUG_OUTPUT ) */
 

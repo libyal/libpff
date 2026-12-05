@@ -982,6 +982,14 @@ int libpff_deflate_read_data_header(
 		byte_stream_copy_to_uint32_big_endian(
 		 &( compressed_data[ 2 ] ),
 		 preset_dictionary_identifier );
+
+		if( libcnotify_verbose != 0 )
+		{
+			libcnotify_printf(
+			 "%s: preset dictionary identifier\t\t: 0x%08" PRIx32 "\n",
+			 function,
+			 preset_dictionary_identifier );
+		}
 #endif
 		safe_offset += 4;
 	}

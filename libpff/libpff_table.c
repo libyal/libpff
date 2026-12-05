@@ -3379,36 +3379,37 @@ on_error:
 	return( -1 );
 }
 
-/* Reads the record entries
+/* Recursively reads the record entries while tracking visited references
  * Returns 1 if successful or -1 on error
  */
-int libpff_table_read_record_entries(
-     libpff_table_t *table,
-     libcdata_array_t *record_entries_references_array,
-     uint8_t record_entries_level,
-     uint8_t record_entry_identifier_size,
-     uint32_t record_entries_reference,
-     libpff_io_handle_t *io_handle,
-     libbfio_handle_t *file_io_handle,
-     int recursion_depth,
-     libcerror_error_t **error )
+static int libpff_table_read_record_entries_recursive(
+            libpff_table_t *table,
+            libcdata_array_t *record_entries_references_array,
+            libcdata_range_list_t *visited_references_list,
+            uint8_t record_entries_level,
+            uint8_t record_entry_identifier_size,
+            uint32_t record_entries_reference,
+            libpff_io_handle_t *io_handle,
+            libbfio_handle_t *file_io_handle,
+            int recursion_depth,
+            libcerror_error_t **error )
 {
 	libpff_reference_descriptor_t *reference_descriptor = NULL;
 	uint8_t *record_entries_data                        = NULL;
 	uint8_t *record_entry_data                          = NULL;
-	static char *function                               = "libpff_table_read_record_entries";
+	static char *function                               = "libpff_table_read_record_entries_recursive";
 	size_t number_of_record_entries                     = 0;
 	size_t record_entries_data_size                     = 0;
 	size_t record_entry_size                            = 0;
 	uint32_t sub_record_entries_reference               = 0;
 	int record_entry_index                              = 0;
+	int result                                          = 0;
 
 #if defined( HAVE_DEBUG_OUTPUT )
 	system_character_t guid_string[ 48 ];
 
 	libfguid_identifier_t *guid                         = NULL;
 	uint64_t record_entry_identifier                    = 0;
-	int result                                          = 0;
 #endif
 
 	if( table == NULL )
@@ -3418,6 +3419,28 @@ int libpff_table_read_record_entries(
 		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
 		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
 		 "%s: invalid table.",
+		 function );
+
+		return( -1 );
+	}
+	if( record_entries_references_array == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
+		 "%s: invalid record entries references array.",
+		 function );
+
+		return( -1 );
+	}
+	if( visited_references_list == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
+		 "%s: invalid visited references list.",
 		 function );
 
 		return( -1 );
@@ -3496,6 +3519,55 @@ int libpff_table_read_record_entries(
 		 "%s: unsupported record entries reference: 0x%08" PRIx32 " (0x%08" PRIx32 ").",
 		 function,
 		 record_entries_reference & 0x0000001fUL,
+		 record_entries_reference );
+
+		goto on_error;
+	}
+	result = libcdata_range_list_range_is_present(
+	          visited_references_list,
+	          (uint64_t) record_entries_reference,
+	          1,
+	          error );
+
+	if( result == -1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+		 "%s: unable to determine if record entries reference: 0x%08" PRIx32 " was already visited.",
+		 function,
+		 record_entries_reference );
+
+		goto on_error;
+	}
+	else if( result != 0 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_UNSUPPORTED_VALUE,
+		 "%s: record entries reference: 0x%08" PRIx32 " already visited.",
+		 function,
+		 record_entries_reference );
+
+		goto on_error;
+	}
+	if( libcdata_range_list_insert_range(
+	     visited_references_list,
+	     (uint64_t) record_entries_reference,
+	     1,
+	     NULL,
+	     NULL,
+	     NULL,
+	     error ) != 1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_APPEND_FAILED,
+		 "%s: unable to insert record entries reference: 0x%08" PRIx32 " into visited references list.",
+		 function,
 		 record_entries_reference );
 
 		goto on_error;
@@ -3733,9 +3805,10 @@ int libpff_table_read_record_entries(
 
 				goto on_error;
 			}
-			if( libpff_table_read_record_entries(
+			if( libpff_table_read_record_entries_recursive(
 			     table,
 			     record_entries_references_array,
+			     visited_references_list,
 			     record_entries_level - 1,
 			     record_entry_identifier_size,
 			     sub_record_entries_reference,
@@ -3791,6 +3864,84 @@ on_error:
 		libcdata_array_empty(
 		 record_entries_references_array,
 		 (int (*)(intptr_t **, libcerror_error_t **)) &libpff_reference_descriptor_free,
+		 NULL );
+	}
+	return( -1 );
+}
+
+/* Reads the record entries
+ * Returns 1 if successful or -1 on error
+ */
+int libpff_table_read_record_entries(
+     libpff_table_t *table,
+     libcdata_array_t *record_entries_references_array,
+     uint8_t record_entries_level,
+     uint8_t record_entry_identifier_size,
+     uint32_t record_entries_reference,
+     libpff_io_handle_t *io_handle,
+     libbfio_handle_t *file_io_handle,
+     int recursion_depth,
+     libcerror_error_t **error )
+{
+	libcdata_range_list_t *visited_references_list = NULL;
+	static char *function                          = "libpff_table_read_record_entries";
+
+	if( libcdata_range_list_initialize(
+	     &visited_references_list,
+	     error ) != 1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_INITIALIZE_FAILED,
+		 "%s: unable to create visited references list.",
+		 function );
+
+		goto on_error;
+	}
+	if( libpff_table_read_record_entries_recursive(
+	     table,
+	     record_entries_references_array,
+	     visited_references_list,
+	     record_entries_level,
+	     record_entry_identifier_size,
+	     record_entries_reference,
+	     io_handle,
+	     file_io_handle,
+	     recursion_depth,
+	     error ) != 1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_IO,
+		 LIBCERROR_IO_ERROR_READ_FAILED,
+		 "%s: unable to read record entries.",
+		 function );
+
+		goto on_error;
+	}
+	if( libcdata_range_list_free(
+	     &visited_references_list,
+	     NULL,
+	     error ) != 1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_FINALIZE_FAILED,
+		 "%s: unable to free visited references list.",
+		 function );
+
+		goto on_error;
+	}
+	return( 1 );
+
+on_error:
+	if( visited_references_list != NULL )
+	{
+		libcdata_range_list_free(
+		 &visited_references_list,
+		 NULL,
 		 NULL );
 	}
 	return( -1 );

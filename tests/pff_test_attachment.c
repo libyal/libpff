@@ -27,6 +27,7 @@
 #include <stdlib.h>
 #endif
 
+#include "pff_test_libbfio.h"
 #include "pff_test_libcerror.h"
 #include "pff_test_libpff.h"
 #include "pff_test_macros.h"
@@ -34,6 +35,7 @@
 #include "pff_test_unused.h"
 
 #include "../libpff/libpff_attachment.h"
+#include "../libpff/libpff_definitions.h"
 #include "../libpff/libpff_io_handle.h"
 #include "../libpff/libpff_item.h"
 #include "../libpff/libpff_item_descriptor.h"
@@ -190,6 +192,203 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libpff_attachment_data_read_buffer, seek_offset, get_data_file_io_handle and get_item functions
+ * Returns 1 if successful or 0 if not
+ */
+int pff_test_attachment_data_and_item(
+     libpff_item_t *attachment )
+{
+	uint8_t buffer[ 16 ];
+
+	libbfio_handle_t *file_io_handle = NULL;
+	libcerror_error_t *error         = NULL;
+	libpff_item_t *attached_item     = NULL;
+	off64_t offset                   = 0;
+	ssize_t read_count               = 0;
+	int result                       = 0;
+
+	/* Test data_read_buffer error cases
+	 */
+	read_count = libpff_attachment_data_read_buffer(
+	              NULL,
+	              buffer,
+	              16,
+	              &error );
+
+	PFF_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	PFF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	read_count = libpff_attachment_data_read_buffer(
+	              attachment,
+	              NULL,
+	              16,
+	              &error );
+
+	PFF_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	PFF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test data_seek_offset error cases
+	 */
+	offset = libpff_attachment_data_seek_offset(
+	          NULL,
+	          0,
+	          SEEK_SET,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT64(
+	 "offset",
+	 (int64_t) offset,
+	 (int64_t) -1 );
+
+	PFF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	offset = libpff_attachment_data_seek_offset(
+	          attachment,
+	          0,
+	          SEEK_SET,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT64(
+	 "offset",
+	 (int64_t) offset,
+	 (int64_t) -1 );
+
+	PFF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test get_data_file_io_handle error cases
+	 */
+	result = libpff_attachment_get_data_file_io_handle(
+	          NULL,
+	          &file_io_handle,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	PFF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libpff_attachment_get_data_file_io_handle(
+	          attachment,
+	          NULL,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	PFF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test get_item error cases
+	 */
+	result = libpff_attachment_get_item(
+	          NULL,
+	          &attached_item,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	PFF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libpff_attachment_get_item(
+	          attachment,
+	          NULL,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	PFF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test non-attachment item type
+	 */
+	( (libpff_internal_item_t *) attachment )->type = LIBPFF_ITEM_TYPE_FOLDER;
+
+	result = libpff_attachment_get_item(
+	          attachment,
+	          &attached_item,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	PFF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	( (libpff_internal_item_t *) attachment )->type = LIBPFF_ITEM_TYPE_ATTACHMENT;
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBPFF_DLL_IMPORT ) */
 
 /* The main program
@@ -329,6 +528,11 @@ int main(
 	PFF_TEST_RUN_WITH_ARGS(
 	 "libpff_attachment_get_data_size",
 	 pff_test_attachment_get_data_size,
+	 item );
+
+	PFF_TEST_RUN_WITH_ARGS(
+	 "libpff_attachment_data_and_item",
+	 pff_test_attachment_data_and_item,
 	 item );
 
 	/* TODO: add tests for libpff_attachment_get_data_size */

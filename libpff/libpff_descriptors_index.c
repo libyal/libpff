@@ -345,11 +345,27 @@ int libpff_descriptors_index_get_index_value_by_identifier(
 
 				goto on_error;
 			}
-			lookup_index_value->data_identifier              = lookup_index_value->data_identifier;
-			lookup_index_value->local_descriptors_identifier = lookup_index_value->local_descriptors_identifier;
-			lookup_index_value->parent_identifier            = lookup_index_value->parent_identifier;
+			lookup_index_value->data_identifier              = safe_index_value->data_identifier;
+			lookup_index_value->local_descriptors_identifier = safe_index_value->local_descriptors_identifier;
+			lookup_index_value->parent_identifier            = safe_index_value->parent_identifier;
 
 			*index_value = lookup_index_value;
+		}
+		else
+		{
+			if( libpff_index_value_free(
+			     &lookup_index_value,
+			     error ) != 1 )
+			{
+				libcerror_error_set(
+				 error,
+				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+				 LIBCERROR_RUNTIME_ERROR_FINALIZE_FAILED,
+				 "%s: unable to free lookup index value.",
+				 function );
+
+				goto on_error;
+			}
 		}
 	}
 	return( result );

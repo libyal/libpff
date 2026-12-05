@@ -21,6 +21,7 @@
 
 #include <common.h>
 #include <file_stream.h>
+#include <memory.h>
 #include <types.h>
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
@@ -29,10 +30,12 @@
 
 #include "pff_test_libcerror.h"
 #include "pff_test_libpff.h"
+#include "pff_test_libuna.h"
 #include "pff_test_macros.h"
 #include "pff_test_memory.h"
 #include "pff_test_unused.h"
 
+#include "../libpff/libpff_definitions.h"
 #include "../libpff/libpff_record_entry.h"
 
 #if defined( __GNUC__ ) && !defined( LIBPFF_DLL_IMPORT )
@@ -2132,6 +2135,872 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libpff_record_entry_read_buffer and seek_offset functions
+ * Returns 1 if successful or 0 if not
+ */
+int pff_test_record_entry_read_and_seek(
+     void )
+{
+	uint8_t buffer[ 16 ];
+	uint8_t test_data[ 8 ]              = { 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08 };
+
+	libcerror_error_t *error            = NULL;
+	libpff_record_entry_t *record_entry = NULL;
+	off64_t offset                      = 0;
+	ssize_t read_count                  = 0;
+	int result                          = 0;
+
+	/* Initialize test
+	 */
+	result = libpff_record_entry_initialize(
+	          &record_entry,
+	          LIBPFF_CODEPAGE_WINDOWS_1252,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libpff_record_entry_set_value_data(
+	          record_entry,
+	          test_data,
+	          8,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test regular seek and read cases
+	 */
+	read_count = libpff_record_entry_read_buffer(
+	              record_entry,
+	              buffer,
+	              4,
+	              &error );
+
+	PFF_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) 4 );
+
+	PFF_TEST_ASSERT_EQUAL_UINT8(
+	 "buffer[ 0 ]",
+	 buffer[ 0 ],
+	 0x01 );
+
+	offset = libpff_record_entry_seek_offset(
+	          record_entry,
+	          2,
+	          SEEK_CUR,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT64(
+	 "offset",
+	 (int64_t) offset,
+	 (int64_t) 6 );
+
+	read_count = libpff_record_entry_read_buffer(
+	              record_entry,
+	              buffer,
+	              8,
+	              &error );
+
+	PFF_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) 2 );
+
+	PFF_TEST_ASSERT_EQUAL_UINT8(
+	 "buffer[ 0 ]",
+	 buffer[ 0 ],
+	 0x07 );
+
+	offset = libpff_record_entry_seek_offset(
+	          record_entry,
+	          -4,
+	          SEEK_END,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT64(
+	 "offset",
+	 (int64_t) offset,
+	 (int64_t) 4 );
+
+	offset = libpff_record_entry_seek_offset(
+	          record_entry,
+	          0,
+	          SEEK_SET,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT64(
+	 "offset",
+	 (int64_t) offset,
+	 (int64_t) 0 );
+
+	/* Test error cases
+	 */
+	read_count = libpff_record_entry_read_buffer(
+	              NULL,
+	              buffer,
+	              4,
+	              &error );
+
+	PFF_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	read_count = libpff_record_entry_read_buffer(
+	              record_entry,
+	              NULL,
+	              4,
+	              &error );
+
+	PFF_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	offset = libpff_record_entry_seek_offset(
+	          NULL,
+	          0,
+	          SEEK_SET,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT64(
+	 "offset",
+	 (int64_t) offset,
+	 (int64_t) -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	offset = libpff_record_entry_seek_offset(
+	          record_entry,
+	          -1,
+	          SEEK_SET,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT64(
+	 "offset",
+	 (int64_t) offset,
+	 (int64_t) -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	offset = libpff_record_entry_seek_offset(
+	          record_entry,
+	          0,
+	          -1,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT64(
+	 "offset",
+	 (int64_t) offset,
+	 (int64_t) -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = libpff_internal_record_entry_free(
+	          (libpff_internal_record_entry_t **) &record_entry,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( record_entry != NULL )
+	{
+		libpff_internal_record_entry_free(
+		 (libpff_internal_record_entry_t **) &record_entry,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Helper to replace the value data on a record entry for testing
+ * Returns 1 if successful or -1 on error
+ */
+int pff_test_record_entry_replace_value_data(
+     libpff_record_entry_t *record_entry,
+     uint32_t value_type,
+     const uint8_t *value_data,
+     size_t value_data_size,
+     libcerror_error_t **error )
+{
+	libpff_internal_record_entry_t *internal_entry = NULL;
+
+	internal_entry = (libpff_internal_record_entry_t *) record_entry;
+
+	if( internal_entry->value_data != NULL )
+	{
+		memory_free(
+		 internal_entry->value_data );
+
+		internal_entry->value_data        = NULL;
+		internal_entry->value_data_size   = 0;
+		internal_entry->value_data_offset = 0;
+	}
+	internal_entry->identifier.format     = LIBPFF_RECORD_ENTRY_IDENTIFIER_FORMAT_MAPI_PROPERTY;
+	internal_entry->identifier.value_type = value_type;
+
+	return( libpff_record_entry_set_value_data(
+	         record_entry,
+	         value_data,
+	         value_data_size,
+	         error ) );
+}
+
+/* Tests typed value conversions, string comparisons, object identifier and multi-value extraction
+ * Returns 1 if successful or 0 if not
+ */
+int pff_test_record_entry_typed_values(
+     void )
+{
+	uint8_t bool_data[ 1 ]       = { 0x01 };
+	uint8_t int16_data[ 2 ]      = { 0x34, 0x12 };
+	uint8_t int32_data[ 4 ]      = { 0x78, 0x56, 0x34, 0x12 };
+	uint8_t int64_data[ 8 ]      = { 0x08, 0x07, 0x06, 0x05, 0x04, 0x03, 0x02, 0x01 };
+	uint8_t float32_data[ 4 ]    = { 0x00, 0x00, 0x80, 0x3f };
+	uint8_t float64_data[ 8 ]    = { 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xf0, 0x3f };
+	uint8_t ascii_data[ 4 ]      = { 'T', 'e', 's', 't' };
+	uint8_t unicode_data[ 8 ]    = { 'T', 0x00, 'e', 0x00, 's', 0x00, 't', 0x00 };
+	uint8_t guid_data[ 16 ]      = {
+		0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07,
+		0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x0e, 0x0f };
+	uint8_t mv_int32_data[ 8 ]   = { 0x01, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00 };
+	uint8_t mv_str_data[ 20 ]    = {
+		0x02, 0x00, 0x00, 0x00,
+		0x0c, 0x00, 0x00, 0x00,
+		0x10, 0x00, 0x00, 0x00,
+		'A', 'B', 'C', 0x00,
+		'D', 'E', 'F', 0x00 };
+	uint8_t utf8_buf[ 16 ];
+	uint16_t utf16_buf[ 16 ];
+	uint16_t utf16_match[ 5 ]    = { 'T', 'e', 's', 't', 0 };
+	uint8_t guid_buf[ 16 ];
+
+	libcerror_error_t *error                        = NULL;
+	libpff_internal_record_entry_t *internal_entry  = NULL;
+	libpff_multi_value_t *multi_value               = NULL;
+	libpff_record_entry_t *record_entry             = NULL;
+	double floating_point                           = 0.0;
+	size64_t value_size                             = 0;
+	size_t string_size                              = 0;
+	uint64_t value_64bit                            = 0;
+	uint32_t object_identifier                      = 0;
+	uint32_t value_32bit                            = 0;
+	uint16_t value_16bit                            = 0;
+	uint8_t value_boolean                           = 0;
+	int number_of_values                            = 0;
+	int result                                      = 0;
+
+	/* Initialize test
+	 */
+	result = libpff_record_entry_initialize(
+	          &record_entry,
+	          LIBPFF_CODEPAGE_WINDOWS_1252,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	internal_entry = (libpff_internal_record_entry_t *) record_entry;
+
+	/* Boolean
+	 */
+	result = pff_test_record_entry_replace_value_data(
+	          record_entry,
+	          LIBPFF_VALUE_TYPE_BOOLEAN,
+	          bool_data,
+	          1,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libpff_record_entry_get_data_as_boolean(
+	          record_entry,
+	          &value_boolean,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	PFF_TEST_ASSERT_EQUAL_UINT8(
+	 "value_boolean",
+	 value_boolean,
+	 1 );
+
+	/* 16-bit integer
+	 */
+	result = pff_test_record_entry_replace_value_data(
+	          record_entry,
+	          LIBPFF_VALUE_TYPE_INTEGER_16BIT_SIGNED,
+	          int16_data,
+	          2,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libpff_record_entry_get_data_as_16bit_integer(
+	          record_entry,
+	          &value_16bit,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	PFF_TEST_ASSERT_EQUAL_UINT16(
+	 "value_16bit",
+	 value_16bit,
+	 0x1234 );
+
+	/* 32-bit integer and size
+	 */
+	result = pff_test_record_entry_replace_value_data(
+	          record_entry,
+	          LIBPFF_VALUE_TYPE_INTEGER_32BIT_SIGNED,
+	          int32_data,
+	          4,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libpff_record_entry_get_data_as_32bit_integer(
+	          record_entry,
+	          &value_32bit,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	PFF_TEST_ASSERT_EQUAL_UINT32(
+	 "value_32bit",
+	 value_32bit,
+	 (uint32_t) 0x12345678UL );
+
+	result = libpff_record_entry_get_data_as_size(
+	          record_entry,
+	          &value_size,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	PFF_TEST_ASSERT_EQUAL_UINT64(
+	 "value_size",
+	 value_size,
+	 (uint64_t) 0x12345678ULL );
+
+	/* 64-bit integer, filetime, floatingtime, size
+	 */
+	result = pff_test_record_entry_replace_value_data(
+	          record_entry,
+	          LIBPFF_VALUE_TYPE_INTEGER_64BIT_SIGNED,
+	          int64_data,
+	          8,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libpff_record_entry_get_data_as_64bit_integer(
+	          record_entry,
+	          &value_64bit,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libpff_record_entry_get_data_as_size(
+	          record_entry,
+	          &value_size,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	internal_entry->identifier.value_type = LIBPFF_VALUE_TYPE_FILETIME;
+
+	result = libpff_record_entry_get_data_as_filetime(
+	          record_entry,
+	          &value_64bit,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	internal_entry->identifier.value_type = LIBPFF_VALUE_TYPE_FLOATINGTIME;
+
+	result = libpff_record_entry_get_data_as_floatingtime(
+	          record_entry,
+	          &value_64bit,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* 32-bit float and 64-bit double
+	 */
+	result = pff_test_record_entry_replace_value_data(
+	          record_entry,
+	          LIBPFF_VALUE_TYPE_FLOAT_32BIT,
+	          float32_data,
+	          4,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libpff_record_entry_get_data_as_floating_point(
+	          record_entry,
+	          &floating_point,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = pff_test_record_entry_replace_value_data(
+	          record_entry,
+	          LIBPFF_VALUE_TYPE_DOUBLE_64BIT,
+	          float64_data,
+	          8,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libpff_record_entry_get_data_as_floating_point(
+	          record_entry,
+	          &floating_point,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* ASCII string & UTF-8/UTF-16 getters + compare
+	 */
+	result = pff_test_record_entry_replace_value_data(
+	          record_entry,
+	          LIBPFF_VALUE_TYPE_STRING_ASCII,
+	          ascii_data,
+	          4,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libpff_record_entry_get_data_as_utf8_string_size_with_codepage(
+	          record_entry,
+	          LIBPFF_CODEPAGE_WINDOWS_1252,
+	          &string_size,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libpff_record_entry_get_data_as_utf8_string_with_codepage(
+	          record_entry,
+	          LIBPFF_CODEPAGE_WINDOWS_1252,
+	          utf8_buf,
+	          16,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libpff_record_entry_compare_value_with_utf8_string_with_codepage(
+	          record_entry,
+	          LIBPFF_CODEPAGE_WINDOWS_1252,
+	          (const uint8_t *) "Test",
+	          4,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 LIBUNA_COMPARE_EQUAL );
+
+	result = libpff_record_entry_compare_value_with_utf8_string_with_codepage(
+	          record_entry,
+	          LIBPFF_CODEPAGE_WINDOWS_1252,
+	          (const uint8_t *) "Other",
+	          5,
+	          &error );
+
+	PFF_TEST_ASSERT_NOT_EQUAL_INT(
+	 "result",
+	 result,
+	 LIBUNA_COMPARE_EQUAL );
+
+	result = libpff_record_entry_get_data_as_utf16_string_with_codepage(
+	          record_entry,
+	          LIBPFF_CODEPAGE_WINDOWS_1252,
+	          utf16_buf,
+	          16,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libpff_record_entry_compare_value_with_utf16_string_with_codepage(
+	          record_entry,
+	          LIBPFF_CODEPAGE_WINDOWS_1252,
+	          utf16_match,
+	          4,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 LIBUNA_COMPARE_EQUAL );
+
+	/* Unicode string
+	 */
+	result = pff_test_record_entry_replace_value_data(
+	          record_entry,
+	          LIBPFF_VALUE_TYPE_STRING_UNICODE,
+	          unicode_data,
+	          8,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libpff_record_entry_compare_value_with_utf8_string_with_codepage(
+	          record_entry,
+	          LIBPFF_CODEPAGE_WINDOWS_1252,
+	          (const uint8_t *) "Test",
+	          4,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 LIBUNA_COMPARE_EQUAL );
+
+	result = libpff_record_entry_compare_value_with_utf16_string_with_codepage(
+	          record_entry,
+	          LIBPFF_CODEPAGE_WINDOWS_1252,
+	          utf16_match,
+	          4,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 LIBUNA_COMPARE_EQUAL );
+
+	/* GUID and object identifier
+	 */
+	result = pff_test_record_entry_replace_value_data(
+	          record_entry,
+	          LIBPFF_VALUE_TYPE_GUID,
+	          guid_data,
+	          16,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libpff_record_entry_get_data_as_guid(
+	          record_entry,
+	          guid_buf,
+	          16,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	internal_entry->identifier.value_type = LIBPFF_VALUE_TYPE_OBJECT;
+
+	/* Unsupported value data size (16 != 8)
+	 */
+	result = libpff_record_entry_copy_object_identifier(
+	          record_entry,
+	          &object_identifier,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	PFF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = pff_test_record_entry_replace_value_data(
+	          record_entry,
+	          LIBPFF_VALUE_TYPE_OBJECT,
+	          guid_data,
+	          8,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libpff_record_entry_copy_object_identifier(
+	          record_entry,
+	          &object_identifier,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	PFF_TEST_ASSERT_EQUAL_UINT32(
+	 "object_identifier",
+	 object_identifier,
+	 (uint32_t) 0x03020100UL );
+
+	/* Multi-value fixed-size (32-bit integers)
+	 */
+	result = pff_test_record_entry_replace_value_data(
+	          record_entry,
+	          LIBPFF_VALUE_TYPE_MULTI_VALUE_INTEGER_32BIT_SIGNED,
+	          mv_int32_data,
+	          8,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libpff_record_entry_get_multi_value(
+	          record_entry,
+	          &multi_value,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libpff_multi_value_get_number_of_values(
+	          multi_value,
+	          &number_of_values,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "number_of_values",
+	 number_of_values,
+	 2 );
+
+	libpff_multi_value_free(
+	 &multi_value,
+	 NULL );
+
+	/* Multi-value variable-size (ASCII strings)
+	 */
+	result = pff_test_record_entry_replace_value_data(
+	          record_entry,
+	          LIBPFF_VALUE_TYPE_MULTI_VALUE_STRING_ASCII,
+	          mv_str_data,
+	          20,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libpff_record_entry_get_multi_value(
+	          record_entry,
+	          &multi_value,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libpff_multi_value_get_number_of_values(
+	          multi_value,
+	          &number_of_values,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "number_of_values",
+	 number_of_values,
+	 2 );
+
+	libpff_multi_value_free(
+	 &multi_value,
+	 NULL );
+
+	/* Error cases for compare, copy_object_identifier, get_multi_value
+	 */
+	result = libpff_record_entry_compare_value_with_utf8_string_with_codepage(
+	          NULL,
+	          LIBPFF_CODEPAGE_WINDOWS_1252,
+	          (const uint8_t *) "Test",
+	          4,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libpff_record_entry_compare_value_with_utf16_string_with_codepage(
+	          NULL,
+	          LIBPFF_CODEPAGE_WINDOWS_1252,
+	          utf16_match,
+	          4,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libpff_record_entry_copy_object_identifier(
+	          NULL,
+	          &object_identifier,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libpff_record_entry_get_multi_value(
+	          NULL,
+	          &multi_value,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = libpff_internal_record_entry_free(
+	          (libpff_internal_record_entry_t **) &record_entry,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( multi_value != NULL )
+	{
+		libpff_multi_value_free(
+		 &multi_value,
+		 NULL );
+	}
+	if( record_entry != NULL )
+	{
+		libpff_internal_record_entry_free(
+		 (libpff_internal_record_entry_t **) &record_entry,
+		 NULL );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBPFF_DLL_IMPORT ) */
 
 /* The main program
@@ -2189,9 +3058,13 @@ int main(
 
 	/* TODO: add tests for libpff_record_entry_set_value_data_from_stream */
 
-	/* TODO: add tests for libpff_record_entry_read_buffer */
+	PFF_TEST_RUN(
+	 "libpff_record_entry_read_and_seek",
+	 pff_test_record_entry_read_and_seek );
 
-	/* TODO: add tests for libpff_record_entry_seek_offset */
+	PFF_TEST_RUN(
+	 "libpff_record_entry_typed_values",
+	 pff_test_record_entry_typed_values );
 
 #if !defined( __BORLANDC__ ) || ( __BORLANDC__ >= 0x0560 )
 

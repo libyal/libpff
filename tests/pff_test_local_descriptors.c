@@ -385,6 +385,206 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libpff_local_descriptors_clone function
+ * Returns 1 if successful or 0 if not
+ */
+int pff_test_local_descriptors_clone(
+     void )
+{
+	libcerror_error_t *error                                  = NULL;
+	libpff_io_handle_t *io_handle                             = NULL;
+	libpff_local_descriptors_t *destination_local_descriptors = NULL;
+	libpff_local_descriptors_t *source_local_descriptors      = NULL;
+	libpff_offsets_index_t *offsets_index                     = NULL;
+	int result                                                = 0;
+
+	/* Initialize test
+	 */
+	result = libpff_io_handle_initialize(
+	          &io_handle,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libpff_offsets_index_initialize(
+	          &offsets_index,
+	          0,
+	          0,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libpff_local_descriptors_initialize(
+	          &source_local_descriptors,
+	          io_handle,
+	          offsets_index,
+	          0x20,
+	          0x40,
+	          1,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test regular cases
+	 */
+	result = libpff_local_descriptors_clone(
+	          &destination_local_descriptors,
+	          source_local_descriptors,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	PFF_TEST_ASSERT_IS_NOT_NULL(
+	 "destination_local_descriptors",
+	 destination_local_descriptors );
+
+	PFF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libpff_local_descriptors_free(
+	          &destination_local_descriptors,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libpff_local_descriptors_clone(
+	          &destination_local_descriptors,
+	          NULL,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	PFF_TEST_ASSERT_IS_NULL(
+	 "destination_local_descriptors",
+	 destination_local_descriptors );
+
+	PFF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libpff_local_descriptors_clone(
+	          NULL,
+	          source_local_descriptors,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	PFF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	destination_local_descriptors = (libpff_local_descriptors_t *) 0x12345678UL;
+
+	result = libpff_local_descriptors_clone(
+	          &destination_local_descriptors,
+	          source_local_descriptors,
+	          &error );
+
+	destination_local_descriptors = NULL;
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	PFF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = libpff_local_descriptors_free(
+	          &source_local_descriptors,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libpff_offsets_index_free(
+	          &offsets_index,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libpff_io_handle_free(
+	          &io_handle,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( destination_local_descriptors != NULL )
+	{
+		libpff_local_descriptors_free(
+		 &destination_local_descriptors,
+		 NULL );
+	}
+	if( source_local_descriptors != NULL )
+	{
+		libpff_local_descriptors_free(
+		 &source_local_descriptors,
+		 NULL );
+	}
+	if( offsets_index != NULL )
+	{
+		libpff_offsets_index_free(
+		 &offsets_index,
+		 NULL );
+	}
+	if( io_handle != NULL )
+	{
+		libpff_io_handle_free(
+		 &io_handle,
+		 NULL );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBPFF_DLL_IMPORT ) */
 
 /* The main program
@@ -412,7 +612,9 @@ int main(
 	 "libpff_local_descriptors_free",
 	 pff_test_local_descriptors_free );
 
-	/* TODO: add tests for libpff_local_descriptors_clone */
+	PFF_TEST_RUN(
+	 "libpff_local_descriptors_clone",
+	 pff_test_local_descriptors_clone );
 
 	/* TODO: add tests for libpff_local_descriptors_read_local_descriptor_node */
 

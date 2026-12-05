@@ -381,6 +381,28 @@ PFF_TEST_FPRINT_ERROR( error );
 	libcerror_error_free(
 	 &error );
 
+	result = libpff_offsets_index_get_index_value_by_identifier(
+	          offsets_index,
+	          io_handle,
+	          NULL,
+	          0,
+	          1,
+	          0,
+	          NULL,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	PFF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
 	/* Clean up
 	 */
 	result = libpff_offsets_index_free(
@@ -440,6 +462,321 @@ on_error:
 	return( 0 );
 }
 
+/* Tests libpff_offsets_index_insert_recovered_index_value and
+ * recovered lookups via libpff_offsets_index_get_index_value_by_identifier
+ * Returns 1 if successful or 0 if not
+ */
+int pff_test_offsets_index_recovered_values(
+     void )
+{
+	libcerror_error_t *error              = NULL;
+	libpff_index_value_t *index_value     = NULL;
+	libpff_index_value_t *inserted_value  = NULL;
+	libpff_io_handle_t *io_handle         = NULL;
+	libpff_offsets_index_t *offsets_index = NULL;
+	int result                            = 0;
+
+	/* Initialize test
+	 */
+	result = libpff_io_handle_initialize(
+	          &io_handle,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libpff_offsets_index_initialize(
+	          &offsets_index,
+	          0,
+	          0,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Insert two recovered values with the same identifier (0x100)
+	 */
+	result = libpff_index_value_initialize(
+	          &inserted_value,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	inserted_value->identifier      = 0x100;
+	inserted_value->file_offset     = 0x4000;
+	inserted_value->data_size       = 512;
+	inserted_value->reference_count = 2;
+
+	result = libpff_offsets_index_insert_recovered_index_value(
+	          offsets_index,
+	          inserted_value,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	inserted_value = NULL;
+
+	result = libpff_index_value_initialize(
+	          &inserted_value,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	inserted_value->identifier      = 0x100;
+	inserted_value->file_offset     = 0x8000;
+	inserted_value->data_size       = 1024;
+	inserted_value->reference_count = 3;
+
+	result = libpff_offsets_index_insert_recovered_index_value(
+	          offsets_index,
+	          inserted_value,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	inserted_value = NULL;
+
+	/* Retrieve recovered value index 0 (with LSB flag set in data_identifier)
+	 */
+	result = libpff_offsets_index_get_index_value_by_identifier(
+	          offsets_index,
+	          io_handle,
+	          NULL,
+	          0x101,
+	          1,
+	          0,
+	          &index_value,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	PFF_TEST_ASSERT_IS_NOT_NULL(
+	 "index_value",
+	 index_value );
+
+	PFF_TEST_ASSERT_EQUAL_INT64(
+	 "file_offset",
+	 (int64_t) index_value->file_offset,
+	 (int64_t) 0x4000 );
+
+	PFF_TEST_ASSERT_EQUAL_UINT32(
+	 "data_size",
+	 (uint32_t) index_value->data_size,
+	 (uint32_t) 512 );
+
+	PFF_TEST_ASSERT_EQUAL_UINT16(
+	 "reference_count",
+	 index_value->reference_count,
+	 2 );
+
+	result = libpff_index_value_free(
+	          &index_value,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Retrieve recovered value index 1
+	 */
+	result = libpff_offsets_index_get_index_value_by_identifier(
+	          offsets_index,
+	          io_handle,
+	          NULL,
+	          0x100,
+	          1,
+	          1,
+	          &index_value,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	PFF_TEST_ASSERT_IS_NOT_NULL(
+	 "index_value",
+	 index_value );
+
+	PFF_TEST_ASSERT_EQUAL_INT64(
+	 "file_offset",
+	 (int64_t) index_value->file_offset,
+	 (int64_t) 0x8000 );
+
+	PFF_TEST_ASSERT_EQUAL_UINT32(
+	 "data_size",
+	 (uint32_t) index_value->data_size,
+	 (uint32_t) 1024 );
+
+	result = libpff_index_value_free(
+	          &index_value,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Out-of-bounds recovered value index
+	 */
+	result = libpff_offsets_index_get_index_value_by_identifier(
+	          offsets_index,
+	          io_handle,
+	          NULL,
+	          0x100,
+	          1,
+	          5,
+	          &index_value,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	PFF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Missing identifier (not found, must return 0 and not leak)
+	 */
+	result = libpff_offsets_index_get_index_value_by_identifier(
+	          offsets_index,
+	          io_handle,
+	          NULL,
+	          0x900,
+	          1,
+	          0,
+	          &index_value,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	PFF_TEST_ASSERT_IS_NULL(
+	 "index_value",
+	 index_value );
+
+	PFF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Error cases for insert
+	 */
+	result = libpff_offsets_index_insert_recovered_index_value(
+	          NULL,
+	          NULL,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	PFF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libpff_offsets_index_insert_recovered_index_value(
+	          offsets_index,
+	          NULL,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	PFF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = libpff_offsets_index_free(
+	          &offsets_index,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libpff_io_handle_free(
+	          &io_handle,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( inserted_value != NULL )
+	{
+		libpff_index_value_free(
+		 &inserted_value,
+		 NULL );
+	}
+	if( index_value != NULL )
+	{
+		libpff_index_value_free(
+		 &index_value,
+		 NULL );
+	}
+	if( offsets_index != NULL )
+	{
+		libpff_offsets_index_free(
+		 &offsets_index,
+		 NULL );
+	}
+	if( io_handle != NULL )
+	{
+		libpff_io_handle_free(
+		 &io_handle,
+		 NULL );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBPFF_DLL_IMPORT ) */
 
 /* The main program
@@ -470,6 +807,10 @@ int main(
 	PFF_TEST_RUN(
 	 "libpff_offsets_index_get_index_value_by_identifier",
 	 pff_test_offsets_index_get_index_value_by_identifier );
+
+	PFF_TEST_RUN(
+	 "libpff_offsets_index_recovered_values",
+	 pff_test_offsets_index_recovered_values );
 
 #endif /* defined( __GNUC__ ) && !defined( LIBPFF_DLL_IMPORT ) */
 

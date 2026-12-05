@@ -60,6 +60,7 @@ check_PROGRAMS = \
 	pff_test_data_array_entry \
 	pff_test_data_block \
 	pff_test_deflate \
+	pff_test_descriptor_data_stream \
 	pff_test_descriptors_index \
 	pff_test_encryption \
 	pff_test_error \
@@ -71,11 +72,13 @@ check_PROGRAMS = \
 	pff_test_index \
 	pff_test_index_node \
 	pff_test_index_value \
+	pff_test_index_values_list \
 	pff_test_io_handle \
 	pff_test_item \
 	pff_test_item_descriptor \
 	pff_test_item_tree \
 	pff_test_item_values \
+	pff_test_legacy \
 	pff_test_local_descriptor_value \
 	pff_test_local_descriptors \
 	pff_test_local_descriptors_node \
@@ -89,6 +92,7 @@ check_PROGRAMS = \
 	pff_test_read_items \
 	pff_test_record_entry \
 	pff_test_record_set \
+	pff_test_recover \
 	pff_test_reference_descriptor \
 	pff_test_support \
 	pff_test_table \
@@ -125,6 +129,7 @@ pff_test_allocation_table_LDADD = \
 
 pff_test_attached_file_io_handle_SOURCES = \
 	pff_test_attached_file_io_handle.c \
+	pff_test_libbfio.h \
 	pff_test_libcerror.h \
 	pff_test_libpff.h \
 	pff_test_macros.h \
@@ -137,9 +142,11 @@ pff_test_attached_file_io_handle_LDADD = \
 
 pff_test_attachment_SOURCES = \
 	pff_test_attachment.c \
+	pff_test_libbfio.h \
 	pff_test_libcerror.h \
 	pff_test_libpff.h \
 	pff_test_macros.h \
+	pff_test_memory.c pff_test_memory.h \
 	pff_test_unused.h
 
 pff_test_attachment_LDADD = \
@@ -150,12 +157,14 @@ pff_test_attachment_LDADD = \
 pff_test_bit_stream_SOURCES = \
 	pff_test_bit_stream.c \
 	pff_test_libcerror.h \
+	pff_test_libcnotify.h \
 	pff_test_libpff.h \
 	pff_test_macros.h \
 	pff_test_memory.c pff_test_memory.h \
 	pff_test_unused.h
 
 pff_test_bit_stream_LDADD = \
+	@LIBCNOTIFY_LIBADD@ \
 	../libpff/libpff.la \
 	@LIBCERROR_LIBADD@
 
@@ -197,6 +206,7 @@ pff_test_block_tree_node_LDADD = \
 
 pff_test_checksum_SOURCES = \
 	pff_test_checksum.c \
+	pff_test_libcerror.h \
 	pff_test_libpff.h \
 	pff_test_macros.h \
 	pff_test_unused.h
@@ -287,6 +297,31 @@ pff_test_deflate_LDADD = \
 	../libpff/libpff.la \
 	@LIBCERROR_LIBADD@
 
+pff_test_descriptor_data_stream_SOURCES = \
+	pff_test_descriptor_data_stream.c \
+	pff_test_libbfio.h \
+	pff_test_libcerror.h \
+	pff_test_libfcache.h \
+	pff_test_libfdata.h \
+	pff_test_libpff.h \
+	pff_test_macros.h \
+	pff_test_memory.c pff_test_memory.h \
+	pff_test_unused.h
+
+pff_test_descriptor_data_stream_LDADD = \
+	@LIBFDATA_LIBADD@ \
+	@LIBFCACHE_LIBADD@ \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
+	../libpff/libpff.la \
+	@LIBCERROR_LIBADD@
+
 pff_test_descriptors_index_SOURCES = \
 	pff_test_descriptors_index.c \
 	pff_test_libcerror.h \
@@ -323,6 +358,7 @@ pff_test_file_SOURCES = \
 	pff_test_file.c \
 	pff_test_functions.c pff_test_functions.h \
 	pff_test_getopt.c pff_test_getopt.h \
+	pff_test_libbfio.h \
 	pff_test_libcerror.h \
 	pff_test_libclocale.h \
 	pff_test_libcnotify.h \
@@ -370,12 +406,15 @@ pff_test_file_header_LDADD = \
 
 pff_test_folder_SOURCES = \
 	pff_test_folder.c \
+	pff_test_libcdata.h \
 	pff_test_libcerror.h \
 	pff_test_libpff.h \
 	pff_test_macros.h \
+	pff_test_memory.c pff_test_memory.h \
 	pff_test_unused.h
 
 pff_test_folder_LDADD = \
+	@LIBCDATA_LIBADD@ \
 	../libpff/libpff.la \
 	@LIBCERROR_LIBADD@
 
@@ -405,6 +444,7 @@ pff_test_free_map_LDADD = \
 pff_test_huffman_tree_SOURCES = \
 	pff_test_huffman_tree.c \
 	pff_test_libcerror.h \
+	pff_test_libcnotify.h \
 	pff_test_libpff.h \
 	pff_test_macros.h \
 	pff_test_memory.c pff_test_memory.h \
@@ -461,6 +501,20 @@ pff_test_index_value_LDADD = \
 	../libpff/libpff.la \
 	@LIBCERROR_LIBADD@
 
+pff_test_index_values_list_SOURCES = \
+	pff_test_index_values_list.c \
+	pff_test_libcdata.h \
+	pff_test_libcerror.h \
+	pff_test_libpff.h \
+	pff_test_macros.h \
+	pff_test_memory.c pff_test_memory.h \
+	pff_test_unused.h
+
+pff_test_index_values_list_LDADD = \
+	@LIBCDATA_LIBADD@ \
+	../libpff/libpff.la \
+	@LIBCERROR_LIBADD@
+
 pff_test_io_handle_SOURCES = \
 	pff_test_io_handle.c \
 	pff_test_libcerror.h \
@@ -475,6 +529,7 @@ pff_test_io_handle_LDADD = \
 
 pff_test_item_SOURCES = \
 	pff_test_item.c \
+	pff_test_libcdata.h \
 	pff_test_libcerror.h \
 	pff_test_libpff.h \
 	pff_test_macros.h \
@@ -521,6 +576,18 @@ pff_test_item_values_SOURCES = \
 	pff_test_unused.h
 
 pff_test_item_values_LDADD = \
+	../libpff/libpff.la \
+	@LIBCERROR_LIBADD@
+
+pff_test_legacy_SOURCES = \
+	pff_test_legacy.c \
+	pff_test_libcerror.h \
+	pff_test_libpff.h \
+	pff_test_macros.h \
+	pff_test_memory.c pff_test_memory.h \
+	pff_test_unused.h
+
+pff_test_legacy_LDADD = \
 	../libpff/libpff.la \
 	@LIBCERROR_LIBADD@
 
@@ -605,13 +672,16 @@ pff_test_mapi_value_LDADD = \
 	@LIBCERROR_LIBADD@
 
 pff_test_message_SOURCES = \
+	pff_test_libcdata.h \
 	pff_test_libcerror.h \
 	pff_test_libpff.h \
 	pff_test_macros.h \
+	pff_test_memory.c pff_test_memory.h \
 	pff_test_message.c \
 	pff_test_unused.h
 
 pff_test_message_LDADD = \
+	@LIBCDATA_LIBADD@ \
 	../libpff/libpff.la \
 	@LIBCERROR_LIBADD@
 
@@ -628,13 +698,16 @@ pff_test_multi_value_LDADD = \
 	@LIBCERROR_LIBADD@
 
 pff_test_name_to_id_map_entry_SOURCES = \
+	pff_test_libcerror.h \
 	pff_test_libpff.h \
 	pff_test_macros.h \
+	pff_test_memory.c pff_test_memory.h \
 	pff_test_name_to_id_map_entry.c \
 	pff_test_unused.h
 
 pff_test_name_to_id_map_entry_LDADD = \
-	../libpff/libpff.la
+	../libpff/libpff.la \
+	@LIBCERROR_LIBADD@
 
 pff_test_notify_SOURCES = \
 	pff_test_libcerror.h \
@@ -660,19 +733,50 @@ pff_test_offsets_index_LDADD = \
 	@LIBCERROR_LIBADD@
 
 pff_test_read_items_SOURCES = \
+	pff_test_libbfio.h \
 	pff_test_libcerror.h \
 	pff_test_libpff.h \
 	pff_test_macros.h \
 	pff_test_read_items.c
 
 pff_test_read_items_LDADD = \
-	../libpff/libpff.la \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
 	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
+	../libpff/libpff.la \
+	@LIBCERROR_LIBADD@
+
+pff_test_recover_SOURCES = \
+	pff_test_libbfio.h \
+	pff_test_libcdata.h \
+	pff_test_libcerror.h \
+	pff_test_libpff.h \
+	pff_test_macros.h \
+	pff_test_memory.c pff_test_memory.h \
+	pff_test_recover.c \
+	pff_test_unused.h
+
+pff_test_recover_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
+	../libpff/libpff.la \
 	@LIBCERROR_LIBADD@
 
 pff_test_record_entry_SOURCES = \
 	pff_test_libcerror.h \
 	pff_test_libpff.h \
+	pff_test_libuna.h \
 	pff_test_macros.h \
 	pff_test_memory.c pff_test_memory.h \
 	pff_test_record_entry.c \
@@ -683,6 +787,7 @@ pff_test_record_entry_LDADD = \
 	@LIBCERROR_LIBADD@
 
 pff_test_record_set_SOURCES = \
+	pff_test_libcdata.h \
 	pff_test_libcerror.h \
 	pff_test_libpff.h \
 	pff_test_macros.h \
@@ -691,6 +796,7 @@ pff_test_record_set_SOURCES = \
 	pff_test_unused.h
 
 pff_test_record_set_LDADD = \
+	@LIBCDATA_LIBADD@ \
 	../libpff/libpff.la \
 	@LIBCERROR_LIBADD@
 
@@ -733,6 +839,7 @@ pff_test_support_LDADD = \
 	@LIBCERROR_LIBADD@
 
 pff_test_table_SOURCES = \
+	pff_test_libcdata.h \
 	pff_test_libcerror.h \
 	pff_test_libfcache.h \
 	pff_test_libfdata.h \
@@ -743,6 +850,10 @@ pff_test_table_SOURCES = \
 	pff_test_unused.h
 
 pff_test_table_LDADD = \
+	@LIBFDATA_LIBADD@ \
+	@LIBFCACHE_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
 	../libpff/libpff.la \
 	@LIBCERROR_LIBADD@
 
