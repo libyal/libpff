@@ -28,6 +28,7 @@
 #include "libpff_descriptors_index.h"
 #include "libpff_index_node.h"
 #include "libpff_io_handle.h"
+#include "libpff_item_descriptor.h"
 #include "libpff_libbfio.h"
 #include "libpff_libcdata.h"
 #include "libpff_libcerror.h"
@@ -77,6 +78,11 @@ int libpff_item_tree_append_identifier(
      uint64_t data_identifier,
      uint64_t local_descriptors_identifier,
      uint8_t recovered,
+     libcerror_error_t **error );
+
+int libpff_item_tree_insert_item_descriptor(
+     libcdata_tree_node_t *item_tree_node,
+     libpff_item_descriptor_t *item_descriptor,
      libcerror_error_t **error );
 
 int libpff_item_tree_create(

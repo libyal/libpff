@@ -622,6 +622,101 @@ on_error:
 	return( -1 );
 }
 
+/* Inserts an item descriptor into the sub nodes of an item tree node
+ * The sub nodes are sorted by descriptor identifier
+ * Returns 1 if successful, 0 if the item descriptor already exists or -1 on error
+ */
+int libpff_item_tree_insert_item_descriptor(
+     libcdata_tree_node_t *item_tree_node,
+     libpff_item_descriptor_t *item_descriptor,
+     libcerror_error_t **error )
+{
+	libcdata_tree_node_t *last_sub_node            = NULL;
+	libpff_item_descriptor_t *last_item_descriptor = NULL;
+	static char *function                          = "libpff_item_tree_insert_item_descriptor";
+	int compare_result                             = 0;
+	int result                                     = 0;
+
+	if( libcdata_tree_node_get_last_sub_node(
+	     item_tree_node,
+	     &last_sub_node,
+	     error ) != 1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+		 "%s: unable to retrieve last sub node.",
+		 function );
+
+		return( -1 );
+	}
+	if( last_sub_node != NULL )
+	{
+		if( libcdata_tree_node_get_value(
+		     last_sub_node,
+		     (intptr_t **) &last_item_descriptor,
+		     error ) != 1 )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+			 "%s: unable to retrieve item descriptor from last sub node.",
+			 function );
+
+			return( -1 );
+		}
+		compare_result = libpff_item_descriptor_compare(
+		                  item_descriptor,
+		                  last_item_descriptor,
+		                  error );
+
+		if( compare_result == -1 )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+			 LIBCERROR_RUNTIME_ERROR_GENERIC,
+			 "%s: unable to compare item descriptor with last sub node.",
+			 function );
+
+			return( -1 );
+		}
+	}
+	/* The descriptors index is sorted by identifier hence in most cases the item descriptor
+	 * can be appended without comparing it with every sub node
+	 */
+	if( compare_result == LIBCDATA_COMPARE_GREATER )
+	{
+		result = libcdata_tree_node_append_value(
+		          item_tree_node,
+		          (intptr_t *) item_descriptor,
+		          error );
+	}
+	else
+	{
+		result = libcdata_tree_node_insert_value(
+		          item_tree_node,
+		          (intptr_t *) item_descriptor,
+		          (int (*)(intptr_t *, intptr_t *, libcerror_error_t **)) &libpff_item_descriptor_compare,
+		          LIBCDATA_INSERT_FLAG_UNIQUE_ENTRIES,
+		          error );
+	}
+	if( result == -1 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_APPEND_FAILED,
+		 "%s: unable to insert item descriptor.",
+		 function );
+
+		return( -1 );
+	}
+	return( result );
+}
+
 /* Creates an item tree from the descriptors index
  * Returns 1 if successful or -1 on error
  */
@@ -1435,11 +1530,9 @@ int libpff_item_tree_create_leaf_node_from_descriptor_index_value(
 
 				goto on_error;
 			}
-			result = libcdata_tree_node_insert_value(
+			result = libpff_item_tree_insert_item_descriptor(
 			          parent_node,
-			          (intptr_t *) item_descriptor,
-			          (int (*)(intptr_t *, intptr_t *, libcerror_error_t **)) &libpff_item_descriptor_compare,
-			          LIBCDATA_INSERT_FLAG_UNIQUE_ENTRIES,
+			          item_descriptor,
 			          error );
 
 			/* Free the node if it could not be inserted

@@ -564,6 +564,7 @@ pff_test_item_tree_SOURCES = \
 	pff_test_unused.h
 
 pff_test_item_tree_LDADD = \
+	@LIBCDATA_LIBADD@ \
 	../libpff/libpff.la \
 	@LIBCERROR_LIBADD@
 

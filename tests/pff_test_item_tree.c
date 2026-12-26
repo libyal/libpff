@@ -35,6 +35,7 @@
 #include "pff_test_memory.h"
 #include "pff_test_unused.h"
 
+#include "../libpff/libpff_item_descriptor.h"
 #include "../libpff/libpff_item_tree.h"
 
 #if defined( __GNUC__ ) && !defined( LIBPFF_DLL_IMPORT )
@@ -432,6 +433,192 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libpff_item_tree_insert_item_descriptor function
+ * Returns 1 if successful or 0 if not
+ */
+int pff_test_item_tree_insert_item_descriptor(
+     void )
+{
+	uint32_t descriptor_identifiers[ 5 ] = {
+		32, 96, 64, 96, 128 };
+
+	int expected_results[ 5 ] = {
+		1, 1, 1, 0, 1 };
+
+	uint32_t expected_descriptor_identifiers[ 4 ] = {
+		32, 64, 96, 128 };
+
+	libcdata_tree_node_t *item_tree_node      = NULL;
+	libcdata_tree_node_t *sub_node            = NULL;
+	libcerror_error_t *error                  = NULL;
+	libpff_item_descriptor_t *item_descriptor = NULL;
+	int number_of_sub_nodes                   = 0;
+	int result                                = 0;
+	int test_index                            = 0;
+
+	/* Initialize test
+	 */
+	result = libcdata_tree_node_initialize(
+	          &item_tree_node,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test regular cases, including an identifier that is not in order and one that already exists
+	 */
+	for( test_index = 0;
+	     test_index < 5;
+	     test_index++ )
+	{
+		result = libpff_item_descriptor_initialize(
+		          &item_descriptor,
+		          descriptor_identifiers[ test_index ],
+		          0,
+		          0,
+		          0,
+		          &error );
+
+		PFF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		result = libpff_item_tree_insert_item_descriptor(
+		          item_tree_node,
+		          item_descriptor,
+		          &error );
+
+		PFF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 expected_results[ test_index ] );
+
+		PFF_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+
+		if( result == 0 )
+		{
+			result = libpff_item_descriptor_free(
+			          &item_descriptor,
+			          &error );
+
+			PFF_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 1 );
+		}
+		item_descriptor = NULL;
+	}
+	result = libcdata_tree_node_get_number_of_sub_nodes(
+	          item_tree_node,
+	          &number_of_sub_nodes,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "number_of_sub_nodes",
+	 number_of_sub_nodes,
+	 4 );
+
+	for( test_index = 0;
+	     test_index < 4;
+	     test_index++ )
+	{
+		result = libcdata_tree_node_get_sub_node_by_index(
+		          item_tree_node,
+		          test_index,
+		          &sub_node,
+		          &error );
+
+		PFF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		result = libcdata_tree_node_get_value(
+		          sub_node,
+		          (intptr_t **) &item_descriptor,
+		          &error );
+
+		PFF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		PFF_TEST_ASSERT_EQUAL_UINT32(
+		 "item_descriptor->descriptor_identifier",
+		 item_descriptor->descriptor_identifier,
+		 expected_descriptor_identifiers[ test_index ] );
+
+		item_descriptor = NULL;
+	}
+	/* Test error cases
+	 */
+	result = libpff_item_tree_insert_item_descriptor(
+	          NULL,
+	          item_descriptor,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	PFF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = libcdata_tree_node_free(
+	          &item_tree_node,
+	          (int (*)(intptr_t **, libcerror_error_t **)) &libpff_item_descriptor_free,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	PFF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( item_descriptor != NULL )
+	{
+		libpff_item_descriptor_free(
+		 &item_descriptor,
+		 NULL );
+	}
+	if( item_tree_node != NULL )
+	{
+		libcdata_tree_node_free(
+		 &item_tree_node,
+		 (int (*)(intptr_t **, libcerror_error_t **)) &libpff_item_descriptor_free,
+		 NULL );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBPFF_DLL_IMPORT ) */
 
 /* The main program
@@ -472,6 +659,10 @@ int main(
 	 pff_test_item_tree_get_sub_node_by_identifier );
 
 	/* TODO: add tests for libpff_item_tree_append_identifier */
+
+	PFF_TEST_RUN(
+	 "libpff_item_tree_insert_item_descriptor",
+	 pff_test_item_tree_insert_item_descriptor );
 
 	/* TODO: add tests for libpff_item_tree_create */
 
