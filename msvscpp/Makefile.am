@@ -31,6 +31,7 @@ MSVSCPP_FILES = \
 	pff_test_data_array_entry/pff_test_data_array_entry.vcproj \
 	pff_test_data_block/pff_test_data_block.vcproj \
 	pff_test_deflate/pff_test_deflate.vcproj \
+	pff_test_descriptor_data_stream/pff_test_descriptor_data_stream.vcproj \
 	pff_test_descriptors_index/pff_test_descriptors_index.vcproj \
 	pff_test_encryption/pff_test_encryption.vcproj \
 	pff_test_error/pff_test_error.vcproj \
@@ -42,11 +43,13 @@ MSVSCPP_FILES = \
 	pff_test_index/pff_test_index.vcproj \
 	pff_test_index_node/pff_test_index_node.vcproj \
 	pff_test_index_value/pff_test_index_value.vcproj \
+	pff_test_index_values_list/pff_test_index_values_list.vcproj \
 	pff_test_io_handle/pff_test_io_handle.vcproj \
 	pff_test_item/pff_test_item.vcproj \
 	pff_test_item_descriptor/pff_test_item_descriptor.vcproj \
 	pff_test_item_tree/pff_test_item_tree.vcproj \
 	pff_test_item_values/pff_test_item_values.vcproj \
+	pff_test_legacy/pff_test_legacy.vcproj \
 	pff_test_local_descriptor_value/pff_test_local_descriptor_value.vcproj \
 	pff_test_local_descriptors/pff_test_local_descriptors.vcproj \
 	pff_test_local_descriptors_node/pff_test_local_descriptors_node.vcproj \
@@ -60,6 +63,7 @@ MSVSCPP_FILES = \
 	pff_test_read_items/pff_test_read_items.vcproj \
 	pff_test_record_entry/pff_test_record_entry.vcproj \
 	pff_test_record_set/pff_test_record_set.vcproj \
+	pff_test_recover/pff_test_recover.vcproj \
 	pff_test_reference_descriptor/pff_test_reference_descriptor.vcproj \
 	pff_test_support/pff_test_support.vcproj \
 	pff_test_table/pff_test_table.vcproj \

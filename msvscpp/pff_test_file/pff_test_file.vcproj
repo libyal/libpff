@@ -206,6 +206,10 @@
 				>
 			</File>
 			<File
+				RelativePath="..\..\tests\pff_test_libbfio.h"
+				>
+			</File>
+			<File
 				RelativePath="..\..\tests\pff_test_libcerror.h"
 				>
 			</File>

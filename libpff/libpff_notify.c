@@ -107,7 +107,7 @@ int libpff_notify_stream_close(
 		libcerror_error_set(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_IO,
-		 LIBCERROR_IO_ERROR_OPEN_FAILED,
+		 LIBCERROR_IO_ERROR_CLOSE_FAILED,
 		 "%s: unable to close stream.",
 		 function );
 

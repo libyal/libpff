@@ -532,9 +532,10 @@ on_error:
 int pff_test_descriptor_data_stream_data_handle_seek_segment_offset(
      void )
 {
-	libcerror_error_t *error                          = NULL;
+	libcerror_error_t *error                                 = NULL;
 	libpff_descriptor_data_stream_data_handle_t *data_handle = NULL;
-	off64_t result                                     = 0;
+	off64_t offset                                           = 0;
+	int result                                               = 0;
 
 	/* Initialize test
 	 */
@@ -544,7 +545,7 @@ int pff_test_descriptor_data_stream_data_handle_seek_segment_offset(
 
 	PFF_TEST_ASSERT_EQUAL_INT(
 	 "result",
-	 (int) result,
+	 result,
 	 1 );
 
 	PFF_TEST_ASSERT_IS_NOT_NULL(
@@ -557,7 +558,7 @@ int pff_test_descriptor_data_stream_data_handle_seek_segment_offset(
 
 	/* Test regular cases
 	 */
-	result = libpff_descriptor_data_stream_data_handle_seek_segment_offset(
+	offset = libpff_descriptor_data_stream_data_handle_seek_segment_offset(
 	          data_handle,
 	          NULL,
 	          0,
@@ -566,8 +567,8 @@ int pff_test_descriptor_data_stream_data_handle_seek_segment_offset(
 	          &error );
 
 	PFF_TEST_ASSERT_EQUAL_INT64(
-	 "result",
-	 (int64_t) result,
+	 "offset",
+	 offset,
 	 (int64_t) 512 );
 
 	PFF_TEST_ASSERT_EQUAL_INT64(
@@ -579,7 +580,7 @@ int pff_test_descriptor_data_stream_data_handle_seek_segment_offset(
 	 "error",
 	 error );
 
-	result = libpff_descriptor_data_stream_data_handle_seek_segment_offset(
+	offset = libpff_descriptor_data_stream_data_handle_seek_segment_offset(
 	          data_handle,
 	          NULL,
 	          0,
@@ -588,8 +589,13 @@ int pff_test_descriptor_data_stream_data_handle_seek_segment_offset(
 	          &error );
 
 	PFF_TEST_ASSERT_EQUAL_INT64(
+	 "offset",
+	 offset,
+	 (int64_t) 0 );
+
+	PFF_TEST_ASSERT_EQUAL_INT64(
 	 "current_offset",
-	 (int64_t) data_handle->current_offset,
+	 data_handle->current_offset,
 	 (int64_t) 0 );
 
 	PFF_TEST_ASSERT_IS_NULL(
@@ -598,7 +604,7 @@ int pff_test_descriptor_data_stream_data_handle_seek_segment_offset(
 
 	/* Test error cases
 	 */
-	result = libpff_descriptor_data_stream_data_handle_seek_segment_offset(
+	offset = libpff_descriptor_data_stream_data_handle_seek_segment_offset(
 	          NULL,
 	          NULL,
 	          0,
@@ -606,15 +612,15 @@ int pff_test_descriptor_data_stream_data_handle_seek_segment_offset(
 	          512,
 	          &error );
 
-	PFF_TEST_ASSERT_EQUAL_SSIZE(
-	 "result",
-	 (ssize_t) result,
+	PFF_TEST_ASSERT_EQUAL_INT64(
+	 "offset",
+	 offset,
 	 (ssize_t) -1 );
 
 	libcerror_error_free(
 	 &error );
 
-	result = libpff_descriptor_data_stream_data_handle_seek_segment_offset(
+	offset = libpff_descriptor_data_stream_data_handle_seek_segment_offset(
 	          data_handle,
 	          NULL,
 	          0,
@@ -622,9 +628,9 @@ int pff_test_descriptor_data_stream_data_handle_seek_segment_offset(
 	          -1,
 	          &error );
 
-	PFF_TEST_ASSERT_EQUAL_SSIZE(
-	 "result",
-	 (ssize_t) result,
+	PFF_TEST_ASSERT_EQUAL_INT64(
+	 "offset",
+	 offset,
 	 (ssize_t) -1 );
 
 	libcerror_error_free(
@@ -638,7 +644,7 @@ int pff_test_descriptor_data_stream_data_handle_seek_segment_offset(
 
 	PFF_TEST_ASSERT_EQUAL_INT(
 	 "result",
-	 (int) result,
+	 result,
 	 1 );
 
 	PFF_TEST_ASSERT_IS_NULL(

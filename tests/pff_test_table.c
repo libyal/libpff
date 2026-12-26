@@ -2034,9 +2034,18 @@ int pff_test_table_read_record_entries(
 	          &error );
 
 	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
 	 "number_of_entries",
 	 number_of_entries,
 	 1 );
+
+	PFF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
 
 	libcdata_array_empty(
 	 record_entries_references_array,
@@ -2071,9 +2080,18 @@ int pff_test_table_read_record_entries(
 	          &error );
 
 	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
 	 "number_of_entries",
 	 number_of_entries,
 	 2 );
+
+	PFF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
 
 	libcdata_array_empty(
 	 record_entries_references_array,

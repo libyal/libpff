@@ -2857,19 +2857,32 @@ int pff_test_record_entry_typed_values(
 	 result,
 	 1 );
 
+	PFF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
 	result = libpff_multi_value_get_number_of_values(
 	          multi_value,
 	          &number_of_values,
 	          &error );
 
 	PFF_TEST_ASSERT_EQUAL_INT(
-	 "number_of_values",
-	 number_of_values,
-	 2 );
+	 "result",
+	 result,
+	 1 );
 
 	libpff_multi_value_free(
 	 &multi_value,
 	 NULL );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "number_of_values",
+	 number_of_values,
+	 2 );
+
+	PFF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
 
 	/* Multi-value variable-size (ASCII strings)
 	 */
@@ -2895,10 +2908,19 @@ int pff_test_record_entry_typed_values(
 	 result,
 	 1 );
 
+	PFF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
 	result = libpff_multi_value_get_number_of_values(
 	          multi_value,
 	          &number_of_values,
 	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
 
 	PFF_TEST_ASSERT_EQUAL_INT(
 	 "number_of_values",
@@ -2908,6 +2930,10 @@ int pff_test_record_entry_typed_values(
 	libpff_multi_value_free(
 	 &multi_value,
 	 NULL );
+
+	PFF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
 
 	/* Error cases for compare, copy_object_identifier, get_multi_value
 	 */
