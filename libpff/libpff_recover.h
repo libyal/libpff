@@ -26,8 +26,8 @@
 #include <types.h>
 
 #include "libpff_descriptors_index.h"
-#include "libpff_libbfio.h"
 #include "libpff_io_handle.h"
+#include "libpff_libbfio.h"
 #include "libpff_offsets_index.h"
 
 #if defined( __cplusplus )

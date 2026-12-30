@@ -258,12 +258,12 @@ int libpff_descriptors_index_get_index_value_by_identifier(
 	if( recovered == 0 )
 	{
 		result = libpff_index_get_value_by_identifier(
-			  descriptors_index->index,
-			  io_handle,
-			  file_io_handle,
-			  descriptor_identifier,
-			  index_value,
-			  error );
+		          descriptors_index->index,
+		          io_handle,
+		          file_io_handle,
+		          descriptor_identifier,
+		          index_value,
+		          error );
 
 		if( result == -1 )
 		{

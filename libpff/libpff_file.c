@@ -106,7 +106,12 @@ int libpff_file_initialize(
 		 "%s: unable to clear file.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 internal_file );
+
+		internal_file = NULL;
+
+		return( -1 );
 	}
 	if( libpff_io_handle_initialize(
 	     &( internal_file->io_handle ),
@@ -293,12 +298,12 @@ int libpff_file_open(
 	     1,
 	     error ) != 1 )
 	{
-                libcerror_error_set(
-                 error,
-                 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-                 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
-                 "%s: unable to set track offsets read in file IO handle.",
-                 function );
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+		 "%s: unable to set track offsets read in file IO handle.",
+		 function );
 
 		goto on_error;
 	}
@@ -312,12 +317,12 @@ int libpff_file_open(
 	     filename_length + 1,
 	     error ) != 1 )
 	{
-                libcerror_error_set(
-                 error,
-                 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-                 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
-                 "%s: unable to set filename in file IO handle.",
-                 function );
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+		 "%s: unable to set filename in file IO handle.",
+		 function );
 
 		goto on_error;
 	}
@@ -410,12 +415,12 @@ int libpff_file_open_wide(
 	     1,
 	     error ) != 1 )
 	{
-                libcerror_error_set(
-                 error,
-                 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-                 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
-                 "%s: unable to set track offsets read in file IO handle.",
-                 function );
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+		 "%s: unable to set track offsets read in file IO handle.",
+		 function );
 
 		goto on_error;
 	}
@@ -429,12 +434,12 @@ int libpff_file_open_wide(
 	     filename_length + 1,
 	     error ) != 1 )
 	{
-                libcerror_error_set(
-                 error,
-                 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-                 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
-                 "%s: unable to set filename in file IO handle.",
-                 function );
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+		 "%s: unable to set filename in file IO handle.",
+		 function );
 
 		goto on_error;
 	}
@@ -603,7 +608,7 @@ on_error:
 	{
 		libbfio_handle_close(
 		 file_io_handle,
-		 error );
+		 NULL );
 
 		internal_file->file_io_handle_opened_in_library = 0;
 	}
@@ -667,7 +672,8 @@ int libpff_file_close(
 			}
 		}
 	}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 	if( internal_file->file_io_handle_opened_in_library != 0 )
 	{
 		if( libbfio_handle_close(
@@ -1002,7 +1008,7 @@ int libpff_internal_file_open_read(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_UNSUPPORTED_VALUE,
-		 "%s: unsupported encryption type: 0x%02x",
+		 "%s: unsupported encryption type: 0x%02x.",
 		 function,
 		 internal_file->io_handle->encryption_type );
 
@@ -1032,7 +1038,8 @@ int libpff_internal_file_open_read(
 		libcnotify_printf(
 		 "\n" );
 	}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 #if defined( HAVE_DEBUG_OUTPUT )
 	if( libcnotify_verbose != 0 )
 	{
@@ -1097,8 +1104,8 @@ int libpff_internal_file_open_read(
 		goto on_error;
 	}
 	if( libpff_item_tree_create(
-             internal_file->item_tree,
-             internal_file->io_handle,
+	     internal_file->item_tree,
+	     internal_file->io_handle,
 	     file_io_handle,
 	     internal_file->descriptors_index,
 	     internal_file->orphan_item_list,
@@ -1135,12 +1142,12 @@ int libpff_internal_file_open_read(
 		goto on_error;
 	}
 	result = libpff_name_to_id_map_read(
-		  internal_file->name_to_id_map_list,
-		  internal_file->io_handle,
-		  file_io_handle,
-		  internal_file->descriptors_index,
-		  internal_file->offsets_index,
-		  error );
+	          internal_file->name_to_id_map_list,
+	          internal_file->io_handle,
+	          file_io_handle,
+	          internal_file->descriptors_index,
+	          internal_file->offsets_index,
+	          error );
 
 	if( result == -1 )
 	{
@@ -1153,7 +1160,8 @@ int libpff_internal_file_open_read(
 
 		goto on_error;
 	}
-/* TODO flag missing name to id map if 0 */
+/* TODO flag missing name to id map if 0
+ */
 	return( 1 );
 
 on_error:
@@ -1486,7 +1494,8 @@ int libpff_file_recover_items(
 			libcerror_error_free(
 			 error );
 
-/* TODO set recovery_flags |= LIBPFF_RECOVERY_FLAG_IGNORE_ALLOCATION_DATA ? */
+/* TODO set recovery_flags |= LIBPFF_RECOVERY_FLAG_IGNORE_ALLOCATION_DATA ?
+ */
 		}
 	}
 	if( libcdata_list_initialize(
@@ -1524,10 +1533,10 @@ int libpff_file_recover_items(
 
 		return( -1 );
 	}
-        if( internal_file->io_handle->abort != 0 )
-        {
-                internal_file->io_handle->abort = 0;
-        }
+	if( internal_file->io_handle->abort != 0 )
+	{
+		internal_file->io_handle->abort = 0;
+	}
 	return( result );
 }
 
@@ -2215,7 +2224,7 @@ int libpff_file_get_message_store(
 	result = libpff_item_tree_get_node_by_identifier(
 	          internal_file->item_tree,
 	          LIBPFF_DESCRIPTOR_IDENTIFIER_MESSAGE_STORE,
-                  &message_store_item_tree_node,
+	          &message_store_item_tree_node,
 	          error );
 
 	if( result == -1 )
@@ -2319,7 +2328,7 @@ int libpff_file_get_name_to_id_map(
 	result = libpff_item_tree_get_node_by_identifier(
 	          internal_file->item_tree,
 	          LIBPFF_DESCRIPTOR_IDENTIFIER_NAME_TO_ID_MAP,
-                  &name_to_id_map_item_tree_node,
+	          &name_to_id_map_item_tree_node,
 	          error );
 
 	if( result == -1 )
@@ -2508,8 +2517,8 @@ int libpff_file_get_item_by_identifier(
 	}
 	result = libpff_item_tree_get_node_by_identifier(
 	          internal_file->item_tree,
-                  item_identifier,
-                  &item_tree_node,
+	          item_identifier,
+	          &item_tree_node,
 	          error );
 
 	if( result == -1 )

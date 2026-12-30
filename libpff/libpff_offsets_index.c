@@ -261,12 +261,12 @@ int libpff_offsets_index_get_index_value_by_identifier(
 	if( recovered == 0 )
 	{
 		result = libpff_index_get_value_by_identifier(
-			  offsets_index->index,
-			  io_handle,
-			  file_io_handle,
-			  lookup_data_identifier,
-			  index_value,
-			  error );
+		          offsets_index->index,
+		          io_handle,
+		          file_io_handle,
+		          lookup_data_identifier,
+		          index_value,
+		          error );
 
 		if( result == -1 )
 		{

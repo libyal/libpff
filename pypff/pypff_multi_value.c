@@ -457,7 +457,7 @@ PyObject *pypff_multi_value_get_value_data(
 	PyObject *bytes_object      = NULL;
 	libcerror_error_t *error    = NULL;
 	uint8_t *value_data         = NULL;
-	static char *function       = "pypff_multi_value_get_value";
+	static char *function       = "pypff_multi_value_get_value_data";
 	static char *keyword_list[] = { "multi_value_index", NULL };
 	size_t value_data_size      = 0;
 	uint32_t value_type         = 0;
@@ -693,7 +693,8 @@ PyObject *pypff_multi_value_get_value_as_integer(
 	}
 	switch( value_type )
 	{
-		/* TODO add case LIBPFF_VALUE_TYPE_INTEGER_16BIT_SIGNED: */
+		/* TODO add case LIBPFF_VALUE_TYPE_INTEGER_16BIT_SIGNED:
+		 */
 		case LIBPFF_VALUE_TYPE_INTEGER_32BIT_SIGNED:
 			Py_BEGIN_ALLOW_THREADS
 
@@ -756,16 +757,16 @@ PyObject *pypff_multi_value_get_value_as_integer(
 
 		return( NULL );
 	}
-        if( value_is_signed != 0 )
-        {
+	if( value_is_signed != 0 )
+	{
 		integer_object = pypff_integer_signed_new_from_64bit(
 		                  integer_value );
-        }
-        else
-        {
+	}
+	else
+	{
 		integer_object = pypff_integer_unsigned_new_from_64bit(
 		                  integer_value );
-        }
+	}
 	return( integer_object );
 }
 
@@ -837,7 +838,7 @@ PyObject *pypff_multi_value_get_value_as_string(
 		return( Py_None );
 	}
 	utf8_string = (char *) PyMem_Malloc(
-	                         sizeof( char ) * utf8_string_size );
+	                        sizeof( char ) * utf8_string_size );
 
 	if( utf8_string == NULL )
 	{

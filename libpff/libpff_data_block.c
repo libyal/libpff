@@ -26,8 +26,8 @@
 
 #include "libpff_checksum.h"
 #include "libpff_compression.h"
-#include "libpff_definitions.h"
 #include "libpff_data_block.h"
+#include "libpff_definitions.h"
 #include "libpff_encryption.h"
 #include "libpff_io_handle.h"
 #include "libpff_libbfio.h"
@@ -111,7 +111,12 @@ int libpff_data_block_initialize(
 		 "%s: unable to clear data block.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *data_block );
+
+		*data_block = NULL;
+
+		return( -1 );
 	}
 	( *data_block )->io_handle             = io_handle;
 	( *data_block )->descriptor_identifier = descriptor_identifier;
@@ -619,7 +624,8 @@ int libpff_data_block_read_file_io_handle(
 		{
 			data_block_footer_size    = (uint32_t) sizeof( pff_block_footer_64bit_4k_page_t );
 			data_block_increment_size = 512;
-/* TODO: this value is currently assumed based on the 512 x 8 = 4k page */
+/* TODO: this value is currently assumed based on the 512 x 8 = 4k page
+ */
 			maximum_data_block_size   = 65536;
 		}
 #if defined( HAVE_VERBOSE_OUTPUT )
@@ -741,7 +747,7 @@ int libpff_data_block_read_file_io_handle(
 				 "%s: data size: %" PRIu32 " exceeds format specified maximum: %" PRIu32 ".\n",
 				 function,
 				 data_block->data_size,
-                                 maximum_data_block_data_size );
+				 maximum_data_block_data_size );
 			}
 		}
 #endif
@@ -760,7 +766,8 @@ int libpff_data_block_read_file_io_handle(
 			{
 				if( (size32_t) data_block->data_size != data_size )
 				{
-/* TODO flag size mismatch and error tolerance */
+/* TODO flag size mismatch and error tolerance
+ */
 					data_block->flags |= LIBPFF_DATA_BLOCK_FLAG_SIZE_MISMATCH;
 
 					libcerror_error_set(
@@ -807,7 +814,8 @@ int libpff_data_block_read_file_io_handle(
 #endif
 					data_block->flags |= LIBPFF_DATA_BLOCK_FLAG_CRC_MISMATCH;
 
-/* TODO smart error handling */
+/* TODO smart error handling
+ */
 				}
 			}
 			if( data_block_back_pointer != 0 )
@@ -827,12 +835,14 @@ int libpff_data_block_read_file_io_handle(
 #endif
 					data_block->flags |= LIBPFF_DATA_BLOCK_FLAG_IDENTIFIER_MISMATCH;
 
-/* TODO smart error handling */
+/* TODO smart error handling
+ */
 				}
 			}
 			data_block->flags |= LIBPFF_DATA_BLOCK_FLAG_VALIDATED;
 		}
-/* TODO refactor after testing */
+/* TODO refactor after testing
+ */
 		if( ( data_block->flags & LIBPFF_DATA_BLOCK_FLAG_COMPRESSED ) != 0 )
 		{
 			uncompressed_data_size = (size_t) data_block->uncompressed_data_size;
@@ -957,7 +967,7 @@ int libpff_data_block_read_element_data(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_VALUE_EXCEEDS_MAXIMUM,
-		 "%s: invalid element size value exceeds maximum.\n",
+		 "%s: invalid element size value exceeds maximum.",
 		 function );
 
 		return( -1 );
@@ -1164,11 +1174,11 @@ int libpff_data_block_decrypt_data(
 	if( decrypt_data != 0 )
 	{
 		process_count = libpff_encryption_decrypt(
-				 encryption_type,
-				 (uint32_t) data_block->data_identifier,
-				 data_block->data,
-				 (size_t) data_block->data_size,
-				 error );
+		                 encryption_type,
+		                 (uint32_t) data_block->data_identifier,
+		                 data_block->data,
+		                 (size_t) data_block->data_size,
+		                 error );
 
 		if( process_count != (ssize_t) data_block->data_size )
 		{

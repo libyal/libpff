@@ -92,7 +92,12 @@ int libpff_local_descriptors_node_initialize(
 		 "%s: unable to clear local descriptors node.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *local_descriptors_node );
+
+		*local_descriptors_node = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 
@@ -603,7 +608,8 @@ int libpff_local_descriptors_node_read_data(
 			local_descriptors_node->entry_size = sizeof( pff_local_descriptor_branch_node_entry_type_64bit_t );
 		}
 	}
-/* TODO additional sanity checks */
+/* TODO additional sanity checks
+ */
 
 	if( local_descriptors_node->number_of_entries == 0 )
 	{
@@ -614,7 +620,8 @@ int libpff_local_descriptors_node_read_data(
 		 "%s: invalid number of entries.",
 		 function );
 
-/* TODO implement error tolerance */
+/* TODO implement error tolerance
+ */
 		goto on_error;
 	}
 	local_descriptors_node->entries_data_size = local_descriptors_node->number_of_entries * local_descriptors_node->entry_size;
@@ -628,7 +635,8 @@ int libpff_local_descriptors_node_read_data(
 		 "%s: mismatch in total size of the entries data and the size of the entries.",
 		 function );
 
-/* TODO implement error tolerance */
+/* TODO implement error tolerance
+ */
 		goto on_error;
 	}
 	if( local_descriptors_node->entries_data_size > (size32_t) MEMORY_MAXIMUM_ALLOCATION_SIZE )
@@ -646,7 +654,7 @@ int libpff_local_descriptors_node_read_data(
 	 * to prevent loosing it when the data block is cached out.
 	 */
 	local_descriptors_node->entries_data = (uint8_t *) memory_allocate(
-	                                                   sizeof( uint8_t ) * local_descriptors_node->entries_data_size );
+	                                                    sizeof( uint8_t ) * local_descriptors_node->entries_data_size );
 
 	if( local_descriptors_node->entries_data == NULL )
 	{

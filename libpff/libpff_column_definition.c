@@ -86,7 +86,12 @@ int libpff_column_definition_initialize(
 		 "%s: unable to clear column definition.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *column_definition );
+
+		*column_definition = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 

@@ -30,8 +30,8 @@
 #include "libpff_libcerror.h"
 #include "libpff_libfcache.h"
 #include "libpff_libfdata.h"
-#include "libpff_local_descriptors_node.h"
 #include "libpff_local_descriptor_value.h"
+#include "libpff_local_descriptors_node.h"
 #include "libpff_offsets_index.h"
 
 #if defined( __cplusplus )

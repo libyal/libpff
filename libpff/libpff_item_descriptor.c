@@ -89,7 +89,12 @@ int libpff_item_descriptor_initialize(
 		 "%s: unable to clear item descriptor.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *item_descriptor );
+
+		*item_descriptor = NULL;
+
+		return( -1 );
 	}
 	( *item_descriptor )->descriptor_identifier        = descriptor_identifier;
 	( *item_descriptor )->data_identifier              = data_identifier;

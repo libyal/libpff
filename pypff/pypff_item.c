@@ -396,10 +396,10 @@ PyObject *pypff_item_create(
 		Py_BEGIN_ALLOW_THREADS
 
 		result = libpff_item_get_record_set_by_index(
-			  ( (pypff_item_t *) item_object )->item,
-			  0,
-			  &( ( (pypff_item_t *) item_object )->record_set ),
-			  &error );
+		          ( (pypff_item_t *) item_object )->item,
+		          0,
+		          &( ( (pypff_item_t *) item_object )->record_set ),
+		          &error );
 
 		Py_END_ALLOW_THREADS
 

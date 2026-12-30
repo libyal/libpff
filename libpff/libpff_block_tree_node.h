@@ -26,8 +26,8 @@
 #include <types.h>
 
 #include "libpff_block_descriptor.h"
-#include "libpff_libcerror.h"
 #include "libpff_libcdata.h"
+#include "libpff_libcerror.h"
 
 #if defined( __cplusplus )
 extern "C" {

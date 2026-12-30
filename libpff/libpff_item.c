@@ -29,8 +29,8 @@
 #include "libpff_definitions.h"
 #include "libpff_descriptor_data_stream.h"
 #include "libpff_descriptors_index.h"
-#include "libpff_item_descriptor.h"
 #include "libpff_item.h"
+#include "libpff_item_descriptor.h"
 #include "libpff_item_tree.h"
 #include "libpff_item_values.h"
 #include "libpff_libbfio.h"
@@ -539,16 +539,16 @@ int libpff_internal_item_determine_type(
 					internal_item->type = LIBPFF_ITEM_TYPE_EMAIL;
 				}
 				else if( narrow_string_compare_no_case(
-					  item_type_string,
-					  "IPM.Post",
-					  8 ) == 0 )
+				          item_type_string,
+				          "IPM.Post",
+				          8 ) == 0 )
 				{
 					internal_item->type = LIBPFF_ITEM_TYPE_POSTING_NOTE;
 				}
 				else if( narrow_string_compare_no_case(
-					  item_type_string,
-					  "IPM.Task",
-					  8 ) == 0 )
+				          item_type_string,
+				          "IPM.Task",
+				          8 ) == 0 )
 				{
 					internal_item->type = LIBPFF_ITEM_TYPE_TASK;
 				}
@@ -573,23 +573,23 @@ int libpff_internal_item_determine_type(
 					internal_item->type = LIBPFF_ITEM_TYPE_ACTIVITY;
 				}
 				else if( narrow_string_compare_no_case(
-					  item_type_string,
-					  "IPM.DistList",
-					  12 ) == 0 )
+				          item_type_string,
+				          "IPM.DistList",
+				          12 ) == 0 )
 				{
 					internal_item->type = LIBPFF_ITEM_TYPE_DISTRIBUTION_LIST;
 				}
 				else if( narrow_string_compare_no_case(
-					  item_type_string,
-					  "IPM.Note.Fax",
-					  12 ) == 0 )
+				          item_type_string,
+				          "IPM.Note.Fax",
+				          12 ) == 0 )
 				{
 					internal_item->type = LIBPFF_ITEM_TYPE_FAX;
 				}
 				else if( narrow_string_compare_no_case(
-					  item_type_string,
-					  "IPM.Post.RSS",
-					  12 ) == 0 )
+				          item_type_string,
+				          "IPM.Post.RSS",
+				          12 ) == 0 )
 				{
 					internal_item->type = LIBPFF_ITEM_TYPE_RSS_FEED;
 				}
@@ -634,9 +634,9 @@ int libpff_internal_item_determine_type(
 					internal_item->type = LIBPFF_ITEM_TYPE_SMS;
 				}
 				else if( narrow_string_compare_no_case(
-					  item_type_string,
-					  "IPM.Note.Mobile.MMS",
-					  19 ) == 0 )
+				          item_type_string,
+				          "IPM.Note.Mobile.MMS",
+				          19 ) == 0 )
 				{
 					internal_item->type = LIBPFF_ITEM_TYPE_MMS;
 				}
@@ -712,9 +712,9 @@ int libpff_internal_item_determine_type(
 						internal_item->type = LIBPFF_ITEM_TYPE_TASK_REQUEST;
 					}
 					else if( narrow_string_compare_no_case(
-						  item_type_string,
-						  "REPORT.IPM.Note",
-						  15 ) == 0 )
+					          item_type_string,
+					          "REPORT.IPM.Note",
+					          15 ) == 0 )
 					{
 						internal_item->type = LIBPFF_ITEM_TYPE_EMAIL;
 					}
@@ -1935,7 +1935,8 @@ int libpff_internal_item_get_embedded_object_data(
 
 		goto on_error;
 	}
-/* TODO handle multiple recovered offset index values */
+/* TODO handle multiple recovered offset index values
+ */
 	if( libpff_table_read_descriptor_data_list(
 	     internal_item->item_values->table,
 	     internal_item->io_handle,
@@ -2171,8 +2172,8 @@ int libpff_item_get_sub_item(
 	}
 	if( libcdata_tree_node_get_sub_node_by_index(
 	     internal_item->item_tree_node,
-             sub_item_index,
-             &sub_item_tree_node,
+	     sub_item_index,
+	     &sub_item_tree_node,
 	     error ) != 1 )
 	{
 		libcerror_error_set(
@@ -2275,8 +2276,8 @@ int libpff_item_get_sub_item_by_identifier(
 	}
 	result = libpff_item_tree_get_sub_node_by_identifier(
 	          internal_item->item_tree_node,
-                  sub_item_identifier,
-                  &sub_item_tree_node,
+	          sub_item_identifier,
+	          &sub_item_tree_node,
 	          error );
 
 	if( result == -1 )

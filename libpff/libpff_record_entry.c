@@ -94,7 +94,12 @@ int libpff_record_entry_initialize(
 		 "%s: unable to clear record entry.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 internal_record_entry );
+
+		internal_record_entry = NULL;
+
+		return( -1 );
 	}
 	internal_record_entry->ascii_codepage = ascii_codepage;
 
@@ -791,13 +796,13 @@ int libpff_record_entry_set_value_data_from_stream(
 		internal_record_entry->value_data_size = (size_t) value_data_size;
 
 		read_count = libfdata_stream_read_buffer_at_offset(
-			      value_data_stream,
-			      (intptr_t *) file_io_handle,
-			      internal_record_entry->value_data,
-			      internal_record_entry->value_data_size,
-			      0,
-			      0,
-			      error );
+		              value_data_stream,
+		              (intptr_t *) file_io_handle,
+		              internal_record_entry->value_data,
+		              internal_record_entry->value_data_size,
+		              0,
+		              0,
+		              error );
 
 		if( read_count != (ssize_t) internal_record_entry->value_data_size )
 		{
@@ -1709,9 +1714,9 @@ int libpff_record_entry_compare_value_with_utf8_string_with_codepage(
 	 && ( ascii_codepage == 1200 ) )
 	{
 		result = libpff_mapi_value_data_contains_zero_bytes(
-			  internal_record_entry->value_data,
-			  internal_record_entry->value_data_size,
-			  error );
+		          internal_record_entry->value_data,
+		          internal_record_entry->value_data_size,
+		          error );
 
 		if( result == -1 )
 		{
@@ -1734,12 +1739,12 @@ int libpff_record_entry_compare_value_with_utf8_string_with_codepage(
 	if( is_ascii_string == 0 )
 	{
 		result = libuna_utf8_string_compare_with_utf16_stream(
-			  utf8_string,
-			  utf8_string_size,
-			  internal_record_entry->value_data,
-			  internal_record_entry->value_data_size,
-			  LIBUNA_ENDIAN_LITTLE,
-			  error );
+		          utf8_string,
+		          utf8_string_size,
+		          internal_record_entry->value_data,
+		          internal_record_entry->value_data_size,
+		          LIBUNA_ENDIAN_LITTLE,
+		          error );
 
 		if( result == -1 )
 		{
@@ -1758,11 +1763,11 @@ int libpff_record_entry_compare_value_with_utf8_string_with_codepage(
 	else if( ascii_codepage == 65000 )
 	{
 		result = libuna_utf8_string_compare_with_utf7_stream(
-			  utf8_string,
-			  utf8_string_size,
-			  internal_record_entry->value_data,
-			  internal_record_entry->value_data_size,
-			  error );
+		          utf8_string,
+		          utf8_string_size,
+		          internal_record_entry->value_data,
+		          internal_record_entry->value_data_size,
+		          error );
 
 		if( result == -1 )
 		{
@@ -1782,11 +1787,11 @@ int libpff_record_entry_compare_value_with_utf8_string_with_codepage(
 	      || ( ascii_codepage == 65001 ) )
 	{
 		result = libuna_utf8_string_compare_with_utf8_stream(
-			  utf8_string,
-			  utf8_string_size,
-			  internal_record_entry->value_data,
-			  internal_record_entry->value_data_size,
-			  error );
+		          utf8_string,
+		          utf8_string_size,
+		          internal_record_entry->value_data,
+		          internal_record_entry->value_data_size,
+		          error );
 
 		if( result == -1 )
 		{
@@ -1806,12 +1811,12 @@ int libpff_record_entry_compare_value_with_utf8_string_with_codepage(
 		 * add a mapping function if this implementation changes
 		 */
 		result = libuna_utf8_string_compare_with_byte_stream(
-			  utf8_string,
-			  utf8_string_size,
-			  internal_record_entry->value_data,
-			  internal_record_entry->value_data_size,
-			  ascii_codepage,
-			  error );
+		          utf8_string,
+		          utf8_string_size,
+		          internal_record_entry->value_data,
+		          internal_record_entry->value_data_size,
+		          ascii_codepage,
+		          error );
 
 		if( result == -1 )
 		{
@@ -2117,9 +2122,9 @@ int libpff_record_entry_compare_value_with_utf16_string_with_codepage(
 	 && ( ascii_codepage == 1200 ) )
 	{
 		result = libpff_mapi_value_data_contains_zero_bytes(
-			  internal_record_entry->value_data,
-			  internal_record_entry->value_data_size,
-			  error );
+		          internal_record_entry->value_data,
+		          internal_record_entry->value_data_size,
+		          error );
 
 		if( result == -1 )
 		{
@@ -2144,8 +2149,8 @@ int libpff_record_entry_compare_value_with_utf16_string_with_codepage(
 		result = libuna_utf16_string_compare_with_utf16_stream(
 		          utf16_string,
 		          utf16_string_size,
-			  internal_record_entry->value_data,
-			  internal_record_entry->value_data_size,
+		          internal_record_entry->value_data,
+		          internal_record_entry->value_data_size,
 		          LIBUNA_ENDIAN_LITTLE,
 		          error );
 
@@ -2166,11 +2171,11 @@ int libpff_record_entry_compare_value_with_utf16_string_with_codepage(
 	else if( ascii_codepage == 65000 )
 	{
 		result = libuna_utf16_string_compare_with_utf7_stream(
-			  utf16_string,
-			  utf16_string_size,
-			  internal_record_entry->value_data,
-			  internal_record_entry->value_data_size,
-			  error );
+		          utf16_string,
+		          utf16_string_size,
+		          internal_record_entry->value_data,
+		          internal_record_entry->value_data_size,
+		          error );
 
 		if( result == -1 )
 		{
@@ -2190,11 +2195,11 @@ int libpff_record_entry_compare_value_with_utf16_string_with_codepage(
 	      || ( ascii_codepage == 65001 ) )
 	{
 		result = libuna_utf16_string_compare_with_utf8_stream(
-			  utf16_string,
-			  utf16_string_size,
-			  internal_record_entry->value_data,
-			  internal_record_entry->value_data_size,
-			  error );
+		          utf16_string,
+		          utf16_string_size,
+		          internal_record_entry->value_data,
+		          internal_record_entry->value_data_size,
+		          error );
 
 		if( result == -1 )
 		{
@@ -2214,12 +2219,12 @@ int libpff_record_entry_compare_value_with_utf16_string_with_codepage(
 		 * add a mapping function if this implementation changes
 		 */
 		result = libuna_utf16_string_compare_with_byte_stream(
-			  utf16_string,
-			  utf16_string_size,
-			  internal_record_entry->value_data,
-			  internal_record_entry->value_data_size,
-			  ascii_codepage,
-			  error );
+		          utf16_string,
+		          utf16_string_size,
+		          internal_record_entry->value_data,
+		          internal_record_entry->value_data_size,
+		          ascii_codepage,
+		          error );
 
 		if( result == -1 )
 		{
@@ -2549,7 +2554,7 @@ int libpff_record_entry_get_multi_value(
 {
 	libpff_internal_multi_value_t *internal_multi_value   = NULL;
 	libpff_internal_record_entry_t *internal_record_entry = NULL;
-	static char *function                                 = "libpff_record_entry_get_entry_value";
+	static char *function                                 = "libpff_record_entry_get_multi_value";
 	size_t value_data_offset                              = 0;
 	size_t value_size                                     = 0;
 	uint32_t number_of_values                             = 0;
@@ -2639,7 +2644,8 @@ int libpff_record_entry_get_multi_value(
 
 	internal_multi_value->value_type = value_type;
 
-/* TODO is there a need to copy the multi value data ? use fvalue data handle instead ? */
+/* TODO is there a need to copy the multi value data ? use fvalue data handle instead ?
+ */
 
 	/* Internally an empty multi value is represented by a NULL reference
 	 */
@@ -2658,7 +2664,7 @@ int libpff_record_entry_get_multi_value(
 			goto on_error;
 		}
 		internal_multi_value->value_data = (uint8_t *) memory_allocate(
-								sizeof( uint8_t ) * internal_record_entry->value_data_size );
+		                                                sizeof( uint8_t ) * internal_record_entry->value_data_size );
 
 		if( internal_multi_value->value_data == NULL )
 		{
@@ -2765,7 +2771,7 @@ int libpff_record_entry_get_multi_value(
 				 error,
 				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 				 LIBCERROR_RUNTIME_ERROR_VALUE_EXCEEDS_MAXIMUM,
-				 "%s: number of values value exceeds maximum.\n",
+				 "%s: number of values value exceeds maximum.",
 				 function );
 
 				goto on_error;
@@ -2788,7 +2794,7 @@ int libpff_record_entry_get_multi_value(
 				goto on_error;
 			}
 			internal_multi_value->value_offset = (uint32_t *) memory_allocate(
-									   sizeof( uint32_t ) * internal_multi_value->number_of_values );
+			                                                   sizeof( uint32_t ) * internal_multi_value->number_of_values );
 
 			if( internal_multi_value->value_offset == NULL )
 			{
@@ -2802,7 +2808,7 @@ int libpff_record_entry_get_multi_value(
 				goto on_error;
 			}
 			internal_multi_value->value_size = (size_t *) memory_allocate(
-								       sizeof( size_t ) * internal_multi_value->number_of_values );
+			                                               sizeof( size_t ) * internal_multi_value->number_of_values );
 
 			if( internal_multi_value->value_size == NULL )
 			{

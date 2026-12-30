@@ -28,8 +28,8 @@
 #include "libpff_libfmapi.h"
 #include "libpff_mapi.h"
 #include "libpff_multi_value.h"
-#include "libpff_value_type.h"
 #include "libpff_types.h"
+#include "libpff_value_type.h"
 
 /* Creates a multi value
  * Make sure the value multi_value is referencing, is set to NULL
@@ -90,7 +90,12 @@ int libpff_multi_value_initialize(
 		 "%s: unable to clear multi value.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 internal_multi_value );
+
+		internal_multi_value = NULL;
+
+		return( -1 );
 	}
 	*multi_value = (libpff_multi_value_t *) internal_multi_value;
 

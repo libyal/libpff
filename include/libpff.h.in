@@ -2416,7 +2416,8 @@ int libpff_folder_get_sub_associated_contents(
      libpff_item_t **sub_associated_contents,
      libpff_error_t **error );
 
-/* NOTE that the following function is currently for debugging only */
+/* NOTE that the following function is currently for debugging only
+ */
 
 /* Retrieves the unknowns from a folder
  * Returns 1 if successful, 0 if not available or -1 on error

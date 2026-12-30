@@ -51,14 +51,14 @@
 int pff_test_descriptor_data_stream_data_handle_initialize(
      void )
 {
-	libcerror_error_t *error                          = NULL;
+	libcerror_error_t *error                                 = NULL;
 	libpff_descriptor_data_stream_data_handle_t *data_handle = NULL;
-	int result                                          = 0;
+	int result                                               = 0;
 
 #if defined( HAVE_PFF_TEST_MEMORY )
-	int number_of_malloc_fail_tests                   = 1;
-	int number_of_memset_fail_tests                   = 1;
-	int test_number                                   = 0;
+	int number_of_malloc_fail_tests                          = 1;
+	int number_of_memset_fail_tests                          = 1;
+	int test_number                                          = 0;
 #endif
 
 	/* Test regular cases
@@ -246,9 +246,9 @@ on_error:
 int pff_test_descriptor_data_stream_data_handle_free(
      void )
 {
-	libcerror_error_t *error                          = NULL;
+	libcerror_error_t *error                                 = NULL;
 	libpff_descriptor_data_stream_data_handle_t *data_handle = NULL;
-	int result                                          = 0;
+	int result                                               = 0;
 
 	/* Test regular cases
 	 */
@@ -306,14 +306,14 @@ on_error:
 int pff_test_descriptor_data_stream_data_handle_clone(
      void )
 {
-	libcerror_error_t *error                       = NULL;
+	libcerror_error_t *error                                             = NULL;
 	libpff_descriptor_data_stream_data_handle_t *destination_data_handle = NULL;
 	libpff_descriptor_data_stream_data_handle_t *source_data_handle      = NULL;
-	int result                                     = 0;
+	int result                                                           = 0;
 
 #if defined( HAVE_PFF_TEST_MEMORY )
-	int number_of_malloc_fail_tests                 = 1;
-	int test_number                                 = 0;
+	int number_of_malloc_fail_tests                                      = 1;
+	int test_number                                                      = 0;
 #endif
 
 	/* Initialize test
@@ -845,7 +845,7 @@ int pff_test_descriptor_data_stream_data_handle_read_segment_data(
 	          (intptr_t *) file_io_handle,
 	          0,
 	          0,
-	          &segment_data[ 0 ],
+	          &( segment_data[ 0 ] ),
 	          4,
 	          0,
 	          0,
@@ -883,7 +883,7 @@ int pff_test_descriptor_data_stream_data_handle_read_segment_data(
 	          (intptr_t *) file_io_handle,
 	          0,
 	          0,
-	          &segment_data[ 0 ],
+	          &( segment_data[ 0 ] ),
 	          1 + (size_t) SSIZE_MAX,
 	          0,
 	          0,
@@ -921,7 +921,7 @@ int pff_test_descriptor_data_stream_data_handle_read_segment_data(
 	              (intptr_t *) file_io_handle,
 	              0,
 	              0,
-	              &segment_data[ 0 ],
+	              &( segment_data[ 0 ] ),
 	              4,
 	              0,
 	              0,
@@ -971,7 +971,7 @@ int pff_test_descriptor_data_stream_data_handle_read_segment_data(
 	              (intptr_t *) file_io_handle,
 	              0,
 	              0,
-	              &segment_data[ 0 ],
+	              &( segment_data[ 0 ] ),
 	              12,
 	              0,
 	              0,
@@ -1020,7 +1020,7 @@ int pff_test_descriptor_data_stream_data_handle_read_segment_data(
 	              (intptr_t *) file_io_handle,
 	              0,
 	              0,
-	              &segment_data[ 0 ],
+	              &( segment_data[ 0 ] ),
 	              16,
 	              0,
 	              0,
@@ -1130,6 +1130,296 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libpff_descriptor_data_stream_initialize function
+ * Returns 1 if successful or 0 if not
+ */
+int pff_test_descriptor_data_stream_initialize(
+     void )
+{
+	libcerror_error_t *error                   = NULL;
+	libfcache_cache_t *descriptor_data_cache   = NULL;
+	libfdata_list_t *descriptor_data_list      = NULL;
+	libfdata_stream_t *descriptor_data_stream  = NULL;
+	int element_index                          = 0;
+	int result                                 = 0;
+
+#if defined( HAVE_PFF_TEST_MEMORY )
+	int number_of_malloc_fail_tests            = 8;
+	int test_number                            = 0;
+#endif
+
+	/* Initialize test
+	 */
+	result = libfdata_list_initialize(
+	          &descriptor_data_list,
+	          NULL,
+	          NULL,
+	          NULL,
+	          NULL,
+	          NULL,
+	          0,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	PFF_TEST_ASSERT_IS_NOT_NULL(
+	 "descriptor_data_list",
+	 descriptor_data_list );
+
+	PFF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfdata_list_append_element_with_mapped_size(
+	          descriptor_data_list,
+	          &element_index,
+	          0,
+	          0,
+	          16,
+	          0,
+	          16,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	PFF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfcache_cache_initialize(
+	          &descriptor_data_cache,
+	          1,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	PFF_TEST_ASSERT_IS_NOT_NULL(
+	 "descriptor_data_cache",
+	 descriptor_data_cache );
+
+	PFF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libpff_descriptor_data_stream_initialize(
+	          NULL,
+	          descriptor_data_list,
+	          descriptor_data_cache,
+	          0,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	PFF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libpff_descriptor_data_stream_initialize(
+	          &descriptor_data_stream,
+	          NULL,
+	          descriptor_data_cache,
+	          0,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	PFF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libpff_descriptor_data_stream_initialize(
+	          &descriptor_data_stream,
+	          descriptor_data_list,
+	          NULL,
+	          0,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	PFF_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test regular case
+	 */
+	result = libpff_descriptor_data_stream_initialize(
+	          &descriptor_data_stream,
+	          descriptor_data_list,
+	          descriptor_data_cache,
+	          0,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	PFF_TEST_ASSERT_IS_NOT_NULL(
+	 "descriptor_data_stream",
+	 descriptor_data_stream );
+
+	PFF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfdata_stream_free(
+	          &descriptor_data_stream,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	PFF_TEST_ASSERT_IS_NULL(
+	 "descriptor_data_stream",
+	 descriptor_data_stream );
+
+	PFF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+#if defined( HAVE_PFF_TEST_MEMORY )
+	for( test_number = 0;
+	     test_number < number_of_malloc_fail_tests;
+	     test_number++ )
+	{
+		pff_test_malloc_attempts_before_fail = test_number;
+
+		result = libpff_descriptor_data_stream_initialize(
+		          &descriptor_data_stream,
+		          descriptor_data_list,
+		          descriptor_data_cache,
+		          0,
+		          &error );
+
+		if( pff_test_malloc_attempts_before_fail != -1 )
+		{
+			pff_test_malloc_attempts_before_fail = -1;
+
+			if( descriptor_data_stream != NULL )
+			{
+				libfdata_stream_free(
+				 &descriptor_data_stream,
+				 NULL );
+			}
+			break;
+		}
+		else
+		{
+			PFF_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			PFF_TEST_ASSERT_IS_NULL(
+			 "descriptor_data_stream",
+			 descriptor_data_stream );
+
+			PFF_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+#endif /* defined( HAVE_PFF_TEST_MEMORY ) */
+
+	/* Clean up
+	 */
+	result = libfcache_cache_free(
+	          &descriptor_data_cache,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	PFF_TEST_ASSERT_IS_NULL(
+	 "descriptor_data_cache",
+	 descriptor_data_cache );
+
+	PFF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfdata_list_free(
+	          &descriptor_data_list,
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	PFF_TEST_ASSERT_IS_NULL(
+	 "descriptor_data_list",
+	 descriptor_data_list );
+
+	PFF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( descriptor_data_stream != NULL )
+	{
+		libfdata_stream_free(
+		 &descriptor_data_stream,
+		 NULL );
+	}
+	if( descriptor_data_list != NULL )
+	{
+		libfdata_list_free(
+		 &descriptor_data_list,
+		 NULL );
+	}
+	if( descriptor_data_cache != NULL )
+	{
+		libfcache_cache_free(
+		 &descriptor_data_cache,
+		 NULL );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBPFF_DLL_IMPORT ) */
 
 /* The main program
@@ -1169,7 +1459,9 @@ int main(
 	 "libpff_descriptor_data_stream_data_handle_read_segment_data",
 	 pff_test_descriptor_data_stream_data_handle_read_segment_data );
 
-	/* TODO: add tests for libpff_descriptor_data_stream_initialize */
+	PFF_TEST_RUN(
+	 "libpff_descriptor_data_stream_initialize",
+	 pff_test_descriptor_data_stream_initialize );
 
 #endif /* defined( __GNUC__ ) && !defined( LIBPFF_DLL_IMPORT ) */
 
@@ -1180,5 +1472,5 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBPFF_DLL_IMPORT ) */
+#endif
 }

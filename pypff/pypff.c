@@ -550,21 +550,29 @@ on_error:
 PyModuleDef pypff_module_definition = {
 	PyModuleDef_HEAD_INIT,
 
-	/* m_name */
+	/* m_name
+	 */
 	"pypff",
-	/* m_doc */
+	/* m_doc
+	 */
 	"Python libpff module (pypff).",
-	/* m_size */
+	/* m_size
+	 */
 	-1,
-	/* m_methods */
+	/* m_methods
+	 */
 	pypff_module_methods,
-	/* m_reload */
+	/* m_reload
+	 */
 	NULL,
-	/* m_traverse */
+	/* m_traverse
+	 */
 	NULL,
-	/* m_clear */
+	/* m_clear
+	 */
 	NULL,
-	/* m_free */
+	/* m_free
+	 */
 	NULL,
 };
 

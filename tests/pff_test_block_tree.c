@@ -294,11 +294,11 @@ on_error:
 int pff_test_block_tree_get_block_descriptor_by_offset(
      void )
 {
-	libcerror_error_t *error                      = NULL;
+	libcerror_error_t *error                    = NULL;
 	libpff_block_descriptor_t *block_descriptor = NULL;
 	libpff_block_tree_t *block_tree             = NULL;
-	off64_t block_offset                          = 0;
-	int result                                    = 0;
+	off64_t block_offset                        = 0;
+	int result                                  = 0;
 
 	/* Initialize test
 	 */
@@ -446,13 +446,13 @@ on_error:
 int pff_test_block_tree_insert_block_descriptor_by_offset(
      void )
 {
-	libcerror_error_t *error                               = NULL;
+	libcerror_error_t *error                             = NULL;
 	libpff_block_descriptor_t *block_descriptor          = NULL;
 	libpff_block_descriptor_t *existing_block_descriptor = NULL;
 	libpff_block_tree_t *block_tree                      = NULL;
 	libpff_block_tree_node_t *leaf_block_tree_node       = NULL;
-	int leaf_value_index                                   = 0;
-	int result                                             = 0;
+	int leaf_value_index                                 = 0;
+	int result                                           = 0;
 
 	/* Initialize test
 	 */
@@ -747,6 +747,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBPFF_DLL_IMPORT ) */
+#endif
 }
 

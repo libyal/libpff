@@ -294,7 +294,8 @@ int libpff_allocation_table_read_data(
 		 stored_checksum,
 		 calculated_checksum );
 
-/* TODO implement error tolerance */
+/* TODO implement error tolerance
+ */
 		goto on_error;
 	}
 	if( allocation_table_type != allocation_table_type_copy )
@@ -308,7 +309,8 @@ int libpff_allocation_table_read_data(
 		 allocation_table_type,
 		 allocation_table_type_copy );
 
-/* TODO implement error tolerance */
+/* TODO implement error tolerance
+ */
 		goto on_error;
 	}
 	if( ( allocation_table_type != LIBPFF_ALLOCATION_TABLE_TYPE_DATA )
@@ -318,16 +320,18 @@ int libpff_allocation_table_read_data(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
 		 LIBCERROR_ARGUMENT_ERROR_UNSUPPORTED_VALUE,
-		 "%s: unsupported allocation table type: 0x%08" PRIx32 "",
+		 "%s: unsupported allocation table type: 0x%08" PRIx32 ".",
 		 function,
 		 allocation_table_type );
 
-/* TODO implement error tolerance */
+/* TODO implement error tolerance
+ */
 		goto on_error;
 	}
 	if( allocation_table_type == LIBPFF_ALLOCATION_TABLE_TYPE_PAGE )
 	{
-		/* The page type allocation has not yet been seen i.c.w. 4k pages */
+		/* The page type allocation has not yet been seen i.c.w. 4k pages
+		 */
 		if( file_type == LIBPFF_FILE_TYPE_64BIT_4K_PAGE )
 		{
 			libcerror_error_set(
@@ -441,7 +445,8 @@ int libpff_allocation_table_read_data(
 	return( 1 );
 
 on_error:
-/* TODO clear allocation table on error ? */
+/* TODO clear allocation table on error ?
+ */
 	return( -1 );
 }
 
@@ -573,7 +578,8 @@ int libpff_allocation_table_read_file_io_handle(
 	return( 1 );
 
 on_error:
-/* TODO clear allocation table on error ? */
+/* TODO clear allocation table on error ?
+ */
 
 	if( allocation_table_data != NULL )
 	{

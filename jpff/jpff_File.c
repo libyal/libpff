@@ -16,7 +16,7 @@
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public License
- * along with this software.  If not, see <http://www.gnu.org/licenses/>.
+ * along with this software.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 #include <common.h>
@@ -106,7 +106,8 @@ JNIEXPORT void JNICALL Java_jpff_File_internal_1initialize(
 
 		if( exception != NULL )
 		{
-			/* TODO something useful with error */
+			/* TODO something useful with error
+			 */
 			jpff_jni_environment_throw_new(
 			 environment,
 			 exception,
@@ -171,7 +172,8 @@ JNIEXPORT void JNICALL Java_jpff_File_internal_1free(
 	     &pff_file,
 	     &error ) != 1 )
 	{
-		/* TODO something useful with error */
+		/* TODO something useful with error
+		 */
 
 		libcerror_error_free(
 		 &error );
@@ -186,7 +188,7 @@ JNIEXPORT void JNICALL Java_jpff_File_internal_1open(
                         jstring filename,
                         jint access_flags )
 {
-	jclass exception             = NULL;
+	jclass exception = NULL;
 	libcerror_t *error           = NULL;
 	libpff_file_t *pff_file      = NULL;
 	static char *function        = "Java_jpff_File_internal_1open";
@@ -341,7 +343,8 @@ JNIEXPORT void JNICALL Java_jpff_File_internal_1open(
 
 		if( exception != NULL )
 		{
-			/* TODO something useful with error */
+			/* TODO something useful with error
+			 */
 			jpff_jni_environment_throw_new(
 			 environment,
 			 exception,
@@ -418,7 +421,8 @@ JNIEXPORT void JNICALL Java_jpff_File_internal_1close(
 
 		if( exception != NULL )
 		{
-			/* TODO something useful with error */
+			/* TODO something useful with error
+			 */
 			jpff_jni_environment_throw_new(
 			 environment,
 			 exception,

@@ -2333,6 +2333,17 @@ int libpff_item_get_entry_value_size_by_utf8_name(
 	}
 	internal_item = (libpff_internal_item_t *) item;
 
+	if( entry_value == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
+		 "%s: invalid entry value.",
+		 function );
+
+		return( -1 );
+	}
 	result = libpff_item_values_get_record_entry_by_utf8_name(
 	          internal_item->item_values,
 	          internal_item->name_to_id_map_list,
@@ -2429,6 +2440,17 @@ int libpff_item_get_entry_value_size_by_utf16_name(
 	}
 	internal_item = (libpff_internal_item_t *) item;
 
+	if( entry_value == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
+		 "%s: invalid entry value.",
+		 function );
+
+		return( -1 );
+	}
 	result = libpff_item_values_get_record_entry_by_utf16_name(
 	          internal_item->item_values,
 	          internal_item->name_to_id_map_list,

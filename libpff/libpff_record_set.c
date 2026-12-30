@@ -857,7 +857,7 @@ int libpff_record_set_get_entry_by_utf8_name(
 
 				return( -1 );
 			}
-			else if( result != 0 )
+			else if( result == LIBUNA_COMPARE_EQUAL )
 			{
 				if( ( ( flags & LIBPFF_ENTRY_VALUE_FLAG_MATCH_ANY_VALUE_TYPE ) != 0 )
 				 || ( internal_record_entry->identifier.value_type == value_type ) )
@@ -1008,7 +1008,7 @@ int libpff_record_set_get_entry_by_utf16_name(
 
 				return( -1 );
 			}
-			else if( result != 0 )
+			else if( result == LIBUNA_COMPARE_EQUAL )
 			{
 				if( ( ( flags & LIBPFF_ENTRY_VALUE_FLAG_MATCH_ANY_VALUE_TYPE ) != 0 )
 				 || ( internal_record_entry->identifier.value_type == value_type ) )

@@ -17,6 +17,7 @@ AM_CPPFLAGS = \
 	@LIBFDATA_CPPFLAGS@ \
 	@LIBFDATETIME_CPPFLAGS@ \
 	@LIBFGUID_CPPFLAGS@ \
+	@LIBFVALUE_CPPFLAGS@ \
 	@LIBFWNT_CPPFLAGS@ \
 	@LIBFMAPI_CPPFLAGS@ \
 	@ZLIB_CPPFLAGS@ \
@@ -99,8 +100,13 @@ check_PROGRAMS = \
 	pff_test_table_block_index \
 	pff_test_table_header \
 	pff_test_table_index_value \
+	pff_test_tools_export_handle \
+	pff_test_tools_getopt \
 	pff_test_tools_info_handle \
+	pff_test_tools_item_file \
+	pff_test_tools_log_handle \
 	pff_test_tools_output \
+	pff_test_tools_pffinput \
 	pff_test_tools_signal \
 	pff_test_value_type
 
@@ -143,6 +149,7 @@ pff_test_attached_file_io_handle_LDADD = \
 pff_test_attachment_SOURCES = \
 	pff_test_attachment.c \
 	pff_test_libbfio.h \
+	pff_test_libcdata.h \
 	pff_test_libcerror.h \
 	pff_test_libpff.h \
 	pff_test_macros.h \
@@ -150,6 +157,13 @@ pff_test_attachment_SOURCES = \
 	pff_test_unused.h
 
 pff_test_attachment_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
 	@LIBCDATA_LIBADD@ \
 	../libpff/libpff.la \
 	@LIBCERROR_LIBADD@
@@ -240,13 +254,28 @@ pff_test_compression_LDADD = \
 
 pff_test_data_array_SOURCES = \
 	pff_test_data_array.c \
+	pff_test_libbfio.h \
+	pff_test_libcdata.h \
 	pff_test_libcerror.h \
+	pff_test_libcnotify.h \
+	pff_test_libfcache.h \
+	pff_test_libfdata.h \
 	pff_test_libpff.h \
 	pff_test_macros.h \
 	pff_test_memory.c pff_test_memory.h \
 	pff_test_unused.h
 
 pff_test_data_array_LDADD = \
+	@LIBFDATA_LIBADD@ \
+	@LIBFCACHE_LIBADD@ \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
 	../libpff/libpff.la \
 	@LIBCERROR_LIBADD@
 
@@ -267,12 +296,17 @@ pff_test_data_block_SOURCES = \
 	pff_test_functions.c pff_test_functions.h \
 	pff_test_libbfio.h \
 	pff_test_libcerror.h \
+	pff_test_libcnotify.h \
+	pff_test_libfcache.h \
+	pff_test_libfdata.h \
 	pff_test_libpff.h \
 	pff_test_macros.h \
 	pff_test_memory.c pff_test_memory.h \
 	pff_test_unused.h
 
 pff_test_data_block_LDADD = \
+	@LIBFDATA_LIBADD@ \
+	@LIBFCACHE_LIBADD@ \
 	@LIBBFIO_LIBADD@ \
 	@LIBCPATH_LIBADD@ \
 	@LIBCFILE_LIBADD@ \
@@ -456,13 +490,23 @@ pff_test_huffman_tree_LDADD = \
 
 pff_test_index_SOURCES = \
 	pff_test_index.c \
+	pff_test_libbfio.h \
 	pff_test_libcerror.h \
+	pff_test_libcnotify.h \
 	pff_test_libpff.h \
 	pff_test_macros.h \
 	pff_test_memory.c pff_test_memory.h \
 	pff_test_unused.h
 
 pff_test_index_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
 	../libpff/libpff.la \
 	@LIBCERROR_LIBADD@
 
@@ -558,12 +602,21 @@ pff_test_item_tree_SOURCES = \
 	pff_test_libbfio.h \
 	pff_test_libcdata.h \
 	pff_test_libcerror.h \
+	pff_test_libcnotify.h \
 	pff_test_libpff.h \
 	pff_test_macros.h \
 	pff_test_memory.c pff_test_memory.h \
 	pff_test_unused.h
 
 pff_test_item_tree_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
 	../libpff/libpff.la \
 	@LIBCERROR_LIBADD@
 
@@ -581,6 +634,7 @@ pff_test_item_values_LDADD = \
 
 pff_test_legacy_SOURCES = \
 	pff_test_legacy.c \
+	pff_test_libcdata.h \
 	pff_test_libcerror.h \
 	pff_test_libpff.h \
 	pff_test_macros.h \
@@ -588,6 +642,7 @@ pff_test_legacy_SOURCES = \
 	pff_test_unused.h
 
 pff_test_legacy_LDADD = \
+	@LIBCDATA_LIBADD@ \
 	../libpff/libpff.la \
 	@LIBCERROR_LIBADD@
 
@@ -604,7 +659,9 @@ pff_test_local_descriptor_value_LDADD = \
 	@LIBCERROR_LIBADD@
 
 pff_test_local_descriptors_SOURCES = \
+	pff_test_libbfio.h \
 	pff_test_libcerror.h \
+	pff_test_libcnotify.h \
 	pff_test_libpff.h \
 	pff_test_local_descriptors.c \
 	pff_test_macros.h \
@@ -612,6 +669,14 @@ pff_test_local_descriptors_SOURCES = \
 	pff_test_unused.h
 
 pff_test_local_descriptors_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
 	../libpff/libpff.la \
 	@LIBCERROR_LIBADD@
 
@@ -698,6 +763,7 @@ pff_test_multi_value_LDADD = \
 	@LIBCERROR_LIBADD@
 
 pff_test_name_to_id_map_entry_SOURCES = \
+	pff_test_libcdata.h \
 	pff_test_libcerror.h \
 	pff_test_libpff.h \
 	pff_test_macros.h \
@@ -706,6 +772,7 @@ pff_test_name_to_id_map_entry_SOURCES = \
 	pff_test_unused.h
 
 pff_test_name_to_id_map_entry_LDADD = \
+	@LIBCDATA_LIBADD@ \
 	../libpff/libpff.la \
 	@LIBCERROR_LIBADD@
 
@@ -839,8 +906,10 @@ pff_test_support_LDADD = \
 	@LIBCERROR_LIBADD@
 
 pff_test_table_SOURCES = \
+	pff_test_libbfio.h \
 	pff_test_libcdata.h \
 	pff_test_libcerror.h \
+	pff_test_libcnotify.h \
 	pff_test_libfcache.h \
 	pff_test_libfdata.h \
 	pff_test_libpff.h \
@@ -852,7 +921,13 @@ pff_test_table_SOURCES = \
 pff_test_table_LDADD = \
 	@LIBFDATA_LIBADD@ \
 	@LIBFCACHE_LIBADD@ \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
 	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
 	@LIBCDATA_LIBADD@ \
 	../libpff/libpff.la \
 	@LIBCERROR_LIBADD@
@@ -893,9 +968,53 @@ pff_test_table_index_value_LDADD = \
 	../libpff/libpff.la \
 	@LIBCERROR_LIBADD@
 
+pff_test_tools_export_handle_SOURCES = \
+	../pfftools/export_handle.c ../pfftools/export_handle.h \
+	../pfftools/item_file.c ../pfftools/item_file.h \
+	../pfftools/log_handle.c ../pfftools/log_handle.h \
+	../pfftools/pffinput.c ../pfftools/pffinput.h \
+	pff_test_function_hooks.c pff_test_function_hooks.h \
+	pff_test_getopt.c pff_test_getopt.h \
+	pff_test_libcerror.h \
+	pff_test_libclocale.h \
+	pff_test_libcnotify.h \
+	pff_test_libpff.h \
+	pff_test_macros.h \
+	pff_test_memory.c pff_test_memory.h \
+	pff_test_tools_export_handle.c \
+	pff_test_unused.h
+
+pff_test_tools_export_handle_LDADD = \
+	@LIBFMAPI_LIBADD@ \
+	@LIBFVALUE_LIBADD@ \
+	@LIBFWNT_LIBADD@ \
+	@LIBFGUID_LIBADD@ \
+	@LIBFDATETIME_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
+	../libpff/libpff.la \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCERROR_LIBADD@
+
+pff_test_tools_getopt_SOURCES = \
+	../pfftools/pfftools_getopt.c ../pfftools/pfftools_getopt.h \
+	pff_test_macros.h \
+	pff_test_tools_getopt.c \
+	pff_test_unused.h
+
+pff_test_tools_getopt_LDADD = \
+	@LIBCNOTIFY_LIBADD@
+
 pff_test_tools_info_handle_SOURCES = \
 	../pfftools/info_handle.c ../pfftools/info_handle.h \
+	pff_test_getopt.c pff_test_getopt.h \
 	pff_test_libcerror.h \
+	pff_test_libclocale.h \
+	pff_test_libpff.h \
 	pff_test_macros.h \
 	pff_test_memory.c pff_test_memory.h \
 	pff_test_tools_info_handle.c \
@@ -905,6 +1024,42 @@ pff_test_tools_info_handle_LDADD = \
 	@LIBFDATETIME_LIBADD@ \
 	@LIBCLOCALE_LIBADD@ \
 	../libpff/libpff.la \
+	@LIBCERROR_LIBADD@
+
+pff_test_tools_item_file_SOURCES = \
+	../pfftools/item_file.c ../pfftools/item_file.h \
+	pff_test_function_hooks.c pff_test_function_hooks.h \
+	pff_test_getopt.c pff_test_getopt.h \
+	pff_test_libcerror.h \
+	pff_test_libpff.h \
+	pff_test_macros.h \
+	pff_test_memory.c pff_test_memory.h \
+	pff_test_tools_item_file.c \
+	pff_test_unused.h
+
+pff_test_tools_item_file_LDADD = \
+	@LIBFVALUE_LIBADD@ \
+	@LIBFWNT_LIBADD@ \
+	@LIBFGUID_LIBADD@ \
+	@LIBFDATETIME_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
+	../libpff/libpff.la \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCERROR_LIBADD@
+
+pff_test_tools_log_handle_SOURCES = \
+	../pfftools/log_handle.c ../pfftools/log_handle.h \
+	pff_test_function_hooks.c pff_test_function_hooks.h \
+	pff_test_libcerror.h \
+	pff_test_macros.h \
+	pff_test_memory.c pff_test_memory.h \
+	pff_test_tools_log_handle.c \
+	pff_test_unused.h
+
+pff_test_tools_log_handle_LDADD = \
 	@LIBCERROR_LIBADD@
 
 pff_test_tools_output_SOURCES = \
@@ -919,8 +1074,19 @@ pff_test_tools_output_LDADD = \
 	@LIBCERROR_LIBADD@ \
 	@LIBINTL@
 
+pff_test_tools_pffinput_SOURCES = \
+	../pfftools/pffinput.c ../pfftools/pffinput.h \
+	pff_test_libcerror.h \
+	pff_test_macros.h \
+	pff_test_tools_pffinput.c \
+	pff_test_unused.h
+
+pff_test_tools_pffinput_LDADD = \
+	@LIBCERROR_LIBADD@
+
 pff_test_tools_signal_SOURCES = \
 	../pfftools/pfftools_signal.c ../pfftools/pfftools_signal.h \
+	pff_test_function_hooks.c pff_test_function_hooks.h \
 	pff_test_libcerror.h \
 	pff_test_macros.h \
 	pff_test_tools_signal.c \

@@ -50,7 +50,7 @@ int pff_test_descriptors_index_initialize(
 	int result                                    = 0;
 
 #if defined( HAVE_PFF_TEST_MEMORY )
-	int number_of_malloc_fail_tests               = 1;
+	int number_of_malloc_fail_tests               = 6;
 	int number_of_memset_fail_tests               = 1;
 	int test_number                               = 0;
 #endif
@@ -292,6 +292,11 @@ int pff_test_descriptors_index_recovered_values(
 	libpff_io_handle_t *io_handle                 = NULL;
 	int result                                    = 0;
 
+#if defined( HAVE_PFF_TEST_MEMORY )
+	int number_of_malloc_fail_tests               = 8;
+	int test_number                               = 0;
+#endif
+
 	/* Initialize test
 	 */
 	result = libpff_io_handle_initialize(
@@ -516,6 +521,99 @@ int pff_test_descriptors_index_recovered_values(
 	libcerror_error_free(
 	 &error );
 
+#if defined( HAVE_PFF_TEST_MEMORY )
+	for( test_number = 0;
+	     test_number < number_of_malloc_fail_tests;
+	     test_number++ )
+	{
+		result = libpff_index_value_initialize(
+		          &inserted_value,
+		          &error );
+
+		PFF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		inserted_value->identifier = (uint64_t) ( 0x300 + test_number );
+
+		pff_test_malloc_attempts_before_fail = test_number;
+
+		result = libpff_descriptors_index_insert_recovered_index_value(
+		          descriptors_index,
+		          inserted_value,
+		          &error );
+
+		if( pff_test_malloc_attempts_before_fail != -1 )
+		{
+			pff_test_malloc_attempts_before_fail = -1;
+			inserted_value                       = NULL;
+
+			break;
+		}
+		else
+		{
+			PFF_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			PFF_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+
+			libpff_index_value_free(
+			 &inserted_value,
+			 NULL );
+		}
+	}
+	for( test_number = 0;
+	     test_number < 4;
+	     test_number++ )
+	{
+		pff_test_malloc_attempts_before_fail = test_number;
+
+		result = libpff_descriptors_index_get_index_value_by_identifier(
+		          descriptors_index,
+		          io_handle,
+		          NULL,
+		          0x200,
+		          1,
+		          &index_value,
+		          &error );
+
+		if( pff_test_malloc_attempts_before_fail != -1 )
+		{
+			pff_test_malloc_attempts_before_fail = -1;
+
+			if( index_value != NULL )
+			{
+				libpff_index_value_free(
+				 &index_value,
+				 NULL );
+			}
+			break;
+		}
+		else
+		{
+			PFF_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			PFF_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+#endif /* defined( HAVE_PFF_TEST_MEMORY ) */
+
 	/* Clean up
 	 */
 	result = libpff_descriptors_index_free(
@@ -611,6 +709,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBPFF_DLL_IMPORT ) */
+#endif
 }
 

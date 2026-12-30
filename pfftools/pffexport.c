@@ -353,9 +353,9 @@ int main( int argc, char * const argv[] )
 	if( option_export_mode != NULL )
 	{
 		result = export_handle_set_export_mode(
-			  pffexport_export_handle,
-			  option_export_mode,
-			  &error );
+		          pffexport_export_handle,
+		          option_export_mode,
+		          &error );
 
 		if( result == -1 )
 		{
@@ -377,9 +377,9 @@ int main( int argc, char * const argv[] )
 	if( option_preferred_export_format != NULL )
 	{
 		result = export_handle_set_preferred_export_format(
-			  pffexport_export_handle,
-			  option_preferred_export_format,
-			  &error );
+		          pffexport_export_handle,
+		          option_preferred_export_format,
+		          &error );
 
 		if( result == -1 )
 		{

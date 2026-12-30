@@ -2472,6 +2472,242 @@ on_error:
 	return( 0 );
 }
 
+/* Tests libpff_file_get_number_of_unallocated_blocks, get_unallocated_block,
+ * get_item_by_identifier, and recover_items error & regular cases
+ * Returns 1 if successful or 0 if not
+ */
+int pff_test_file_extra_accessors(
+     libpff_file_t *file )
+{
+	libcerror_error_t *error  = NULL;
+	libpff_item_t *item       = NULL;
+	off64_t block_offset      = 0;
+	size64_t block_size       = 0;
+	int block_index           = 0;
+	int number_of_blocks      = 0;
+	int result                = 0;
+
+	/* Test unallocated data & page blocks
+	 */
+	result = libpff_file_get_number_of_unallocated_blocks( file, LIBPFF_UNALLOCATED_BLOCK_TYPE_DATA, &number_of_blocks, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	if( number_of_blocks > 0 )
+	{
+		result = libpff_file_get_unallocated_block( file, LIBPFF_UNALLOCATED_BLOCK_TYPE_DATA, 0, &block_offset, &block_size, &error );
+		PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	}
+	result = libpff_file_get_number_of_unallocated_blocks( file, LIBPFF_UNALLOCATED_BLOCK_TYPE_PAGE, &number_of_blocks, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	for( block_index = 0;
+	     block_index < number_of_blocks && block_index < 2;
+	     block_index++ )
+	{
+		result = libpff_file_get_unallocated_block( file, LIBPFF_UNALLOCATED_BLOCK_TYPE_PAGE, block_index, &block_offset, &block_size, &error );
+		PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	}
+	/* Error cases for unallocated blocks
+	 */
+	result = libpff_file_get_number_of_unallocated_blocks( NULL, LIBPFF_UNALLOCATED_BLOCK_TYPE_DATA, &number_of_blocks, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	result = libpff_file_get_number_of_unallocated_blocks( file, 99, &number_of_blocks, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	result = libpff_file_get_number_of_unallocated_blocks( file, LIBPFF_UNALLOCATED_BLOCK_TYPE_DATA, NULL, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	result = libpff_file_get_unallocated_block( NULL, LIBPFF_UNALLOCATED_BLOCK_TYPE_DATA, 0, &block_offset, &block_size, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	result = libpff_file_get_unallocated_block( file, 99, 0, &block_offset, &block_size, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	result = libpff_file_get_unallocated_block( file, LIBPFF_UNALLOCATED_BLOCK_TYPE_DATA, -1, &block_offset, &block_size, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	result = libpff_file_get_unallocated_block( file, LIBPFF_UNALLOCATED_BLOCK_TYPE_DATA, 0, NULL, &block_size, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	result = libpff_file_get_unallocated_block( file, LIBPFF_UNALLOCATED_BLOCK_TYPE_DATA, 0, &block_offset, NULL, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	/* Test get_item_by_identifier (root folder 0x122, missing 0x999999, errors)
+	 */
+	result = libpff_file_get_item_by_identifier( file, 0x00000122, &item, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	result = libpff_file_get_item_by_identifier( file, 0x00000122, &item, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	libpff_item_free( &item, &error );
+
+	result = libpff_file_get_item_by_identifier( file, 0x99999999UL, &item, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 0 );
+
+	result = libpff_file_get_item_by_identifier( NULL, 0x00000122, &item, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	result = libpff_file_get_item_by_identifier( file, 0x00000122, NULL, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	/* Test recover_items NULL file error case
+	 */
+	result = libpff_file_recover_items( NULL, 0, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free( &error );
+	}
+	if( item != NULL )
+	{
+		libpff_item_free( &item, NULL );
+	}
+	return( 0 );
+}
+
+#if defined( __GNUC__ ) && !defined( LIBPFF_DLL_IMPORT )
+
+/* Tests libpff_internal_file_open_read and libpff_internal_file_read_allocation_tables error paths
+ * Returns 1 if successful or 0 if not
+ */
+int pff_test_file_internal_open_read_errors(
+     libbfio_handle_t *file_io_handle )
+{
+	libcerror_error_t *error              = NULL;
+	libpff_file_t *tmp_file               = NULL;
+	libpff_internal_file_t *ifile         = NULL;
+	libpff_io_handle_t *saved_io          = NULL;
+	int result                            = 0;
+
+#if defined( HAVE_PFF_TEST_MEMORY )
+	int test_number                       = 0;
+#endif
+
+	result = libpff_internal_file_open_read( NULL, file_io_handle, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	result = libpff_internal_file_read_allocation_tables( NULL, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	result = libpff_file_initialize( &tmp_file, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	ifile = (libpff_internal_file_t *) tmp_file;
+
+	/* Missing io_handle
+	 */
+	saved_io = ifile->io_handle;
+	ifile->io_handle = NULL;
+	result = libpff_internal_file_open_read( ifile, file_io_handle, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	result = libpff_internal_file_read_allocation_tables( ifile, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	ifile->io_handle = saved_io;
+
+	/* Missing file_io_handle
+	 */
+	result = libpff_internal_file_open_read( ifile, NULL, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	/* Already-set internal members
+	 */
+	ifile->descriptors_index = (libpff_descriptors_index_t *) 0x12345678UL;
+	result = libpff_internal_file_open_read( ifile, file_io_handle, &error );
+	ifile->descriptors_index = NULL;
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	ifile->offsets_index = (libpff_offsets_index_t *) 0x12345678UL;
+	result = libpff_internal_file_open_read( ifile, file_io_handle, &error );
+	ifile->offsets_index = NULL;
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	ifile->item_tree = (libpff_item_tree_t *) 0x12345678UL;
+	result = libpff_internal_file_open_read( ifile, file_io_handle, &error );
+	ifile->item_tree = NULL;
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	ifile->root_folder_item_tree_node = (libcdata_tree_node_t *) 0x12345678UL;
+	result = libpff_internal_file_open_read( ifile, file_io_handle, &error );
+	ifile->root_folder_item_tree_node = NULL;
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	ifile->orphan_item_list = (libcdata_list_t *) 0x12345678UL;
+	result = libpff_internal_file_open_read( ifile, file_io_handle, &error );
+	ifile->orphan_item_list = NULL;
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	ifile->name_to_id_map_list = (libcdata_list_t *) 0x12345678UL;
+	result = libpff_internal_file_open_read( ifile, file_io_handle, &error );
+	ifile->name_to_id_map_list = NULL;
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	libpff_file_free( &tmp_file, &error );
+
+#if defined( HAVE_PFF_TEST_MEMORY )
+	/* Test open_file_io_handle with malloc failures 0..60
+	 */
+	for( test_number = 0;
+	     test_number < 60;
+	     test_number++ )
+	{
+		result = libpff_file_initialize( &tmp_file, &error );
+		PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+		pff_test_malloc_attempts_before_fail = test_number;
+		result = libpff_file_open_file_io_handle( tmp_file, file_io_handle, LIBPFF_OPEN_READ, &error );
+
+		if( pff_test_malloc_attempts_before_fail != -1 )
+		{
+			pff_test_malloc_attempts_before_fail = -1;
+			libpff_file_close( tmp_file, NULL );
+			libpff_file_free( &tmp_file, NULL );
+			break;
+		}
+		else
+		{
+			PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+			libcerror_error_free( &error );
+			libpff_file_free( &tmp_file, NULL );
+		}
+	}
+#endif /* defined( HAVE_PFF_TEST_MEMORY ) */
+
+	return( 1 );
+
+on_error:
+#if defined( HAVE_PFF_TEST_MEMORY )
+	pff_test_malloc_attempts_before_fail = -1;
+#endif
+	if( error != NULL )
+	{
+		libcerror_error_free( &error );
+	}
+	if( tmp_file != NULL )
+	{
+		libpff_file_free( &tmp_file, NULL );
+	}
+	return( 0 );
+}
+
+#endif /* defined( __GNUC__ ) && !defined( LIBPFF_DLL_IMPORT ) */
+
 /* Tests the libpff_file_get_number_of_recovered_items function
  * Returns 1 if successful or 0 if not
  */
@@ -2859,24 +3095,12 @@ int main(
 		 error );
 
 		PFF_TEST_RUN_WITH_ARGS(
-		 "libpff_file_signal_abort",
-		 pff_test_file_signal_abort,
-		 file );
-
-#if defined( __GNUC__ ) && !defined( LIBPFF_DLL_IMPORT )
-
-		/* TODO: add tests for libpff_internal_file_open_read */
-
-		/* TODO: add tests for libpff_internal_file_read_allocation_tables */
-
-#endif /* defined( __GNUC__ ) && !defined( LIBPFF_DLL_IMPORT ) */
-
-		PFF_TEST_RUN_WITH_ARGS(
 		 "libpff_file_is_corrupted",
 		 pff_test_file_is_corrupted,
 		 file );
 
-		/* TODO: add tests for libpff_file_recover_items */
+		/* TODO: add tests for libpff_file_recover_items
+		 */
 
 		PFF_TEST_RUN_WITH_ARGS(
 		 "libpff_file_get_size",
@@ -2908,9 +3132,11 @@ int main(
 		 pff_test_file_set_ascii_codepage,
 		 file );
 
-		/* TODO: add tests for libpff_file_get_number_of_unallocated_blocks */
+		/* TODO: add tests for libpff_file_get_number_of_unallocated_blocks
+		 */
 
-		/* TODO: add tests for libpff_file_get_unallocated_block */
+		/* TODO: add tests for libpff_file_get_unallocated_block
+		 */
 
 		PFF_TEST_RUN_WITH_ARGS(
 		 "libpff_file_get_root_item",
@@ -2932,7 +3158,8 @@ int main(
 		 pff_test_file_get_root_folder,
 		 file );
 
-		/* TODO: add tests for libpff_file_get_item_by_identifier */
+		/* TODO: add tests for libpff_file_get_item_by_identifier
+		 */
 
 		PFF_TEST_RUN_WITH_ARGS(
 		 "libpff_file_get_number_of_orphan_items",
@@ -2944,7 +3171,11 @@ int main(
 		 pff_test_file_get_orphan_item_by_index,
 		 file );
 
-/* TODO implement
+		PFF_TEST_RUN_WITH_ARGS(
+		 "libpff_file_extra_accessors",
+		 pff_test_file_extra_accessors,
+		 file );
+
 		result = libpff_file_recover_items(
 		          file,
 		          0,
@@ -2959,6 +3190,21 @@ int main(
 		 "error",
 		 error );
 
+		/* Already-recovered error case
+		 */
+		result = libpff_file_recover_items(
+		          file,
+		          0,
+		          &error );
+
+		PFF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		libcerror_error_free(
+		 &error );
+
 		PFF_TEST_RUN_WITH_ARGS(
 		 "libpff_file_get_number_of_recovered_items",
 		 pff_test_file_get_number_of_recovered_items,
@@ -2968,7 +3214,11 @@ int main(
 		 "libpff_file_get_recovered_item_by_index",
 		 pff_test_file_get_recovered_item_by_index,
 		 file );
-*/
+
+		PFF_TEST_RUN_WITH_ARGS(
+		 "libpff_file_signal_abort",
+		 pff_test_file_signal_abort,
+		 file );
 
 		/* Clean up
 		 */
@@ -2988,6 +3238,15 @@ int main(
 		PFF_TEST_ASSERT_IS_NULL(
 		 "error",
 		 error );
+
+#if defined( __GNUC__ ) && !defined( LIBPFF_DLL_IMPORT )
+
+		PFF_TEST_RUN_WITH_ARGS(
+		 "libpff_internal_file_open_read_errors",
+		 pff_test_file_internal_open_read_errors,
+		 file_io_handle );
+
+#endif /* defined( __GNUC__ ) && !defined( LIBPFF_DLL_IMPORT ) */
 	}
 	if( file_io_handle != NULL )
 	{

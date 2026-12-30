@@ -91,7 +91,12 @@ int libpff_index_value_initialize(
 		 "%s: unable to clear index value.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *index_value );
+
+		*index_value = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 

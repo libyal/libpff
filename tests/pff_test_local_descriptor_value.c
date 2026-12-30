@@ -299,7 +299,8 @@ int main(
 	 "libpff_local_descriptor_value_free",
 	 pff_test_local_descriptor_value_free );
 
-	/* TODO add tests for libpff_local_descriptor_value_read_data */
+	/* TODO add tests for libpff_local_descriptor_value_read_data
+	 */
 
 #endif /* defined( __GNUC__ ) && !defined( LIBPFF_DLL_IMPORT ) */
 
@@ -310,6 +311,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBPFF_DLL_IMPORT ) */
+#endif
 }
 

@@ -84,7 +84,12 @@ int libpff_data_array_entry_initialize(
 		 "%s: unable to clear data array entry.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *data_array_entry );
+
+		*data_array_entry = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 

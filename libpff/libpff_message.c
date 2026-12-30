@@ -34,10 +34,9 @@
 #include "libpff_libfcache.h"
 #include "libpff_libfdata.h"
 #include "libpff_libfmapi.h"
+#include "libpff_libuna.h"
 #include "libpff_mapi.h"
 #include "libpff_message.h"
-#include "libpff_item.h"
-#include "libpff_libuna.h"
 #include "libpff_record_entry.h"
 #include "libpff_value_type.h"
 
@@ -890,11 +889,11 @@ int libpff_message_determine_attachment(
 		goto on_error;
 	}
 	result = libpff_item_values_get_local_descriptors_value_by_identifier(
-		  internal_item->item_values,
-		  internal_item->file_io_handle,
-		  local_descriptor_identifier,
-		  &local_descriptor_value,
-		  error );
+	          internal_item->item_values,
+	          internal_item->file_io_handle,
+	          local_descriptor_identifier,
+	          &local_descriptor_value,
+	          error );
 
 	if( result == -1 )
 	{
@@ -908,7 +907,8 @@ int libpff_message_determine_attachment(
 
 		goto on_error;
 	}
-/* TODO error tollerability flag an attachment as missing if result == 0 */
+/* TODO error tollerability flag an attachment as missing if result == 0
+ */
 	else if( result == 0 )
 	{
 		libcerror_error_set(
@@ -1055,7 +1055,8 @@ int libpff_message_determine_attachments(
 	}
 	/* Make sure the item values have been read
 	 */
-/* TODO is this still needed ? */
+/* TODO is this still needed ?
+ */
 	if( internal_item->item_values->table == NULL )
 	{
 #if defined( HAVE_DEBUG_OUTPUT )
@@ -1100,11 +1101,11 @@ int libpff_message_determine_attachments(
 	/* Determine if the item has attachments
 	 */
 	result = libpff_item_values_get_local_descriptors_value_by_identifier(
-		  internal_item->item_values,
-		  internal_item->file_io_handle,
-		  (uint32_t) LIBPFF_LOCAL_DESCRIPTOR_IDENTIFIER_ATTACHMENTS,
-		  &local_descriptor_value,
-		  error );
+	          internal_item->item_values,
+	          internal_item->file_io_handle,
+	          (uint32_t) LIBPFF_LOCAL_DESCRIPTOR_IDENTIFIER_ATTACHMENTS,
+	          &local_descriptor_value,
+	          error );
 
 	if( result == -1 )
 	{
@@ -1249,7 +1250,7 @@ int libpff_message_get_number_of_attachments(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
 		 LIBCERROR_ARGUMENT_ERROR_UNSUPPORTED_VALUE,
-		 "%s: unsupported item type: 0x%08" PRIx32 "",
+		 "%s: unsupported item type: 0x%08" PRIx32 ".",
 		 function,
 		 internal_item->type );
 
@@ -1368,7 +1369,7 @@ int libpff_message_get_attachment(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
 		 LIBCERROR_ARGUMENT_ERROR_UNSUPPORTED_VALUE,
-		 "%s: unsupported item type: 0x%08" PRIx32 "",
+		 "%s: unsupported item type: 0x%08" PRIx32 ".",
 		 function,
 		 internal_item->type );
 
@@ -1537,7 +1538,7 @@ int libpff_message_get_attachments(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
 		 LIBCERROR_ARGUMENT_ERROR_UNSUPPORTED_VALUE,
-		 "%s: unsupported item type: 0x%08" PRIx32 "",
+		 "%s: unsupported item type: 0x%08" PRIx32 ".",
 		 function,
 		 internal_item->type );
 
@@ -1748,11 +1749,11 @@ int libpff_message_determine_recipients(
 	/* Determine if the item has recipients
 	 */
 	result = libpff_item_values_get_local_descriptors_value_by_identifier(
-		  internal_item->item_values,
-		  internal_item->file_io_handle,
-		  (uint32_t) LIBPFF_LOCAL_DESCRIPTOR_IDENTIFIER_RECIPIENTS,
-		  &local_descriptor_value,
-		  error );
+	          internal_item->item_values,
+	          internal_item->file_io_handle,
+	          (uint32_t) LIBPFF_LOCAL_DESCRIPTOR_IDENTIFIER_RECIPIENTS,
+	          &local_descriptor_value,
+	          error );
 
 	if( result == -1 )
 	{
@@ -1872,7 +1873,7 @@ int libpff_message_get_recipients(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
 		 LIBCERROR_ARGUMENT_ERROR_UNSUPPORTED_VALUE,
-		 "%s: unsupported item type: 0x%08" PRIx32 "",
+		 "%s: unsupported item type: 0x%08" PRIx32 ".",
 		 function,
 		 internal_item->type );
 
@@ -2074,7 +2075,7 @@ int libpff_message_get_plain_text_body_size(
 	          internal_item->file_io_handle,
 	          internal_item->offsets_index,
 	          0,
-		  LIBPFF_ENTRY_TYPE_MESSAGE_BODY_PLAIN_TEXT,
+	          LIBPFF_ENTRY_TYPE_MESSAGE_BODY_PLAIN_TEXT,
 	          0,
 	          &record_entry,
 	          LIBPFF_ENTRY_VALUE_FLAG_MATCH_ANY_VALUE_TYPE,
@@ -2124,7 +2125,8 @@ int libpff_message_get_plain_text_body_size(
 		if( ( value_type == LIBPFF_VALUE_TYPE_STRING_ASCII )
 		 || ( value_type == LIBPFF_VALUE_TYPE_STRING_UNICODE ) )
 		{
-/* TODO ignore the message body codepage for now */
+/* TODO ignore the message body codepage for now
+ */
 			ascii_codepage = internal_item->message_codepage;
 
 			if( libpff_record_entry_get_data_as_utf8_string_size_with_codepage(
@@ -2308,7 +2310,7 @@ int libpff_message_get_plain_text_body(
 	          internal_item->file_io_handle,
 	          internal_item->offsets_index,
 	          0,
-		  LIBPFF_ENTRY_TYPE_MESSAGE_BODY_PLAIN_TEXT,
+	          LIBPFF_ENTRY_TYPE_MESSAGE_BODY_PLAIN_TEXT,
 	          0,
 	          &record_entry,
 	          LIBPFF_ENTRY_VALUE_FLAG_MATCH_ANY_VALUE_TYPE,
@@ -2358,7 +2360,8 @@ int libpff_message_get_plain_text_body(
 		if( ( value_type == LIBPFF_VALUE_TYPE_STRING_ASCII )
 		 || ( value_type == LIBPFF_VALUE_TYPE_STRING_UNICODE ) )
 		{
-/* TODO ignore the message body codepage for now */
+/* TODO ignore the message body codepage for now
+ */
 			ascii_codepage = internal_item->message_codepage;
 
 			if( libpff_record_entry_get_data_as_utf8_string_with_codepage(
@@ -2520,7 +2523,7 @@ int libpff_message_get_rtf_body_size(
 	          internal_item->file_io_handle,
 	          internal_item->offsets_index,
 	          0,
-		  LIBPFF_ENTRY_TYPE_MESSAGE_BODY_COMPRESSED_RTF,
+	          LIBPFF_ENTRY_TYPE_MESSAGE_BODY_COMPRESSED_RTF,
 	          LIBPFF_VALUE_TYPE_BINARY_DATA,
 	          &record_entry,
 	          0,
@@ -2644,7 +2647,7 @@ int libpff_message_get_rtf_body(
 	          internal_item->file_io_handle,
 	          internal_item->offsets_index,
 	          0,
-		  LIBPFF_ENTRY_TYPE_MESSAGE_BODY_COMPRESSED_RTF,
+	          LIBPFF_ENTRY_TYPE_MESSAGE_BODY_COMPRESSED_RTF,
 	          LIBPFF_VALUE_TYPE_BINARY_DATA,
 	          &record_entry,
 	          0,
@@ -2767,7 +2770,7 @@ int libpff_message_get_html_body_size(
 	          internal_item->file_io_handle,
 	          internal_item->offsets_index,
 	          0,
-		  LIBPFF_ENTRY_TYPE_MESSAGE_BODY_HTML,
+	          LIBPFF_ENTRY_TYPE_MESSAGE_BODY_HTML,
 	          0,
 	          &record_entry,
 	          LIBPFF_ENTRY_VALUE_FLAG_MATCH_ANY_VALUE_TYPE,
@@ -2943,7 +2946,7 @@ int libpff_message_get_html_body(
 	          internal_item->file_io_handle,
 	          internal_item->offsets_index,
 	          0,
-		  LIBPFF_ENTRY_TYPE_MESSAGE_BODY_HTML,
+	          LIBPFF_ENTRY_TYPE_MESSAGE_BODY_HTML,
 	          0,
 	          &record_entry,
 	          LIBPFF_ENTRY_VALUE_FLAG_MATCH_ANY_VALUE_TYPE,

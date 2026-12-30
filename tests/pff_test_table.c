@@ -20,16 +20,20 @@
  */
 
 #include <common.h>
+#include <byte_stream.h>
 #include <file_stream.h>
 #include <memory.h>
+#include <system_string.h>
 #include <types.h>
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
 #include <stdlib.h>
 #endif
 
+#include "pff_test_libbfio.h"
 #include "pff_test_libcdata.h"
 #include "pff_test_libcerror.h"
+#include "pff_test_libcnotify.h"
 #include "pff_test_libfcache.h"
 #include "pff_test_libfdata.h"
 #include "pff_test_libpff.h"
@@ -37,16 +41,23 @@
 #include "pff_test_memory.h"
 #include "pff_test_unused.h"
 
+#include "../libpff/libpff_checksum.h"
+#include "../libpff/libpff_codepage.h"
+#include "../libpff/libpff_column_definition.h"
 #include "../libpff/libpff_data_block.h"
+#include "../libpff/libpff_debug.h"
 #include "../libpff/libpff_definitions.h"
+#include "../libpff/libpff_index_value.h"
 #include "../libpff/libpff_io_handle.h"
 #include "../libpff/libpff_local_descriptors_tree.h"
 #include "../libpff/libpff_name_to_id_map.h"
+#include "../libpff/libpff_offsets_index.h"
 #include "../libpff/libpff_record_entry.h"
 #include "../libpff/libpff_record_set.h"
 #include "../libpff/libpff_reference_descriptor.h"
 #include "../libpff/libpff_table.h"
 #include "../libpff/libpff_table_block_index.h"
+#include "../libpff/libpff_table_header.h"
 #include "../libpff/libpff_table_index_value.h"
 
 uint8_t pff_test_table_index_entries_data_block_data[ 8176 ] = {
@@ -1316,7 +1327,8 @@ int pff_test_table_read(
 	table->data_identifier              = 1;
 	table->local_descriptors_identifier = 0;
 
-/* TODO implement */
+/* TODO implement
+ */
 
 	/* Test error cases
 	 */
@@ -2388,6 +2400,7 @@ int pff_test_table_record_sets_and_entries(
 	libpff_record_entry_t *record_entry                        = NULL;
 	libpff_record_set_t *record_set                            = NULL;
 	libpff_table_t *table                                      = NULL;
+	void *memcpy_result                                        = NULL;
 	uint32_t entry_type                                        = 0;
 	uint32_t value_type                                        = 0;
 	int number_of_entries                                      = 0;
@@ -2519,10 +2532,14 @@ int pff_test_table_record_sets_and_entries(
 	 "string_value",
 	 internal_map_entry->string_value );
 
-	memory_copy(
-	 internal_map_entry->string_value,
-	 name_utf16le,
-	 8 );
+	memcpy_result = memory_copy(
+	                 internal_map_entry->string_value,
+	                 name_utf16le,
+	                 8 );
+
+	PFF_TEST_ASSERT_IS_NOT_NULL(
+	 "memcpy_result",
+	 memcpy_result );
 
 	result = libpff_table_get_record_entry_by_index(
 	          table,
@@ -2970,6 +2987,1620 @@ on_error:
 	return( 0 );
 }
 
+/* Helper to build a cached in-memory table with a single data block and index entries
+ * Returns 1 if successful or -1 on error
+ */
+static int pff_test_table_setup_cached_block(
+            libpff_table_t **table,
+            libpff_io_handle_t *io_handle,
+            const uint8_t *block_data,
+            size_t block_data_size,
+            const uint16_t *entry_offsets,
+            const uint16_t *entry_sizes,
+            int number_of_entries,
+            libcerror_error_t **error )
+{
+	libfcache_cache_t *descriptor_data_cache      = NULL;
+	libfdata_list_t *descriptor_data_list         = NULL;
+	libpff_data_block_t *data_block               = NULL;
+	libpff_table_block_index_t *table_block_index = NULL;
+	libpff_table_index_value_t *table_index_value = NULL;
+	uint16_t value_index                          = 0;
+	int element_index                             = 0;
+	int entry_index                               = 0;
+
+	if( libpff_table_initialize(
+	     table,
+	     0x200024,
+	     0,
+	     0,
+	     0,
+	     error ) != 1 )
+	{
+		return( -1 );
+	}
+	if( libpff_data_block_initialize(
+	     &data_block,
+	     io_handle,
+	     0,
+	     0,
+	     error ) != 1 )
+	{
+		goto on_error;
+	}
+	data_block->data = (uint8_t *) memory_allocate(
+	                                block_data_size + 4 );
+
+	if( data_block->data == NULL )
+	{
+		goto on_error;
+	}
+	if( memory_set(
+	     data_block->data,
+	     0,
+	     block_data_size + 4 ) == NULL )
+	{
+		goto on_error;
+	}
+	if( memory_copy(
+	     data_block->data,
+	     block_data,
+	     block_data_size ) == NULL )
+	{
+		goto on_error;
+	}
+	data_block->size                   = block_data_size + 4;
+	data_block->uncompressed_data_size = block_data_size + 4;
+
+	if( libfdata_list_initialize(
+	     &descriptor_data_list,
+	     (intptr_t *) data_block,
+	     (int (*)(intptr_t **, libcerror_error_t **)) &libpff_data_block_free,
+	     (int (*)(intptr_t **, intptr_t *, libcerror_error_t **)) &libpff_data_block_clone,
+	     (int (*)(intptr_t *, intptr_t *, libfdata_list_element_t *, libfdata_cache_t *, int, off64_t, size64_t, uint32_t, uint8_t, libcerror_error_t **)) &libpff_data_block_read_element_data,
+	     NULL,
+	     LIBFDATA_DATA_HANDLE_FLAG_MANAGED,
+	     error ) != 1 )
+	{
+		goto on_error;
+	}
+	if( libfdata_list_append_element(
+	     descriptor_data_list,
+	     &element_index,
+	     0,
+	     0,
+	     block_data_size + 4,
+	     0,
+	     error ) != 1 )
+	{
+		goto on_error;
+	}
+	if( libfcache_cache_initialize(
+	     &descriptor_data_cache,
+	     1,
+	     error ) != 1 )
+	{
+		goto on_error;
+	}
+	if( libfdata_list_set_element_value_by_index(
+	     descriptor_data_list,
+	     NULL,
+	     (libfdata_cache_t *) descriptor_data_cache,
+	     0,
+	     (intptr_t *) data_block,
+	     NULL,
+	     0,
+	     error ) != 1 )
+	{
+		goto on_error;
+	}
+	( *table )->descriptor_data_list  = descriptor_data_list;
+	( *table )->descriptor_data_cache = descriptor_data_cache;
+	descriptor_data_list              = NULL;
+	descriptor_data_cache             = NULL;
+	data_block                        = NULL;
+
+	if( libpff_table_block_index_initialize(
+	     &table_block_index,
+	     error ) != 1 )
+	{
+		goto on_error;
+	}
+	for( entry_index = 0;
+	     entry_index < number_of_entries;
+	     entry_index++ )
+	{
+		if( libpff_table_index_value_initialize(
+		     &table_index_value,
+		     error ) != 1 )
+		{
+			goto on_error;
+		}
+		table_index_value->array_entry = 0;
+		table_index_value->offset      = entry_offsets[ entry_index ];
+		table_index_value->size        = entry_sizes[ entry_index ];
+
+		if( libpff_table_block_index_append_value(
+		     table_block_index,
+		     &value_index,
+		     table_index_value,
+		     error ) != 1 )
+		{
+			goto on_error;
+		}
+		table_index_value = NULL;
+	}
+	if( libcdata_array_append_entry(
+	     ( *table )->index_array,
+	     &entry_index,
+	     (intptr_t *) table_block_index,
+	     error ) != 1 )
+	{
+		goto on_error;
+	}
+	return( 1 );
+
+on_error:
+	if( table_index_value != NULL )
+	{
+		libpff_table_index_value_free( &table_index_value, NULL );
+	}
+	if( table_block_index != NULL )
+	{
+		libpff_table_block_index_free( &table_block_index, NULL );
+	}
+	if( descriptor_data_cache != NULL )
+	{
+		libfcache_cache_free( &descriptor_data_cache, NULL );
+	}
+	if( descriptor_data_list != NULL )
+	{
+		libfdata_list_free( &descriptor_data_list, NULL );
+	}
+	if( data_block != NULL )
+	{
+		libpff_data_block_free( &data_block, NULL );
+	}
+	if( *table != NULL )
+	{
+		libpff_table_free( table, NULL );
+	}
+	return( -1 );
+}
+
+/* Tests reading 6c, 8c, 9c, a5, 7c, bc, and ac tables plus helper functions
+ * Returns 1 if successful or 0 if not
+ */
+int pff_test_table_read_typed_tables(
+     void )
+{
+	/* 6c table block:
+	 *  entry 0 (ref 0x20, off 0, sz 18): 16-byte GUID + uint16 values_array_number = 0
+	 *  entry 1 (ref 0x40, off 18, sz 16): 16-byte value GUID
+	 *  entry 2 (ref 0x60, off 34, sz 8): b5 header (type=0xb5, id_sz=16, val_sz=2, level=0, ref=0x20)
+	 *  entry 3 (ref 0x80, off 42, sz 16): 6c header (12 bytes + values_array_ref=0x40)
+	 *  entry 4 (ref 0xa0, off 58, sz 5): unaligned/invalid 6c record entry data
+	 *  entry 5 (ref 0xc0, off 63, sz 18): 6c record entry with out-of-bounds values_array_number = 5
+	 */
+	uint8_t data_6c[ 81 ] = {
+		0x01, 0x00, 0x00, 0x00, 0x05, 0x06, 0x07, 0x08,
+		0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x0e, 0x0f, 0x10,
+		0x00, 0x00,
+		0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17, 0x18,
+		0x19, 0x1a, 0x1b, 0x1c, 0x1d, 0x1e, 0x1f, 0x20,
+		0xb5, 16, 2, 0, 0x20, 0x00, 0x00, 0x00,
+		0x6c, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+		0x60, 0x00, 0x00, 0x00, 0x40, 0x00, 0x00, 0x00,
+		0xaa, 0xbb, 0xcc, 0xdd, 0xee,
+		0x01, 0x00, 0x00, 0x00, 0x05, 0x06, 0x07, 0x08,
+		0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x0e, 0x0f, 0x10,
+		0x05, 0x00
+	};
+	uint16_t off_6c[ 6 ] = { 0, 18, 34, 42, 58, 63 };
+	uint16_t sz_6c[ 6 ]  = { 18, 16, 8, 16, 5, 18 };
+
+	/* 8c table block:
+	 *  entry 0 (ref 0x20, off 0, sz 12): 8-byte id + 4-byte descriptor_id
+	 *  entry 1 (ref 0x40, off 12, sz 8): b5 header (type=0xb5, id_sz=8, val_sz=4, level=0, ref=0x20)
+	 *  entry 2 (ref 0x60, off 20, sz 5): unaligned 8c entry data
+	 */
+	uint8_t data_8c[ 25 ] = {
+		0x01, 0x00, 0x00, 0x00, 0x05, 0x06, 0x07, 0x08,
+		0x24, 0x00, 0x20, 0x00,
+		0xb5, 8, 4, 0, 0x20, 0x00, 0x00, 0x00,
+		0xaa, 0xbb, 0xcc, 0xdd, 0xee
+	};
+	uint16_t off_8c[ 3 ] = { 0, 12, 20 };
+	uint16_t sz_8c[ 3 ]  = { 12, 8, 5 };
+
+	/* 9c table block:
+	 *  entry 0 (ref 0x20, off 0, sz 20): 16-byte GUID + 4-byte descriptor_id
+	 *  entry 1 (ref 0x40, off 20, sz 8): b5 header (type=0xb5, id_sz=16, val_sz=4, level=0, ref=0x20)
+	 *  entry 2 (ref 0x60, off 28, sz 5): unaligned 9c entry data
+	 */
+	uint8_t data_9c[ 33 ] = {
+		0x01, 0x00, 0x00, 0x00, 0x05, 0x06, 0x07, 0x08,
+		0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x0e, 0x0f, 0x10,
+		0x24, 0x00, 0x20, 0x00,
+		0xb5, 16, 4, 0, 0x20, 0x00, 0x00, 0x00,
+		0xaa, 0xbb, 0xcc, 0xdd, 0xee
+	};
+	uint16_t off_9c[ 3 ] = { 0, 20, 28 };
+	uint16_t sz_9c[ 3 ]  = { 20, 8, 5 };
+
+	/* a5 table block:
+	 *  entry 0 (ref 0x20, off 0, sz 8)
+	 *  entry 1 (ref 0x40, off 8, sz 8)
+	 */
+	uint8_t data_a5[ 16 ] = {
+		0x01, 0x00, 0x00, 0x00, 0x05, 0x06, 0x07, 0x08,
+		0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17, 0x18
+	};
+	uint16_t off_a5[ 2 ] = { 0, 8 };
+	uint16_t sz_a5[ 2 ]  = { 8, 8 };
+
+	/* 7c table block:
+	 *  entry 0 (ref 0x20, off 0, sz 8): b5 header (type=0xb5, id_sz=4, val_sz=4, level=0, ref=0x40)
+	 *  entry 1 (ref 0x40, off 8, sz 8): record entry (id=1, entry_num=0)
+	 *  entry 2 (ref 0x60, off 16, sz 16): values array (1 row of 16 bytes:
+	 *      off 0..3: uint32 = 42, off 4..7: ref 0xa0 (ASCII string "Hi\0"),
+	 *      off 8..9: uint16 = 0x1234, off 10: uint8 bool = 1, off 11: CEB = 0xff, pad 12..15)
+	 *  entry 3 (ref 0x80, off 32, sz 46): 7c header (22 bytes) + 3 column definitions (3 * 8 = 24 bytes)
+	 *      col 0: val_type=0x0003 (INT32), entry_type=0x0036, off=0, sz=4, num=0
+	 *      col 1: val_type=0x001e (ASCII), entry_type=0x0037, off=4, sz=4, num=1
+	 *      col 2: val_type=0x0002 (INT16), entry_type=0x8001, off=8, sz=2, num=2
+	 *  entry 4 (ref 0xa0, off 78, sz 6): ASCII string "Hello\0"
+	 */
+	uint8_t data_7c[ 84 ] = {
+		/* entry 0: b5
+		 */
+		0xb5, 4, 4, 0, 0x40, 0x00, 0x00, 0x00,
+		/* entry 1: row index (id=0x00000001, row=0)
+		 */
+		0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+		/* entry 2: values array row (size 16; first 4 bytes = row id 0x00000001)
+		 */
+		0x01, 0x00, 0x00, 0x00, 0xa0, 0x00, 0x00, 0x00,
+		0x34, 0x12, 0x01, 0xff, 0x00, 0x00, 0x00, 0x00,
+		/* entry 3: 7c header (22 bytes) + 3 col defs (24 bytes)
+		 */
+		0x7c, 3,
+		0x08, 0x00, 0x0a, 0x00, 0x0b, 0x00, 0x10, 0x00,
+		0x20, 0x00, 0x00, 0x00, 0x60, 0x00, 0x00, 0x00,
+		0x00, 0x00, 0x00, 0x00,
+		/* col 0: INT32, 0x0036, off=0, sz=4, num=0
+		 */
+		0x03, 0x00, 0x36, 0x00, 0x00, 0x00, 4, 0,
+		/* col 1: STRING_ASCII, 0x0037, off=4, sz=4, num=1
+		 */
+		0x1e, 0x00, 0x37, 0x00, 0x04, 0x00, 4, 1,
+		/* col 2: INT16, 0x8001, off=8, sz=2, num=2
+		 */
+		0x02, 0x00, 0x01, 0x80, 0x08, 0x00, 2, 2,
+		/* entry 4: string "Hello\0"
+		 */
+		'H', 'e', 'l', 'l', 'o', 0
+	};
+	uint16_t off_7c[ 5 ] = { 0, 8, 16, 32, 78 };
+	uint16_t sz_7c[ 5 ]  = { 8, 8, 16, 46, 6 };
+
+	/* bc table block:
+	 *  entry 0 (ref 0x20, off 0, sz 8): b5 header (type=0xb5, id_sz=2, val_sz=6, level=0, ref=0x40)
+	 *  entry 1 (ref 0x40, off 8, sz 40): 5 bc entries (5 * 8 = 40 bytes):
+	 *      e0: 0x0036, INT32 (inline 42)
+	 *      e1: 0x000b, BOOLEAN (inline 1)
+	 *      e2: 0x0002, INT16 (inline 0x1234)
+	 *      e3: 0x0037, STRING_ASCII (ref 0x60)
+	 *      e4: 0x8001, INT64 (ref 0x80)
+	 *  entry 2 (ref 0x60, off 48, sz 6): "Hello\0"
+	 *  entry 3 (ref 0x80, off 54, sz 8): 8-byte int64
+	 */
+	uint8_t data_bc[ 62 ] = {
+		0xb5, 2, 6, 0, 0x40, 0x00, 0x00, 0x00,
+		0x36, 0x00, 0x03, 0x00, 0x2a, 0x00, 0x00, 0x00,
+		0x0b, 0x00, 0x0b, 0x00, 0x01, 0x00, 0x00, 0x00,
+		0x02, 0x00, 0x02, 0x00, 0x34, 0x12, 0x00, 0x00,
+		0x37, 0x00, 0x1e, 0x00, 0x60, 0x00, 0x00, 0x00,
+		0x01, 0x80, 0x14, 0x00, 0x80, 0x00, 0x00, 0x00,
+		'H', 'e', 'l', 'l', 'o', 0,
+		0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88
+	};
+	uint16_t off_bc[ 4 ] = { 0, 8, 48, 54 };
+	uint16_t sz_bc[ 4 ]  = { 8, 40, 6, 8 };
+
+	/* ac table block (0 columns, valid b5 + ac header):
+	 *  entry 0 (ref 0x20, off 0, sz 8): b5 header (type=0xb5, id_sz=4, val_sz=4, level=0, ref=0x40)
+	 *  entry 1 (ref 0x40, off 8, sz 8): row index (id=1, row=0)
+	 *  entry 2 (ref 0x60, off 16, sz 8): values array (1 row of 8 bytes)
+	 *  entry 3 (ref 0x80, off 24, sz 40): ac header (type=0xac, b5=0x20, vals=0x60, num_cols=0, col_ref=0)
+	 */
+	uint8_t data_ac[ 64 ] = {
+		0xb5, 4, 4, 0, 0x40, 0x00, 0x00, 0x00,
+		0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+		0x01, 0x00, 0x00, 0x00, 0x05, 0x06, 0x07, 0x08,
+		0xac, 0x00,
+		0x04, 0x00, 0x06, 0x00, 0x07, 0x00, 0x08, 0x00,
+		0x20, 0x00, 0x00, 0x00, 0x60, 0x00, 0x00, 0x00,
+		0x00, 0x00, 0x00, 0x00,
+		0x00, 0x00,
+		0x00, 0x00, 0x00, 0x00,
+		0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+		0x00, 0x00, 0x00, 0x00
+	};
+	uint16_t off_ac[ 4 ] = { 0, 8, 16, 24 };
+	uint16_t sz_ac[ 4 ]  = { 8, 8, 8, 40 };
+
+	FILE *stream                                  = NULL;
+	libcdata_array_t *col_defs_array              = NULL;
+	libcdata_array_t *refs_array                  = NULL;
+	libcdata_list_t *map_list                     = NULL;
+	libcerror_error_t *error                      = NULL;
+	libpff_io_handle_t *io_handle                 = NULL;
+	libpff_table_index_value_t *index_val         = NULL;
+	libpff_table_t *table                         = NULL;
+	uint8_t *val_data                             = NULL;
+	size_t val_data_size                          = 0;
+	int result                                    = 0;
+
+#if defined( HAVE_PFF_TEST_MEMORY )
+	int fail_idx                                  = 0;
+#endif
+
+	stream = tmpfile();
+	PFF_TEST_ASSERT_IS_NOT_NULL( "stream", stream );
+
+	libcnotify_stream_set( stream, NULL );
+	libcnotify_verbose_set( 1 );
+
+	result = libpff_io_handle_initialize( &io_handle, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	io_handle->file_type      = LIBPFF_FILE_TYPE_64BIT;
+	io_handle->ascii_codepage = LIBPFF_CODEPAGE_WINDOWS_1252;
+
+	result = libcdata_list_initialize( &map_list, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	/* --- 1. Test 6c table (libpff_table_read_values + read_6c_values + read_6c_record_entries) ---
+	 */
+	result = pff_test_table_setup_cached_block( &table, io_handle, data_6c, 81, off_6c, sz_6c, 6, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	/* table->header is initialized by libpff_table_initialize
+	 */
+
+	table->header->type                     = 0x6c;
+	table->header->table_value_reference    = 0x80;
+	table->header->record_entry_identifier_size = 16;
+	table->header->record_entry_value_size  = 2;
+	table->header->record_entries_level     = 0;
+	table->header->record_entries_reference = 0x20;
+	table->header->values_array_reference   = 0x40;
+
+	result = libpff_table_read_6c_values( table, io_handle, NULL, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	/* Error cases for read_6c_values and read_6c_record_entries
+	 */
+	PFF_TEST_ASSERT_EQUAL_INT( "res", libpff_table_read_6c_values( NULL, io_handle, NULL, &error ), -1 );
+	libcerror_error_free( &error );
+	table->header->record_entry_identifier_size = 4;
+	result = libpff_table_read_6c_values( table, io_handle, NULL, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	table->header->record_entry_identifier_size = 16;
+	table->header->record_entries_reference = 0;
+	table->header->values_array_reference   = 0;
+	result = libpff_table_read_6c_values( table, io_handle, NULL, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	table->header->values_array_reference = 0x40;
+	result = libpff_table_read_6c_values( table, io_handle, NULL, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	table->header->record_entries_reference = 0x20;
+	table->header->values_array_reference   = 0;
+	result = libpff_table_read_6c_values( table, io_handle, NULL, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	/* Unaligned data (ref 0xa0) and out-of-bounds values_array_number (ref 0xc0)
+	 */
+	table->header->values_array_reference   = 0x40;
+	table->header->record_entries_reference = 0xa0;
+	result = libpff_table_read_6c_values( table, io_handle, NULL, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	table->header->record_entries_reference = 0xc0;
+	result = libpff_table_read_6c_values( table, io_handle, NULL, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	result = libpff_table_read_6c_record_entries( NULL, NULL, 0x40, io_handle, NULL, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	result = libpff_table_read_6c_record_entries( table, NULL, 0, io_handle, NULL, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	result = libpff_table_read_6c_record_entries( table, NULL, 0x21, io_handle, NULL, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	result = libpff_table_read_6c_record_entries( table, NULL, 0x40, NULL, NULL, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+#if defined( HAVE_PFF_TEST_MEMORY )
+	table->header->record_entries_reference = 0x20;
+	for( fail_idx = 0;
+	     fail_idx < 12;
+	     fail_idx++ )
+	{
+		pff_test_malloc_attempts_before_fail = fail_idx;
+		libpff_table_read_6c_values( table, io_handle, NULL, &error );
+		pff_test_malloc_attempts_before_fail = -1;
+		libcerror_error_free( &error );
+	}
+#endif
+	result = libpff_table_free( &table, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	/* --- 2. Test 8c table (read_values + read_8c_values + read_8c_record_entries) ---
+	 */
+	result = pff_test_table_setup_cached_block( &table, io_handle, data_8c, 25, off_8c, sz_8c, 3, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	/* table->header is initialized by libpff_table_initialize
+	 */
+	table->header->type                  = 0x8c;
+	table->header->table_value_reference = 0x40;
+
+	result = libpff_table_read_values( table, io_handle, NULL, NULL, map_list, 0, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	/* Error cases for 8c
+	 */
+	result = libpff_table_read_8c_values( NULL, io_handle, NULL, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	table->header->record_entry_identifier_size = 4;
+	result = libpff_table_read_8c_values( table, io_handle, NULL, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	table->header->record_entry_identifier_size = 8;
+	table->header->record_entries_reference     = 0x60;
+	result = libpff_table_read_8c_values( table, io_handle, NULL, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	result = libpff_table_read_8c_record_entries( NULL, NULL, io_handle, NULL, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	result = libpff_table_read_8c_record_entries( table, NULL, NULL, NULL, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+#if defined( HAVE_PFF_TEST_MEMORY )
+	table->header->record_entries_reference = 0x20;
+	for( fail_idx = 0;
+	     fail_idx < 15;
+	     fail_idx++ )
+	{
+		pff_test_malloc_attempts_before_fail = fail_idx;
+		libpff_table_read_8c_values( table, io_handle, NULL, &error );
+		pff_test_malloc_attempts_before_fail = -1;
+		libcerror_error_free( &error );
+	}
+#endif
+	result = libpff_table_free( &table, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	/* --- 3. Test 9c table (read_9c_values + read_9c_record_entries) ---
+	 */
+	result = pff_test_table_setup_cached_block( &table, io_handle, data_9c, 33, off_9c, sz_9c, 3, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	/* table->header is initialized by libpff_table_initialize
+	 */
+	table->header->type                         = 0x9c;
+	table->header->record_entry_identifier_size = 16;
+	table->header->record_entry_value_size      = 4;
+	table->header->record_entries_level         = 0;
+	table->header->record_entries_reference     = 0x20;
+
+	result = libpff_table_read_9c_values( table, io_handle, NULL, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	result = libpff_table_read_9c_values( NULL, io_handle, NULL, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	table->header->record_entry_identifier_size = 4;
+	result = libpff_table_read_9c_values( table, io_handle, NULL, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	table->header->record_entry_identifier_size = 16;
+	table->header->record_entries_reference     = 0x60;
+	result = libpff_table_read_9c_values( table, io_handle, NULL, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	result = libpff_table_read_9c_record_entries( NULL, NULL, io_handle, NULL, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	result = libpff_table_read_9c_record_entries( table, NULL, NULL, NULL, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+#if defined( HAVE_PFF_TEST_MEMORY )
+	table->header->record_entries_reference = 0x20;
+	for( fail_idx = 0;
+	     fail_idx < 10;
+	     fail_idx++ )
+	{
+		pff_test_malloc_attempts_before_fail = fail_idx;
+		libpff_table_read_9c_values( table, io_handle, NULL, &error );
+		pff_test_malloc_attempts_before_fail = -1;
+		libcerror_error_free( &error );
+	}
+#endif
+	result = libpff_table_free( &table, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	/* --- 4. Test a5 table (read_values + read_a5_values + read_a5_record_entries) ---
+	 */
+	result = pff_test_table_setup_cached_block( &table, io_handle, data_a5, 16, off_a5, sz_a5, 2, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	/* table->header is initialized by libpff_table_initialize
+	 */
+	table->header->type                  = 0xa5;
+	table->header->table_value_reference = 0;
+
+	result = libpff_table_read_values( table, io_handle, NULL, NULL, map_list, 0, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	/* Re-read when record_sets_array already populated (covers number_of_sets > 0 and set_value_data error)
+	 */
+	result = libpff_table_read_a5_values( table, io_handle, NULL, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	/* Error cases for a5
+	 */
+	result = libpff_table_read_a5_values( NULL, io_handle, NULL, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	result = libpff_table_read_a5_record_entries( NULL, 0x20, io_handle, NULL, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	result = libpff_table_read_a5_record_entries( table, 0, io_handle, NULL, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	result = libpff_table_read_a5_record_entries( table, 0x21, io_handle, NULL, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	result = libpff_table_read_a5_record_entries( table, 0x20, NULL, NULL, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	table->header->table_value_reference = 0x20;
+	result = libpff_table_read_values( table, io_handle, NULL, NULL, map_list, 0, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+#if defined( HAVE_PFF_TEST_MEMORY )
+	for( fail_idx = 0;
+	     fail_idx < 15;
+	     fail_idx++ )
+	{
+		result = libpff_table_free( &table, &error );
+		PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+		result = pff_test_table_setup_cached_block( &table, io_handle, data_a5, 16, off_a5, sz_a5, 2, &error );
+		PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+		table->header->type                  = 0xa5;
+		table->header->table_value_reference = 0;
+
+		pff_test_malloc_attempts_before_fail = fail_idx;
+		libpff_table_read_a5_values( table, io_handle, NULL, &error );
+		pff_test_malloc_attempts_before_fail = -1;
+		libcerror_error_free( &error );
+	}
+#endif
+	result = libpff_table_free( &table, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	/* Empty a5 table (1 entry -> no entries branch)
+	 */
+	result = pff_test_table_setup_cached_block( &table, io_handle, data_a5, 8, off_a5, sz_a5, 1, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	/* table->header is initialized by libpff_table_initialize
+	 */
+	table->header->type = 0xa5;
+	result = libpff_table_read_a5_values( table, io_handle, NULL, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	result = libpff_table_free( &table, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	/* --- 5. Test 7c table via read_values (covers 7c header, col defs, values_array, read_entry_value) ---
+	 */
+	result = pff_test_table_setup_cached_block( &table, io_handle, data_7c, 84, off_7c, sz_7c, 5, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	/* table->header is initialized by libpff_table_initialize
+	 */
+	table->header->type                  = 0x7c;
+	table->header->table_value_reference = 0x80;
+
+	result = libpff_table_read_values( table, io_handle, NULL, NULL, map_list, 0, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	/* Error cases for 7c + values_array + helper functions
+	 */
+	result = libpff_table_read_7c_values( NULL, io_handle, NULL, NULL, map_list, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	table->header->record_entry_identifier_size = 2;
+	result = libpff_table_read_7c_values( table, io_handle, NULL, NULL, map_list, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	table->header->record_entry_identifier_size = 4;
+	result = libpff_table_read_7c_column_definitions( NULL, NULL, NULL, 0, 0, NULL, map_list, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	result = libpff_table_read_7c_column_definitions( table, NULL, NULL, 0, 0, NULL, map_list, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	result = libcdata_array_initialize( &col_defs_array, 0, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	result = libpff_table_read_7c_column_definitions( table, col_defs_array, NULL, 0, 1, NULL, map_list, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	result = libpff_table_read_7c_column_definitions( table, col_defs_array, data_7c, 4, 1, NULL, map_list, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	result = libpff_table_read_7c_column_definitions( table, col_defs_array, data_7c, 8, 0, NULL, map_list, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	result = libcdata_array_free( &col_defs_array, NULL, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+#if defined( HAVE_PFF_TEST_MEMORY )
+	for( fail_idx = 0;
+	     fail_idx < 45;
+	     fail_idx++ )
+	{
+		result = libpff_table_free( &table, &error );
+		PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+		result = pff_test_table_setup_cached_block( &table, io_handle, data_7c, 84, off_7c, sz_7c, 5, &error );
+		PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+		table->header->type                  = 0x7c;
+		table->header->table_value_reference = 0x80;
+
+		pff_test_malloc_attempts_before_fail = fail_idx;
+		result = libpff_table_read_values( table, io_handle, NULL, NULL, map_list, 0, &error );
+		if( pff_test_malloc_attempts_before_fail != -1 )
+		{
+			pff_test_malloc_attempts_before_fail = -1;
+			libcerror_error_free( &error );
+			break;
+		}
+		pff_test_malloc_attempts_before_fail = -1;
+		libcerror_error_free( &error );
+	}
+#endif /* defined( HAVE_PFF_TEST_MEMORY ) */
+
+	result = libpff_table_get_index_value_by_reference( NULL, 0x20, io_handle, &index_val, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	result = libpff_table_get_index_value_by_reference( table, 0x21, io_handle, &index_val, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	result = libpff_table_get_index_value_by_reference( table, 0x20, NULL, &index_val, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	result = libpff_table_get_index_value_by_reference( table, 0x20, io_handle, NULL, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	result = libpff_table_get_value_data_by_index_value( NULL, NULL, NULL, &val_data, &val_data_size, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	result = libpff_table_clone_value_data_by_reference( NULL, 0x20, io_handle, NULL, &val_data, &val_data_size, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	result = libpff_table_clone_value_data_by_reference( table, 0x20, io_handle, NULL, NULL, &val_data_size, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	result = libpff_table_clone_value_data_by_reference( table, 0x20, io_handle, NULL, &val_data, NULL, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	result = libpff_table_free( &table, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	/* --- 6. Test bc table via read_values ---
+	 */
+	result = pff_test_table_setup_cached_block( &table, io_handle, data_bc, 62, off_bc, sz_bc, 4, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	/* table->header is initialized by libpff_table_initialize
+	 */
+	table->header->type                  = 0xbc;
+	table->header->table_value_reference = 0x20;
+
+	result = libpff_table_read_values( table, io_handle, NULL, NULL, map_list, 0, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	result = libpff_table_read_bc_values( NULL, io_handle, NULL, NULL, map_list, 0, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	result = libpff_table_read_bc_record_entries( NULL, NULL, io_handle, NULL, NULL, map_list, 0, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+#if defined( HAVE_PFF_TEST_MEMORY )
+	for( fail_idx = 0;
+	     fail_idx < 30;
+	     fail_idx++ )
+	{
+		result = libpff_table_free( &table, &error );
+		PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+		result = pff_test_table_setup_cached_block( &table, io_handle, data_bc, 62, off_bc, sz_bc, 4, &error );
+		PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+		table->header->type                  = 0xbc;
+		table->header->table_value_reference = 0x20;
+
+		pff_test_malloc_attempts_before_fail = fail_idx;
+		result = libpff_table_read_values( table, io_handle, NULL, NULL, map_list, 0, &error );
+		if( pff_test_malloc_attempts_before_fail != -1 )
+		{
+			pff_test_malloc_attempts_before_fail = -1;
+			libcerror_error_free( &error );
+			break;
+		}
+		pff_test_malloc_attempts_before_fail = -1;
+		libcerror_error_free( &error );
+	}
+#endif /* defined( HAVE_PFF_TEST_MEMORY ) */
+
+	result = libpff_table_free( &table, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	/* --- 7. Test ac table via read_values (0 columns + error cases) ---
+	 */
+	result = pff_test_table_setup_cached_block( &table, io_handle, data_ac, 64, off_ac, sz_ac, 4, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	/* table->header is initialized by libpff_table_initialize
+	 */
+	table->header->type                  = 0xac;
+	table->header->table_value_reference = 0x80;
+
+	result = libpff_table_read_values( table, io_handle, NULL, NULL, map_list, 0, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	/* Error cases for ac + read_values + read_index
+	 */
+	result = libpff_table_read_ac_values( NULL, io_handle, NULL, NULL, map_list, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	table->header->record_entry_identifier_size = 2;
+	result = libpff_table_read_ac_values( table, io_handle, NULL, NULL, map_list, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	table->header->record_entry_identifier_size = 4;
+
+	result = libcdata_array_initialize( &col_defs_array, 0, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	result = libpff_table_read_ac_column_definitions( NULL, col_defs_array, 0, 1, io_handle, NULL, NULL, map_list, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	result = libpff_table_read_ac_column_definitions( table, NULL, 0, 1, io_handle, NULL, NULL, map_list, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	result = libpff_table_read_ac_column_definitions( table, col_defs_array, 0x20, 1, io_handle, NULL, NULL, map_list, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	result = libcdata_array_free( &col_defs_array, NULL, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	/* Unsupported table type in read_values + NULL / missing header
+	 */
+	table->header->type = 0xff;
+	result = libpff_table_read_values( table, io_handle, NULL, NULL, map_list, 0, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	result = libpff_table_read_values( NULL, io_handle, NULL, NULL, map_list, 0, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	table->header->type                  = 0x6c;
+	table->header->table_value_reference = 0x21;
+	result = libpff_table_read_values( table, io_handle, NULL, NULL, map_list, 0, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	result = libpff_table_read_index( NULL, NULL, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	result = libpff_table_free( &table, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	libcnotify_verbose_set( 0 );
+	libcnotify_stream_set( stderr, NULL );
+	file_stream_close( stream );
+	stream = NULL;
+
+	result = libcdata_list_free( &map_list, NULL, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	result = libpff_io_handle_free( &io_handle, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	(void) refs_array;
+
+	return( 1 );
+
+on_error:
+	libcnotify_verbose_set( 0 );
+	libcnotify_stream_set( stderr, NULL );
+	if( stream != NULL )
+	{
+		file_stream_close( stream );
+	}
+	if( error != NULL )
+	{
+		libcerror_error_free( &error );
+	}
+	if( col_defs_array != NULL )
+	{
+		libcdata_array_free( &col_defs_array, NULL, NULL );
+	}
+	if( table != NULL )
+	{
+		libpff_table_free( &table, NULL );
+	}
+	if( map_list != NULL )
+	{
+		libcdata_list_free( &map_list, NULL, NULL );
+	}
+	if( io_handle != NULL )
+	{
+		libpff_io_handle_free( &io_handle, NULL );
+	}
+	return( 0 );
+}
+
+/* Tests libpff_table_read_entry_value and remaining table helper functions
+ * Returns 1 if successful or 0 if not
+ */
+int pff_test_table_read_entry_value_and_helpers(
+     void )
+{
+	uint8_t a5_block[ 16 ] = {
+		0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08,
+		0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17, 0x18
+	};
+	uint16_t a5_off[ 2 ] = { 0, 8 };
+	uint16_t a5_sz[ 2 ]  = { 8, 8 };
+
+	uint8_t val_block[ 48 ] = {
+		/* entry 0 (ref 0x20, off 0, sz 8): 8-byte int64 / filetime / double
+		 */
+		0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88,
+		/* entry 1 (ref 0x40, off 8, sz 16): 16-byte GUID
+		 */
+		0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08,
+		0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x0e, 0x0f, 0x10,
+		/* entry 2 (ref 0x60, off 24, sz 6): ASCII string "Hello\0"
+		 */
+		'H', 'e', 'l', 'l', 'o', 0,
+		/* entry 3 (ref 0x80, off 30, sz 6): UTF-16LE string "Hi\0"
+		 */
+		'H', 0, 'i', 0, 0, 0,
+		/* entry 4 (ref 0xa0, off 36, sz 12): multi-value binary
+		 */
+		0x01, 0x00, 0x00, 0x00, 0x08, 0x00, 0x00, 0x00,
+		0xaa, 0xbb, 0xcc, 0xdd
+	};
+	uint16_t val_off[ 5 ] = { 0, 8, 24, 30, 36 };
+	uint16_t val_sz[ 5 ]  = { 8, 16, 6, 6, 12 };
+
+	uint8_t val_1[ 1 ] = { 0x01 };
+	uint8_t val_2[ 2 ] = { 0x34, 0x12 };
+	uint8_t val_3[ 3 ] = { 0x01, 0x02, 0x03 };
+	uint8_t val_4_zero[ 4 ] = { 0x00, 0x00, 0x00, 0x00 };
+	uint8_t val_4_r20[ 4 ]  = { 0x20, 0x00, 0x00, 0x00 };
+	uint8_t val_4_r40[ 4 ]  = { 0x40, 0x00, 0x00, 0x00 };
+	uint8_t val_4_r60[ 4 ]  = { 0x60, 0x00, 0x00, 0x00 };
+	uint8_t val_4_r80[ 4 ]  = { 0x80, 0x00, 0x00, 0x00 };
+	uint8_t val_4_ra0[ 4 ]  = { 0xa0, 0x00, 0x00, 0x00 };
+	uint8_t val_4_ld[ 4 ]   = { 0x1f, 0x00, 0x00, 0x00 };
+	uint8_t val_8[ 8 ]      = { 0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88 };
+
+	FILE *stream                                        = NULL;
+	libcdata_list_t *map_list                           = NULL;
+	libcerror_error_t *error                            = NULL;
+	libpff_internal_name_to_id_map_entry_t *imap_num    = NULL;
+	libpff_internal_name_to_id_map_entry_t *imap_str    = NULL;
+	libpff_io_handle_t *io_handle                       = NULL;
+	libpff_local_descriptor_value_t *ld_val             = NULL;
+	libpff_name_to_id_map_entry_t *map_num              = NULL;
+	libpff_name_to_id_map_entry_t *map_str              = NULL;
+	libpff_table_t *a5_table                            = NULL;
+	libpff_table_t *table                               = NULL;
+	int result                                          = 0;
+
+	stream = tmpfile();
+	PFF_TEST_ASSERT_IS_NOT_NULL( "stream", stream );
+
+	libcnotify_stream_set( stream, NULL );
+	libcnotify_verbose_set( 1 );
+
+	result = libpff_io_handle_initialize( &io_handle, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	io_handle->file_type      = LIBPFF_FILE_TYPE_64BIT;
+	io_handle->ascii_codepage = LIBPFF_CODEPAGE_WINDOWS_1252;
+
+	result = libcdata_list_initialize( &map_list, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	/* Create NUMERIC and STRING name_to_id_map entries (with debug_string)
+	 */
+	result = libpff_name_to_id_map_entry_initialize( &map_num, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	imap_num                = (libpff_internal_name_to_id_map_entry_t *) map_num;
+	imap_num->identifier    = 0x8001;
+	imap_num->type          = LIBPFF_NAME_TO_ID_MAP_ENTRY_TYPE_NUMERIC;
+	imap_num->numeric_value = 0x1234;
+	result = libcdata_list_append_value( map_list, (intptr_t *) map_num, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	map_num = NULL;
+
+	result = libpff_name_to_id_map_entry_initialize( &map_str, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	imap_str                  = (libpff_internal_name_to_id_map_entry_t *) map_str;
+	imap_str->identifier      = 0x8002;
+	imap_str->type            = LIBPFF_NAME_TO_ID_MAP_ENTRY_TYPE_STRING;
+	imap_str->is_ascii_string = 1;
+	imap_str->value_size      = 5;
+	imap_str->string_value    = (uint8_t *) memory_allocate( 5 );
+	PFF_TEST_ASSERT_IS_NOT_NULL( "string_value", imap_str->string_value );
+	PFF_TEST_ASSERT_IS_NOT_NULL( "copy", memory_copy( imap_str->string_value, "Prop", 5 ) );
+#if defined( HAVE_DEBUG_OUTPUT )
+	imap_str->debug_string = system_string_allocate( 5 );
+	PFF_TEST_ASSERT_IS_NOT_NULL( "debug_string", imap_str->debug_string );
+	PFF_TEST_ASSERT_IS_NOT_NULL( "copy", system_string_copy( imap_str->debug_string, _SYSTEM_STRING( "Prop" ), 5 ) );
+#endif
+	result = libcdata_list_append_value( map_list, (intptr_t *) map_str, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	map_str = NULL;
+
+	/* Set up a5 values table (with 2 entries)
+	 */
+	result = pff_test_table_setup_cached_block( &a5_table, io_handle, a5_block, 16, a5_off, a5_sz, 2, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	a5_table->header->type = 0xa5;
+	result = libpff_table_read_a5_values( a5_table, io_handle, NULL, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	/* Set up main table with 20 entry slots
+	 */
+	result = pff_test_table_setup_cached_block( &table, io_handle, val_block, 48, val_off, val_sz, 5, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	result = libpff_table_resize_record_entries( table, 1, 20, LIBPFF_CODEPAGE_WINDOWS_1252, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	/* Exercise read_entry_value across sizes (1, 2, 4, 8, unsupported 3), value types,
+	 * name_to_id_map (NUMERIC, STRING, debug NAME_TO_ID_MAP), a5 table lookup, zero ref, local desc ref
+	 */
+	result = libpff_table_read_entry_value( table, 0, 0, 0x0001, LIBPFF_VALUE_TYPE_BOOLEAN, val_1, 1, io_handle, NULL, NULL, map_list, NULL, NULL, LIBPFF_DEBUG_ITEM_TYPE_DEFAULT, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	result = libpff_table_read_entry_value( table, 0, 1, 0x0002, LIBPFF_VALUE_TYPE_INTEGER_16BIT_SIGNED, val_2, 2, io_handle, NULL, NULL, map_list, NULL, NULL, LIBPFF_DEBUG_ITEM_TYPE_DEFAULT, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	result = libpff_table_read_entry_value( table, 0, 2, 0x8001, LIBPFF_VALUE_TYPE_INTEGER_32BIT_SIGNED, val_4_r20, 4, io_handle, NULL, NULL, map_list, NULL, NULL, LIBPFF_DEBUG_ITEM_TYPE_DEFAULT, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	result = libpff_table_read_entry_value( table, 0, 3, 0x8002, LIBPFF_VALUE_TYPE_FLOAT_32BIT, val_4_r20, 4, io_handle, NULL, NULL, map_list, NULL, NULL, LIBPFF_DEBUG_ITEM_TYPE_DEFAULT, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	result = libpff_table_read_entry_value( table, 0, 4, 0x0003, LIBPFF_VALUE_TYPE_ERROR, val_4_r20, 4, io_handle, NULL, NULL, map_list, NULL, NULL, LIBPFF_DEBUG_ITEM_TYPE_NAME_TO_ID_MAP, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	result = libpff_table_read_entry_value( table, 0, 5, 0x0004, LIBPFF_VALUE_TYPE_INTEGER_64BIT_SIGNED, val_8, 8, io_handle, NULL, NULL, map_list, NULL, NULL, LIBPFF_DEBUG_ITEM_TYPE_DEFAULT, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	result = libpff_table_read_entry_value( table, 0, 6, 0x0005, LIBPFF_VALUE_TYPE_DOUBLE_64BIT, val_4_r20, 4, io_handle, NULL, NULL, map_list, NULL, NULL, LIBPFF_DEBUG_ITEM_TYPE_DEFAULT, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	result = libpff_table_read_entry_value( table, 0, 7, 0x0006, LIBPFF_VALUE_TYPE_CURRENCY, val_4_r20, 4, io_handle, NULL, NULL, map_list, NULL, NULL, LIBPFF_DEBUG_ITEM_TYPE_DEFAULT, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	result = libpff_table_read_entry_value( table, 0, 8, 0x0007, LIBPFF_VALUE_TYPE_FLOATINGTIME, val_4_r20, 4, io_handle, NULL, NULL, map_list, NULL, NULL, LIBPFF_DEBUG_ITEM_TYPE_DEFAULT, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	result = libpff_table_read_entry_value( table, 0, 9, 0x0008, LIBPFF_VALUE_TYPE_FILETIME, val_4_r20, 4, io_handle, NULL, NULL, map_list, NULL, NULL, LIBPFF_DEBUG_ITEM_TYPE_DEFAULT, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	result = libpff_table_read_entry_value( table, 0, 10, 0x0009, LIBPFF_VALUE_TYPE_GUID, val_4_r40, 4, io_handle, NULL, NULL, map_list, NULL, NULL, LIBPFF_DEBUG_ITEM_TYPE_DEFAULT, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	result = libpff_table_read_entry_value( table, 0, 11, 0x000a, LIBPFF_VALUE_TYPE_STRING_ASCII, val_4_r60, 4, io_handle, NULL, NULL, map_list, NULL, NULL, LIBPFF_DEBUG_ITEM_TYPE_DEFAULT, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	result = libpff_table_read_entry_value( table, 0, 12, 0x000b, LIBPFF_VALUE_TYPE_STRING_UNICODE, val_4_r80, 4, io_handle, NULL, NULL, map_list, NULL, NULL, LIBPFF_DEBUG_ITEM_TYPE_DEFAULT, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	result = libpff_table_read_entry_value( table, 0, 13, 0x000c, LIBPFF_VALUE_TYPE_BINARY_DATA, val_4_r60, 4, io_handle, NULL, NULL, map_list, NULL, NULL, LIBPFF_DEBUG_ITEM_TYPE_DEFAULT, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	result = libpff_table_read_entry_value( table, 0, 14, 0x000d, LIBPFF_VALUE_TYPE_MULTI_VALUE_BINARY_DATA, val_4_ra0, 4, io_handle, NULL, NULL, map_list, NULL, NULL, LIBPFF_DEBUG_ITEM_TYPE_DEFAULT, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	result = libpff_table_read_entry_value( table, 0, 15, 0x000e, LIBPFF_VALUE_TYPE_STRING_ASCII, val_4_zero, 4, io_handle, NULL, NULL, map_list, NULL, NULL, LIBPFF_DEBUG_ITEM_TYPE_DEFAULT, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	/* Lookup via record_entry_values_table (a5 table, ref 0x20 -> entry 0)
+	 */
+	result = libpff_table_read_entry_value( table, 0, 16, 0x000f, LIBPFF_VALUE_TYPE_BINARY_DATA, val_4_r20, 4, io_handle, NULL, NULL, map_list, NULL, a5_table, LIBPFF_DEBUG_ITEM_TYPE_DEFAULT, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	/* a5 table with zero ref (empty value)
+	 */
+	result = libpff_table_read_entry_value( table, 0, 17, 0x0010, LIBPFF_VALUE_TYPE_BINARY_DATA, val_4_zero, 4, io_handle, NULL, NULL, map_list, NULL, a5_table, LIBPFF_DEBUG_ITEM_TYPE_DEFAULT, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	/* Explicit name_to_id_map_entry passed in
+	 */
+	result = libpff_table_read_entry_value( table, 0, 18, 0x8002, LIBPFF_VALUE_TYPE_INTEGER_32BIT_SIGNED, val_4_r20, 4, io_handle, NULL, NULL, map_list, imap_str, NULL, LIBPFF_DEBUG_ITEM_TYPE_DEFAULT, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	/* Error cases for read_entry_value (NULL table, NULL value, unsupported size 3, missing local desc, bad a5 ref)
+	 */
+	result = libpff_table_read_entry_value( NULL, 0, 0, 0x0001, LIBPFF_VALUE_TYPE_BOOLEAN, val_1, 1, io_handle, NULL, NULL, map_list, NULL, NULL, 0, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	result = libpff_table_read_entry_value( table, 0, 19, 0x0001, LIBPFF_VALUE_TYPE_BOOLEAN, NULL, 1, io_handle, NULL, NULL, map_list, NULL, NULL, 0, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	result = libpff_table_read_entry_value( table, 0, 19, 0x0001, LIBPFF_VALUE_TYPE_BOOLEAN, val_3, 3, io_handle, NULL, NULL, map_list, NULL, NULL, 0, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	result = libpff_table_read_entry_value( table, 0, 19, 0x0001, LIBPFF_VALUE_TYPE_BINARY_DATA, val_4_ld, 4, io_handle, NULL, NULL, map_list, NULL, NULL, 0, &error );
+	libcerror_error_free( &error );
+	result = libpff_table_read_entry_value( table, 0, 19, 0x0001, LIBPFF_VALUE_TYPE_BINARY_DATA, val_4_ld, 4, io_handle, NULL, NULL, map_list, NULL, a5_table, 0, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	/* Test libpff_table_get_local_descriptors_value_by_identifier (error & missing tree cases)
+	 */
+	result = libpff_table_get_local_descriptors_value_by_identifier( NULL, NULL, 0x20, &ld_val, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	result = libpff_table_get_local_descriptors_value_by_identifier( table, NULL, 0x20, NULL, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 0 );
+	libcerror_error_free( &error );
+	result = libpff_table_get_local_descriptors_value_by_identifier( table, NULL, 0x20, &ld_val, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 0 );
+
+	/* Test libpff_table_read_descriptor_data_list error cases
+	 */
+	result = libpff_table_read_descriptor_data_list( NULL, io_handle, NULL, NULL, 0, 0, 0, 0, NULL, NULL, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	result = libpff_table_read_descriptor_data_list( table, NULL, NULL, NULL, 0, 0, 0, 0, NULL, NULL, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	result = libpff_table_free( &table, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	result = libpff_table_free( &a5_table, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	libcnotify_verbose_set( 0 );
+	libcnotify_stream_set( stderr, NULL );
+	file_stream_close( stream );
+	stream = NULL;
+
+	result = libcdata_list_free( &map_list, (int (*)(intptr_t **, libcerror_error_t **)) &libpff_name_to_id_map_entry_free, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	result = libpff_io_handle_free( &io_handle, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	return( 1 );
+
+on_error:
+	libcnotify_verbose_set( 0 );
+	libcnotify_stream_set( stderr, NULL );
+	if( stream != NULL )
+	{
+		file_stream_close( stream );
+	}
+	if( error != NULL )
+	{
+		libcerror_error_free( &error );
+	}
+	if( table != NULL )
+	{
+		libpff_table_free( &table, NULL );
+	}
+	if( a5_table != NULL )
+	{
+		libpff_table_free( &a5_table, NULL );
+	}
+	if( map_num != NULL )
+	{
+		libpff_name_to_id_map_entry_free( &map_num, NULL );
+	}
+	if( map_str != NULL )
+	{
+		libpff_name_to_id_map_entry_free( &map_str, NULL );
+	}
+	if( map_list != NULL )
+	{
+		libcdata_list_free( &map_list, (int (*)(intptr_t **, libcerror_error_t **)) &libpff_name_to_id_map_entry_free, NULL );
+	}
+	if( io_handle != NULL )
+	{
+		libpff_io_handle_free( &io_handle, NULL );
+	}
+	return( 0 );
+}
+
+/* Helper to write a valid 64-bit PST data block at offset
+ * Returns 1 if successful or 0 if not
+ */
+int pff_test_table_write_block64(
+     uint8_t *buffer,
+     size_t offset,
+     const uint8_t *payload,
+     uint16_t payload_size,
+     uint64_t back_pointer )
+{
+	libcerror_error_t *error = NULL;
+	size_t aligned_size      = 0;
+	size_t footer_offset     = 0;
+	uint32_t checksum        = 0;
+	uint32_t sig_val         = 0;
+	uint16_t signature       = 0;
+	int result               = 0;
+
+	aligned_size = ( ( (size_t) payload_size + 16 + 63 ) / 64 ) * 64;
+
+	if( memory_set( &( buffer[ offset ] ), 0, aligned_size ) == NULL )
+	{
+		return( 0 );
+	}
+	if( memory_copy( &( buffer[ offset ] ), payload, payload_size ) == NULL )
+	{
+		return( 0 );
+	}
+	result = libpff_checksum_calculate_weak_crc32( &checksum, &( buffer[ offset ] ), payload_size, 0, &error );
+	if( result != 1 )
+	{
+		libcerror_error_free( &error );
+		return( 0 );
+	}
+	sig_val       = (uint32_t) ( ( (uint32_t) offset ) ^ ( (uint32_t) back_pointer ) );
+	signature     = (uint16_t) ( ( sig_val >> 16 ) ^ ( sig_val & 0xffffUL ) );
+	footer_offset = offset + aligned_size - 16;
+
+	byte_stream_copy_from_uint16_little_endian( &( buffer[ footer_offset ] ), payload_size );
+	byte_stream_copy_from_uint16_little_endian( &( buffer[ footer_offset + 2 ] ), signature );
+	byte_stream_copy_from_uint32_little_endian( &( buffer[ footer_offset + 4 ] ), checksum );
+	byte_stream_copy_from_uint64_little_endian( &( buffer[ footer_offset + 8 ] ), back_pointer );
+
+	return( 1 );
+}
+
+/* Tests end-to-end libpff_table_read for an ac table (with column definitions, a5 sub-table,
+ * values array via local descriptor, name-to-id map entries) and bc table with local descriptor stream
+ * Returns 1 if successful or 0 if not
+ */
+int pff_test_table_read_ac_full_and_bfio(
+     void )
+{
+	uint8_t img[ 2048 ];
+	uint8_t ld_leaf[ 104 ];
+	uint8_t ac_cols[ 48 ];
+	uint8_t a5_blk[ 64 ];
+	uint8_t va_blk[ 24 ];
+	uint8_t stream_blk[ 16 ];
+	uint8_t ac_root[ 128 ];
+	uint8_t bc_root[ 96 ];
+
+	FILE *notify_stream                            = NULL;
+	libbfio_handle_t *bfio                         = NULL;
+	libcdata_array_t *col_defs                     = NULL;
+	libcdata_list_t *map_list                      = NULL;
+	libcerror_error_t *error                       = NULL;
+	libpff_index_value_t *idx_val                  = NULL;
+	libpff_internal_name_to_id_map_entry_t *imap   = NULL;
+	libpff_io_handle_t *io_handle                  = NULL;
+	libpff_name_to_id_map_entry_t *map_entry       = NULL;
+	libpff_offsets_index_t *offsets_index          = NULL;
+	libpff_table_t *table                          = NULL;
+	uint8_t *val_data                              = NULL;
+	size_t val_size                                = 0;
+	int result                                     = 0;
+
+#if defined( HAVE_PFF_TEST_MEMORY )
+	int test_number                                = 0;
+#endif
+
+	notify_stream = tmpfile();
+	if( notify_stream != NULL )
+	{
+		libcnotify_stream_set( notify_stream, NULL );
+		libcnotify_verbose_set( 1 );
+	}
+	PFF_TEST_ASSERT_IS_NOT_NULL( "memory_set", memory_set( img, 0, sizeof( img ) ) );
+
+	/* Local descriptors leaf (id=0x202) at 0x0000: 4 entries:
+	 * 0x41 -> ac_cols (data=0x204)
+	 * 0x45 -> a5_blk (data=0x208)
+	 * 0x49 -> va_blk (data=0x20c)
+	 * 0x4d -> stream_blk (data=0x210)
+	 */
+	PFF_TEST_ASSERT_IS_NOT_NULL( "memory_set", memory_set( ld_leaf, 0, sizeof( ld_leaf ) ) );
+	ld_leaf[ 0 ] = 0x02; ld_leaf[ 1 ] = 0x00;
+	byte_stream_copy_from_uint16_little_endian( &( ld_leaf[ 2 ] ), 4 );
+	byte_stream_copy_from_uint64_little_endian( &( ld_leaf[ 8 ] ), (uint64_t) 0x41 );
+	byte_stream_copy_from_uint64_little_endian( &( ld_leaf[ 16 ] ), (uint64_t) 0x204 );
+	byte_stream_copy_from_uint64_little_endian( &( ld_leaf[ 32 ] ), (uint64_t) 0x45 );
+	byte_stream_copy_from_uint64_little_endian( &( ld_leaf[ 40 ] ), (uint64_t) 0x208 );
+	byte_stream_copy_from_uint64_little_endian( &( ld_leaf[ 56 ] ), (uint64_t) 0x49 );
+	byte_stream_copy_from_uint64_little_endian( &( ld_leaf[ 64 ] ), (uint64_t) 0x20c );
+	byte_stream_copy_from_uint64_little_endian( &( ld_leaf[ 80 ] ), (uint64_t) 0x4d );
+	byte_stream_copy_from_uint64_little_endian( &( ld_leaf[ 88 ] ), (uint64_t) 0x210 );
+	result = pff_test_table_write_block64( img, 0x0000, ld_leaf, sizeof( ld_leaf ), 0x202 );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	/* ac column definitions block (id=0x204) at 0x0100: 3 columns * 16 bytes = 48 bytes
+	 * Col 0: type=0x67f2, val_type=0x0003 (INT32), off=0, sz=4, num=0, a5_desc=0
+	 * Col 1: type=0x8001, val_type=0x001e (STRING_ASCII), off=4, sz=4, num=1, a5_desc=0x45
+	 * Col 2: type=0x8002, val_type=0x0002 (INT16), off=8, sz=2, num=2, a5_desc=0
+	 */
+	PFF_TEST_ASSERT_IS_NOT_NULL( "memory_set", memory_set( ac_cols, 0, sizeof( ac_cols ) ) );
+	byte_stream_copy_from_uint16_little_endian( &( ac_cols[ 0 ] ), 0x0003 );
+	byte_stream_copy_from_uint16_little_endian( &( ac_cols[ 2 ] ), 0x67f2 );
+	byte_stream_copy_from_uint16_little_endian( &( ac_cols[ 4 ] ), 0 );
+	byte_stream_copy_from_uint16_little_endian( &( ac_cols[ 6 ] ), 4 );
+	byte_stream_copy_from_uint16_little_endian( &( ac_cols[ 8 ] ), 0 );
+
+	byte_stream_copy_from_uint16_little_endian( &( ac_cols[ 16 ] ), 0x001e );
+	byte_stream_copy_from_uint16_little_endian( &( ac_cols[ 18 ] ), 0x8001 );
+	byte_stream_copy_from_uint16_little_endian( &( ac_cols[ 20 ] ), 4 );
+	byte_stream_copy_from_uint16_little_endian( &( ac_cols[ 22 ] ), 4 );
+	byte_stream_copy_from_uint16_little_endian( &( ac_cols[ 24 ] ), 1 );
+	byte_stream_copy_from_uint32_little_endian( &( ac_cols[ 28 ] ), 0x45 );
+
+	byte_stream_copy_from_uint16_little_endian( &( ac_cols[ 32 ] ), 0x0002 );
+	byte_stream_copy_from_uint16_little_endian( &( ac_cols[ 34 ] ), 0x8002 );
+	byte_stream_copy_from_uint16_little_endian( &( ac_cols[ 36 ] ), 8 );
+	byte_stream_copy_from_uint16_little_endian( &( ac_cols[ 38 ] ), 2 );
+	byte_stream_copy_from_uint16_little_endian( &( ac_cols[ 40 ] ), 2 );
+	result = pff_test_table_write_block64( img, 0x0100, ac_cols, sizeof( ac_cols ), 0x204 );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	/* a5 sub-table block (id=0x208) at 0x0200:
+	 * 0x00..0x0b: table header (index_off=0x1c, sig=0xec, type=0xa5, root_ref=0x00)
+	 * 0x0c..0x0f: entry 0: header/unused (4 bytes)
+	 * 0x10..0x15: entry 1: "Hello\0" (6 bytes)
+	 * 0x1c..0x25: table block index: num_entries=2, unused=0, offsets=[0x0c, 0x10, 0x16]
+	 */
+	PFF_TEST_ASSERT_IS_NOT_NULL( "memory_set", memory_set( a5_blk, 0, sizeof( a5_blk ) ) );
+	byte_stream_copy_from_uint16_little_endian( &( a5_blk[ 0 ] ), 0x1c );
+	a5_blk[ 2 ] = 0xec; a5_blk[ 3 ] = 0xa5;
+	byte_stream_copy_from_uint32_little_endian( &( a5_blk[ 4 ] ), 0x00 );
+	PFF_TEST_ASSERT_IS_NOT_NULL( "copy", memory_copy( &( a5_blk[ 0x10 ] ), "Hello", 6 ) );
+	a5_blk[ 0x1c ] = 0x02; a5_blk[ 0x1d ] = 0x00;
+	byte_stream_copy_from_uint16_little_endian( &( a5_blk[ 0x20 ] ), 0x000c );
+	byte_stream_copy_from_uint16_little_endian( &( a5_blk[ 0x22 ] ), 0x0010 );
+	byte_stream_copy_from_uint16_little_endian( &( a5_blk[ 0x24 ] ), 0x0016 );
+	result = pff_test_table_write_block64( img, 0x0200, a5_blk, 0x2c, 0x208 );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	/* Values array block (id=0x20c) at 0x0300: 1 row of 12 bytes
+	 * [0..3]=row_id(0x01), [4..7]=a5_idx(0), [8..9]=0x1234, [10]=0xff (CEB), [11]=0x00
+	 */
+	PFF_TEST_ASSERT_IS_NOT_NULL( "memory_set", memory_set( va_blk, 0, sizeof( va_blk ) ) );
+	byte_stream_copy_from_uint32_little_endian( &( va_blk[ 0 ] ), 0x00000001 );
+	byte_stream_copy_from_uint32_little_endian( &( va_blk[ 4 ] ), 0x00000000 );
+	byte_stream_copy_from_uint16_little_endian( &( va_blk[ 8 ] ), 0x1234 );
+	va_blk[ 10 ] = 0xff;
+	result = pff_test_table_write_block64( img, 0x0300, va_blk, 12, 0x20c );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	/* Stream data block (id=0x210) at 0x0400: "StreamData\0"
+	 */
+	PFF_TEST_ASSERT_IS_NOT_NULL( "memory_set", memory_set( stream_blk, 0, sizeof( stream_blk ) ) );
+	PFF_TEST_ASSERT_IS_NOT_NULL( "copy", memory_copy( stream_blk, "StreamData", 11 ) );
+	result = pff_test_table_write_block64( img, 0x0400, stream_blk, 11, 0x210 );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	/* ac root block (id=0x200) at 0x0500:
+	 * 0x00..0x0b: table header (index_off=0x58, sig=0xec, type=0xac, root_ref=0x20)
+	 * 0x0c..0x33: entry 0 (ref=0x20, 40 bytes = pff_table_header_ac_t):
+	 *   [0]=0xac, [2..3]=8 (32bit end), [4..5]=10 (16bit end), [6..7]=10 (8bit end), [8..9]=12 (ceb end)
+	 *   [10..13]=b5_ref(0x40), [14..17]=values_array_ref(0x49), [22..23]=num_cols(3), [24..27]=col_defs_ref(0x41)
+	 * 0x34..0x3b: entry 1 (ref=0x40, 8 bytes = b5 header: type=0xb5, id_sz=4, val_sz=4, lvl=0, entries_ref=0x60)
+	 * 0x3c..0x43: entry 2 (ref=0x60, 8 bytes = 1 b5 entry: row_id=1, row_num=0)
+	 * 0x58..0x65: table block index: num_entries=3, level=0, offsets=[0x0c, 0x34, 0x3c, 0x44]
+	 */
+	PFF_TEST_ASSERT_IS_NOT_NULL( "memory_set", memory_set( ac_root, 0, sizeof( ac_root ) ) );
+	byte_stream_copy_from_uint16_little_endian( &( ac_root[ 0 ] ), 0x58 );
+	ac_root[ 2 ] = 0xec; ac_root[ 3 ] = 0xac;
+	byte_stream_copy_from_uint32_little_endian( &( ac_root[ 4 ] ), 0x20 );
+
+	ac_root[ 0x0c + 0 ] = 0xac;
+	byte_stream_copy_from_uint16_little_endian( &( ac_root[ 0x0c + 2 ] ), 8 );
+	byte_stream_copy_from_uint16_little_endian( &( ac_root[ 0x0c + 4 ] ), 10 );
+	byte_stream_copy_from_uint16_little_endian( &( ac_root[ 0x0c + 6 ] ), 10 );
+	byte_stream_copy_from_uint16_little_endian( &( ac_root[ 0x0c + 8 ] ), 12 );
+	byte_stream_copy_from_uint32_little_endian( &( ac_root[ 0x0c + 10 ] ), 0x40 );
+	byte_stream_copy_from_uint32_little_endian( &( ac_root[ 0x0c + 14 ] ), 0x49 );
+	byte_stream_copy_from_uint16_little_endian( &( ac_root[ 0x0c + 22 ] ), 3 );
+	byte_stream_copy_from_uint32_little_endian( &( ac_root[ 0x0c + 24 ] ), 0x41 );
+
+	ac_root[ 0x34 ] = 0xb5; ac_root[ 0x35 ] = 4; ac_root[ 0x36 ] = 4; ac_root[ 0x37 ] = 0;
+	byte_stream_copy_from_uint32_little_endian( &( ac_root[ 0x38 ] ), 0x60 );
+
+	byte_stream_copy_from_uint32_little_endian( &( ac_root[ 0x3c ] ), 1 );
+	byte_stream_copy_from_uint32_little_endian( &( ac_root[ 0x40 ] ), 0 );
+
+	ac_root[ 0x58 ] = 3; ac_root[ 0x59 ] = 0;
+	byte_stream_copy_from_uint16_little_endian( &( ac_root[ 0x5c ] ), 0x000c );
+	byte_stream_copy_from_uint16_little_endian( &( ac_root[ 0x5e ] ), 0x0034 );
+	byte_stream_copy_from_uint16_little_endian( &( ac_root[ 0x60 ] ), 0x003c );
+	byte_stream_copy_from_uint16_little_endian( &( ac_root[ 0x62 ] ), 0x0044 );
+	result = pff_test_table_write_block64( img, 0x0500, ac_root, 0x68, 0x200 );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	/* bc root block (id=0x220) at 0x0600 referencing local descriptor stream 0x4d
+	 * 0x00..0x0b: table header (index_off=0x30, sig=0xec, type=0xbc, root_ref=0x20)
+	 * 0x0c..0x13: entry 0 (ref=0x20, b5 header: type=0xb5, id_sz=2, val_sz=6, lvl=0, entries_ref=0x40)
+	 * 0x14..0x1b: entry 1 (ref=0x40, 1 bc entry: type=0x0037, val_type=0x001e, val_ref=0x4d)
+	 * 0x30..0x39: table block index: num_entries=2, level=0, offsets=[0x0c, 0x14, 0x1c]
+	 */
+	PFF_TEST_ASSERT_IS_NOT_NULL( "memory_set", memory_set( bc_root, 0, sizeof( bc_root ) ) );
+	byte_stream_copy_from_uint16_little_endian( &( bc_root[ 0 ] ), 0x30 );
+	bc_root[ 2 ] = 0xec; bc_root[ 3 ] = 0xbc;
+	byte_stream_copy_from_uint32_little_endian( &( bc_root[ 4 ] ), 0x20 );
+
+	bc_root[ 0x0c ] = 0xb5; bc_root[ 0x0d ] = 2; bc_root[ 0x0e ] = 6; bc_root[ 0x0f ] = 0;
+	byte_stream_copy_from_uint32_little_endian( &( bc_root[ 0x10 ] ), 0x40 );
+
+	byte_stream_copy_from_uint16_little_endian( &( bc_root[ 0x14 ] ), 0x0037 );
+	byte_stream_copy_from_uint16_little_endian( &( bc_root[ 0x16 ] ), 0x001e );
+	byte_stream_copy_from_uint32_little_endian( &( bc_root[ 0x18 ] ), 0x4d );
+
+	bc_root[ 0x30 ] = 2; bc_root[ 0x31 ] = 0;
+	byte_stream_copy_from_uint16_little_endian( &( bc_root[ 0x34 ] ), 0x000c );
+	byte_stream_copy_from_uint16_little_endian( &( bc_root[ 0x36 ] ), 0x0014 );
+	byte_stream_copy_from_uint16_little_endian( &( bc_root[ 0x38 ] ), 0x001c );
+	result = pff_test_table_write_block64( img, 0x0600, bc_root, 0x40, 0x220 );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	/* Setup io_handle, bfio, offsets_index, name_to_id_map_list (with string 0x8001 + numeric 0x8002)
+	 */
+	result = libpff_io_handle_initialize( &io_handle, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	io_handle->file_type       = LIBPFF_FILE_TYPE_64BIT;
+	io_handle->file_size       = sizeof( img );
+	io_handle->encryption_type = LIBPFF_ENCRYPTION_TYPE_NONE;
+	io_handle->ascii_codepage  = LIBPFF_CODEPAGE_WINDOWS_1252;
+
+	result = libbfio_memory_range_initialize( &bfio, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	result = libbfio_memory_range_set( bfio, img, sizeof( img ), &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	result = libbfio_handle_open( bfio, LIBBFIO_OPEN_READ, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	result = libpff_offsets_index_initialize( &offsets_index, 0, 0, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	/* Register blocks 0x200, 0x202, 0x204, 0x208, 0x20c, 0x210, 0x220 as recovered offsets
+	 */
+	result = libpff_index_value_initialize( &idx_val, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	idx_val->identifier = 0x200; idx_val->file_offset = 0x0500; idx_val->data_size = 0x68;
+	libpff_offsets_index_insert_recovered_index_value( offsets_index, idx_val, &error );
+	idx_val = NULL;
+
+	result = libpff_index_value_initialize( &idx_val, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	idx_val->identifier = 0x202; idx_val->file_offset = 0x0000; idx_val->data_size = sizeof( ld_leaf );
+	libpff_offsets_index_insert_recovered_index_value( offsets_index, idx_val, &error );
+	idx_val = NULL;
+
+	result = libpff_index_value_initialize( &idx_val, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	idx_val->identifier = 0x204; idx_val->file_offset = 0x0100; idx_val->data_size = sizeof( ac_cols );
+	libpff_offsets_index_insert_recovered_index_value( offsets_index, idx_val, &error );
+	idx_val = NULL;
+
+	result = libpff_index_value_initialize( &idx_val, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	idx_val->identifier = 0x208; idx_val->file_offset = 0x0200; idx_val->data_size = 0x2c;
+	libpff_offsets_index_insert_recovered_index_value( offsets_index, idx_val, &error );
+	idx_val = NULL;
+
+	result = libpff_index_value_initialize( &idx_val, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	idx_val->identifier = 0x20c; idx_val->file_offset = 0x0300; idx_val->data_size = 12;
+	libpff_offsets_index_insert_recovered_index_value( offsets_index, idx_val, &error );
+	idx_val = NULL;
+
+	result = libpff_index_value_initialize( &idx_val, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	idx_val->identifier = 0x210; idx_val->file_offset = 0x0400; idx_val->data_size = 11;
+	libpff_offsets_index_insert_recovered_index_value( offsets_index, idx_val, &error );
+	idx_val = NULL;
+
+	result = libpff_index_value_initialize( &idx_val, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	idx_val->identifier = 0x220; idx_val->file_offset = 0x0600; idx_val->data_size = 0x40;
+	libpff_offsets_index_insert_recovered_index_value( offsets_index, idx_val, &error );
+	idx_val = NULL;
+
+	/* Build name_to_id_map_list with string 0x8001 + numeric 0x8002
+	 */
+	result = libcdata_list_initialize( &map_list, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	result = libpff_name_to_id_map_entry_initialize( &map_entry, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	imap = (libpff_internal_name_to_id_map_entry_t *) map_entry;
+	imap->identifier      = 0x8001;
+	imap->type            = LIBPFF_NAME_TO_ID_MAP_ENTRY_TYPE_STRING;
+	imap->is_ascii_string = 1;
+	imap->value_size      = 4;
+	imap->string_value    = (uint8_t *) memory_allocate( 5 );
+	PFF_TEST_ASSERT_IS_NOT_NULL( "string_value", imap->string_value );
+	PFF_TEST_ASSERT_IS_NOT_NULL( "copy", memory_copy( imap->string_value, "Prop", 5 ) );
+#if defined( HAVE_DEBUG_OUTPUT )
+	imap->debug_string = system_string_allocate( 5 );
+	PFF_TEST_ASSERT_IS_NOT_NULL( "debug_string", imap->debug_string );
+	PFF_TEST_ASSERT_IS_NOT_NULL( "copy", system_string_copy( imap->debug_string, _SYSTEM_STRING( "Prop" ), 5 ) );
+#endif
+	libcdata_list_append_value( map_list, (intptr_t *) map_entry, &error );
+	map_entry = NULL;
+
+	result = libpff_name_to_id_map_entry_initialize( &map_entry, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	imap = (libpff_internal_name_to_id_map_entry_t *) map_entry;
+	imap->identifier    = 0x8002;
+	imap->type          = LIBPFF_NAME_TO_ID_MAP_ENTRY_TYPE_NUMERIC;
+	imap->numeric_value = 0x00008501;
+	libcdata_list_append_value( map_list, (intptr_t *) map_entry, &error );
+	map_entry = NULL;
+
+	/* 1. End-to-end libpff_table_read of our ac table!
+	 */
+	result = libpff_table_initialize( &table, 0x20002e, 0x200, 0x202, 1, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	result = libpff_table_read( table, io_handle, bfio, offsets_index, map_list, LIBPFF_DEBUG_ITEM_TYPE_DEFAULT, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	/* Test values_array_get_value_data_by_entry_number error & OOB cases on this ac table
+	 */
+	result = libpff_table_values_array_get_value_data_by_entry_number( table, 0x49, io_handle, bfio, offsets_index, 99, 12, &val_data, &val_size, 0, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	result = libpff_table_values_array_get_value_data_by_entry_number( NULL, 0x49, io_handle, bfio, offsets_index, 0, 12, &val_data, &val_size, 0, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	result = libpff_table_values_array_get_value_data_by_entry_number( table, 0x49, io_handle, bfio, offsets_index, 0, 0, &val_data, &val_size, 0, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	result = libpff_table_values_array_get_value_data_by_entry_number( table, 0x49, io_handle, bfio, offsets_index, 0, 12, NULL, &val_size, 0, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	result = libpff_table_values_array_get_value_data_by_entry_number( table, 0x49, io_handle, bfio, offsets_index, 0, 12, &val_data, NULL, 0, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	/* Test ac_column_definitions error paths (missing descriptor, size mismatch)
+	 */
+	result = libcdata_array_initialize( &col_defs, 0, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	result = libpff_table_read_ac_column_definitions( table, col_defs, 0x9999, 1, io_handle, bfio, offsets_index, map_list, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	result = libpff_table_read_ac_column_definitions( table, col_defs, 0x41, 1, io_handle, bfio, offsets_index, map_list, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	libcdata_array_free( &col_defs, (int (*)(intptr_t **, libcerror_error_t **)) &libpff_column_definition_free, NULL );
+
+	libpff_table_free( &table, &error );
+
+	/* 2. End-to-end libpff_table_read of our bc table with local descriptor stream value!
+	 */
+	result = libpff_table_initialize( &table, 0x200024, 0x220, 0x202, 1, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	result = libpff_table_read( table, io_handle, bfio, offsets_index, map_list, LIBPFF_DEBUG_ITEM_TYPE_DEFAULT, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	libpff_table_free( &table, &error );
+
+	if( notify_stream != NULL )
+	{
+		libcnotify_verbose_set( 0 );
+		libcnotify_stream_set( stderr, NULL );
+		fclose( notify_stream );
+		notify_stream = NULL;
+	}
+#if defined( HAVE_PFF_TEST_MEMORY )
+	/* Test OOM paths across ac (up to 160 mallocs) and bc (up to 50 mallocs) libpff_table_read
+	 */
+	for( test_number = 0;
+	     test_number < 160;
+	     test_number++ )
+	{
+		result = libpff_table_initialize( &table, 0x20002e, 0x200, 0x202, 1, &error );
+		PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+		pff_test_malloc_attempts_before_fail = test_number;
+		result = libpff_table_read( table, io_handle, bfio, offsets_index, map_list, LIBPFF_DEBUG_ITEM_TYPE_DEFAULT, &error );
+
+		if( pff_test_malloc_attempts_before_fail != -1 )
+		{
+			pff_test_malloc_attempts_before_fail = -1;
+			libpff_table_free( &table, NULL );
+			break;
+		}
+		else
+		{
+			PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+			libcerror_error_free( &error );
+			libpff_table_free( &table, NULL );
+		}
+	}
+	for( test_number = 0;
+	     test_number < 50;
+	     test_number++ )
+	{
+		result = libpff_table_initialize( &table, 0x200024, 0x220, 0x202, 1, &error );
+		PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+		pff_test_malloc_attempts_before_fail = test_number;
+		result = libpff_table_read( table, io_handle, bfio, offsets_index, map_list, LIBPFF_DEBUG_ITEM_TYPE_DEFAULT, &error );
+
+		if( pff_test_malloc_attempts_before_fail != -1 )
+		{
+			pff_test_malloc_attempts_before_fail = -1;
+			libpff_table_free( &table, NULL );
+			break;
+		}
+		else
+		{
+			PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+			libcerror_error_free( &error );
+			libpff_table_free( &table, NULL );
+		}
+	}
+#endif /* defined( HAVE_PFF_TEST_MEMORY ) */
+
+	libcdata_list_free( &map_list, (int (*)(intptr_t **, libcerror_error_t **)) &libpff_name_to_id_map_entry_free, NULL );
+	libpff_offsets_index_free( &offsets_index, NULL );
+	libbfio_handle_close( bfio, NULL );
+	libbfio_handle_free( &bfio, NULL );
+	libpff_io_handle_free( &io_handle, NULL );
+
+	return( 1 );
+
+on_error:
+#if defined( HAVE_PFF_TEST_MEMORY )
+	pff_test_malloc_attempts_before_fail = -1;
+#endif
+	if( notify_stream != NULL )
+	{
+		libcnotify_verbose_set( 0 );
+		libcnotify_stream_set( stderr, NULL );
+		fclose( notify_stream );
+	}
+	if( error != NULL )
+	{
+		libcerror_error_free( &error );
+	}
+	if( col_defs != NULL )
+	{
+		libcdata_array_free( &col_defs, (int (*)(intptr_t **, libcerror_error_t **)) &libpff_column_definition_free, NULL );
+	}
+	if( idx_val != NULL )
+	{
+		libpff_index_value_free( &idx_val, NULL );
+	}
+	if( map_entry != NULL )
+	{
+		libpff_name_to_id_map_entry_free( &map_entry, NULL );
+	}
+	if( table != NULL )
+	{
+		libpff_table_free( &table, NULL );
+	}
+	if( map_list != NULL )
+	{
+		libcdata_list_free( &map_list, (int (*)(intptr_t **, libcerror_error_t **)) &libpff_name_to_id_map_entry_free, NULL );
+	}
+	if( offsets_index != NULL )
+	{
+		libpff_offsets_index_free( &offsets_index, NULL );
+	}
+	if( bfio != NULL )
+	{
+		libbfio_handle_close( bfio, NULL );
+		libbfio_handle_free( &bfio, NULL );
+	}
+	if( io_handle != NULL )
+	{
+		libpff_io_handle_free( &io_handle, NULL );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBPFF_DLL_IMPORT ) */
 
 /* The main program
@@ -3013,33 +4644,47 @@ int main(
 	 "libpff_table_record_sets_and_entries",
 	 pff_test_table_record_sets_and_entries );
 
-	/* TODO: add tests for libpff_table_entries_get_record_entry_by_index */
+	/* TODO: add tests for libpff_table_entries_get_record_entry_by_index
+	 */
 
-	/* TODO: add tests for libpff_table_get_local_descriptors_value_by_identifier */
+	/* TODO: add tests for libpff_table_get_local_descriptors_value_by_identifier
+	 */
 
-	/* TODO: add tests for libpff_table_get_index_value_by_reference */
+	/* TODO: add tests for libpff_table_get_index_value_by_reference
+	 */
 
-	/* TODO: add tests for libpff_table_get_value_data_by_index_value */
+	/* TODO: add tests for libpff_table_get_value_data_by_index_value
+	 */
 
-	/* TODO: add tests for libpff_table_get_value_data_by_reference */
+	/* TODO: add tests for libpff_table_get_value_data_by_reference
+	 */
 
-	/* TODO: add tests for libpff_table_clone_value_data_by_reference */
+	/* TODO: add tests for libpff_table_clone_value_data_by_reference
+	 */
 
-	/* TODO: add tests for libpff_table_get_number_of_record_sets */
+	/* TODO: add tests for libpff_table_get_number_of_record_sets
+	 */
 
-	/* TODO: add tests for libpff_table_get_record_set_by_index */
+	/* TODO: add tests for libpff_table_get_record_set_by_index
+	 */
 
-	/* TODO: add tests for libpff_table_get_number_of_entries */
+	/* TODO: add tests for libpff_table_get_number_of_entries
+	 */
 
-	/* TODO: add tests for libpff_table_get_entry_type_by_index */
+	/* TODO: add tests for libpff_table_get_entry_type_by_index
+	 */
 
-	/* TODO: add tests for libpff_table_get_record_entry_by_index */
+	/* TODO: add tests for libpff_table_get_record_entry_by_index
+	 */
 
-	/* TODO: add tests for libpff_table_get_record_entry_by_type */
+	/* TODO: add tests for libpff_table_get_record_entry_by_type
+	 */
 
-	/* TODO: add tests for libpff_table_get_record_entry_by_utf8_name */
+	/* TODO: add tests for libpff_table_get_record_entry_by_utf8_name
+	 */
 
-	/* TODO: add tests for libpff_table_get_record_entry_by_utf16_name */
+	/* TODO: add tests for libpff_table_get_record_entry_by_utf16_name
+	 */
 
 	PFF_TEST_RUN(
 	 "libpff_table_read",
@@ -3049,49 +4694,81 @@ int main(
 	 "libpff_table_read_index_entries",
 	 pff_test_table_read_index_entries );
 
-	/* TODO: add tests for libpff_table_read_index */
+	/* TODO: add tests for libpff_table_read_index
+	 */
 
 	PFF_TEST_RUN(
 	 "libpff_table_read_record_entries",
 	 pff_test_table_read_record_entries );
 
-	/* TODO: add tests for libpff_table_read_values */
+	PFF_TEST_RUN(
+	 "libpff_table_read_typed_tables",
+	 pff_test_table_read_typed_tables );
 
-	/* TODO: add tests for libpff_table_read_6c_values */
+	PFF_TEST_RUN(
+	 "libpff_table_read_entry_value_and_helpers",
+	 pff_test_table_read_entry_value_and_helpers );
 
-	/* TODO: add tests for libpff_table_read_7c_values */
+	PFF_TEST_RUN(
+	 "libpff_table_read_ac_full_and_bfio",
+	 pff_test_table_read_ac_full_and_bfio );
 
-	/* TODO: add tests for libpff_table_read_8c_values */
+	/* TODO: add tests for libpff_table_read_values
+	 */
 
-	/* TODO: add tests for libpff_table_read_9c_values */
+	/* TODO: add tests for libpff_table_read_6c_values
+	 */
 
-	/* TODO: add tests for libpff_table_read_a5_values */
+	/* TODO: add tests for libpff_table_read_7c_values
+	 */
 
-	/* TODO: add tests for libpff_table_read_ac_values */
+	/* TODO: add tests for libpff_table_read_8c_values
+	 */
 
-	/* TODO: add tests for libpff_table_read_bc_values */
+	/* TODO: add tests for libpff_table_read_9c_values
+	 */
 
-	/* TODO: add tests for libpff_table_read_b5_header */
+	/* TODO: add tests for libpff_table_read_a5_values
+	 */
 
-	/* TODO: add tests for libpff_table_read_6c_record_entries */
+	/* TODO: add tests for libpff_table_read_ac_values
+	 */
 
-	/* TODO: add tests for libpff_table_read_7c_column_definitions */
+	/* TODO: add tests for libpff_table_read_bc_values
+	 */
 
-	/* TODO: add tests for libpff_table_read_8c_record_entries */
+	/* TODO: add tests for libpff_table_read_b5_header
+	 */
 
-	/* TODO: add tests for libpff_table_read_9c_record_entries */
+	/* TODO: add tests for libpff_table_read_6c_record_entries
+	 */
 
-	/* TODO: add tests for libpff_table_read_a5_record_entries */
+	/* TODO: add tests for libpff_table_read_7c_column_definitions
+	 */
 
-	/* TODO: add tests for libpff_table_read_ac_column_definitions */
+	/* TODO: add tests for libpff_table_read_8c_record_entries
+	 */
 
-	/* TODO: add tests for libpff_table_read_bc_record_entries */
+	/* TODO: add tests for libpff_table_read_9c_record_entries
+	 */
 
-	/* TODO: add tests for libpff_table_values_array_get_value_data_by_entry_number */
+	/* TODO: add tests for libpff_table_read_a5_record_entries
+	 */
 
-	/* TODO: add tests for libpff_table_read_values_array */
+	/* TODO: add tests for libpff_table_read_ac_column_definitions
+	 */
 
-	/* TODO: add tests for libpff_table_read_entry_value */
+	/* TODO: add tests for libpff_table_read_bc_record_entries
+	 */
+
+	/* TODO: add tests for libpff_table_values_array_get_value_data_by_entry_number
+	 */
+
+	/* TODO: add tests for libpff_table_read_values_array
+	 */
+
+	/* TODO: add tests for libpff_table_read_entry_value
+	 */
 
 #endif /* defined( __GNUC__ ) && !defined( LIBPFF_DLL_IMPORT ) */
 
@@ -3102,5 +4779,5 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBPFF_DLL_IMPORT ) */
+#endif
 }

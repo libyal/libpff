@@ -90,7 +90,12 @@ int libpff_local_descriptor_value_initialize(
 		 "%s: unable to clear local descriptor value.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *local_descriptor_value );
+
+		*local_descriptor_value = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 

@@ -36,7 +36,8 @@
 
 PyMethodDef pypff_recipients_object_methods[] = {
 
-	/* Functions to access the recipients values */
+	/* Functions to access the recipients values
+	 */
 
 	{ "get_number_of_recipients",
 	  (PyCFunction) pypff_item_get_number_of_record_sets,

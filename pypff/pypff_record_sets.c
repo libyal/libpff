@@ -33,25 +33,35 @@
 #include "pypff_record_sets.h"
 
 PySequenceMethods pypff_record_sets_sequence_methods = {
-	/* sq_length */
+	/* sq_length
+	 */
 	(lenfunc) pypff_record_sets_len,
-	/* sq_concat */
+	/* sq_concat
+	 */
 	0,
-	/* sq_repeat */
+	/* sq_repeat
+	 */
 	0,
-	/* sq_item */
+	/* sq_item
+	 */
 	(ssizeargfunc) pypff_record_sets_getitem,
-	/* sq_slice */
+	/* sq_slice
+	 */
 	0,
-	/* sq_ass_item */
+	/* sq_ass_item
+	 */
 	0,
-	/* sq_ass_slice */
+	/* sq_ass_slice
+	 */
 	0,
-	/* sq_contains */
+	/* sq_contains
+	 */
 	0,
-	/* sq_inplace_concat */
+	/* sq_inplace_concat
+	 */
 	0,
-	/* sq_inplace_repeat */
+	/* sq_inplace_repeat
+	 */
 	0
 };
 

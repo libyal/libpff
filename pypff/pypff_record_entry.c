@@ -1165,7 +1165,7 @@ PyObject *pypff_record_entry_get_data_as_string(
 {
 	PyObject *string_object  = NULL;
 	libcerror_error_t *error = NULL;
-	static char *function    = "pypff_value_get_data_as_string";
+	static char *function    = "pypff_record_entry_get_data_as_string";
 	char *utf8_string        = NULL;
 	size_t utf8_string_size  = 0;
 	int result               = 0;

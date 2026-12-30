@@ -112,7 +112,12 @@ int libpff_data_array_initialize(
 		 "%s: unable to clear data array.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *data_array );
+
+		*data_array = NULL;
+
+		return( -1 );
 	}
 	if( libcdata_array_initialize(
 	     &( ( *data_array )->entries ),
@@ -561,7 +566,8 @@ int libpff_data_array_read_entries(
 		}
 		array_data += array_entry_data_size;
 
-/* TODO handle multiple recovered offset index values */
+/* TODO handle multiple recovered offset index values
+ */
 		if( libpff_offsets_index_get_index_value_by_identifier(
 		     offsets_index,
 		     io_handle,
@@ -684,7 +690,8 @@ int libpff_data_array_read_entries(
 
 				goto on_error;
 			}
-/* TODO replace separate function calls by libfdata_list_set_element_by_index_with_mapped_size */
+/* TODO replace separate function calls by libfdata_list_set_element_by_index_with_mapped_size
+ */
 			if( libfdata_list_set_element_by_index(
 			     descriptor_data_list,
 			     element_index,
@@ -896,7 +903,7 @@ int libpff_data_array_read_element_data(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_VALUE_EXCEEDS_MAXIMUM,
-		 "%s: invalid element size value exceeds maximum.\n",
+		 "%s: invalid element size value exceeds maximum.",
 		 function );
 
 		return( -1 );
@@ -975,7 +982,8 @@ int libpff_data_array_read_element_data(
 
 		goto on_error;
 	}
-/* TODO move function into data block ? */
+/* TODO move function into data block ?
+ */
 	if( libpff_data_array_decrypt_entry_data(
 	     data_array,
 	     element_index,

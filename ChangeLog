@@ -373,38 +373,38 @@ Notes:
 
 20131028
 * worked on compressed OST support
-  - local descriptors 
+  - local descriptors
 * worked on pypff
 
 20131014
 * worked on compressed OST support
-  - local descriptors 
+  - local descriptors
 
 20131013
 * worked on python bindings
 * worked on compressed OST support
-  - local descriptors 
+  - local descriptors
 * updated dependencies
 
 20130929
 * worked on setup.py, largely for MSI builds
 * worked on compressed OST support
-  - local descriptors 
+  - local descriptors
 * code clean up
 * update msvscpp files
 
 20130922
 * code clean up
 * worked on compressed OST support
-  - local descriptors 
+  - local descriptors
 
 20130915
 * worked on compressed OST support
-  - local descriptors 
+  - local descriptors
 
 20130902
 * worked on compressed OST support
-  - local descriptors 
+  - local descriptors
 
 20130901
 * added libcthreads build support
@@ -415,11 +415,11 @@ Notes:
 20130817
 * refactored local descriptors
 * worked on compressed OST support
-  - local descriptors 
+  - local descriptors
 
 20130812
 * worked on compressed OST support
-  - local descriptors 
+  - local descriptors
 
 20130807
 * worked on compressed OST support
@@ -688,7 +688,7 @@ offset
 
 20110317
 * updated configure.ac, libcstring, libsystem, libuna, libbfio, libfdata,
-  libfguid, libfwnt, 
+  libfguid, libfwnt,
 * worked on restriction for sanitized filename and path
 
 20110209
@@ -724,7 +724,7 @@ offset
 20110107
 * updated configure.ac
 * updated libsystem, libuna, libbfio, libfdata, libfdatetime, libfguid,
-  libfvalue, libfwnt, 
+  libfvalue, libfwnt,
 * 2011 update
 * code clean up
 * fixed typos
@@ -1532,7 +1532,7 @@ offset
 
 20090810
 * fixed initial notify output to be verbose in pfftools
-* fixed missing fclose in error handling in export handle 
+* fixed missing fclose in error handling in export handle
 
 20090808
 * worked on handling empty a5 tables

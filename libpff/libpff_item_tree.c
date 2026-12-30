@@ -27,12 +27,11 @@
 #include "libpff_descriptors_index.h"
 #include "libpff_index_value.h"
 #include "libpff_item_descriptor.h"
+#include "libpff_item_tree.h"
 #include "libpff_libbfio.h"
 #include "libpff_libcdata.h"
 #include "libpff_libcerror.h"
 #include "libpff_libcnotify.h"
-#include "libpff_item_descriptor.h"
-#include "libpff_item_tree.h"
 
 #include "pff_index_node.h"
 
@@ -94,7 +93,12 @@ int libpff_item_tree_initialize(
 		 "%s: unable to clear item tree.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *item_tree );
+
+		*item_tree = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 
@@ -1239,11 +1243,11 @@ int libpff_item_tree_create_leaf_node_from_descriptor_index_value(
 			goto on_error;
 		}
 		result = libcdata_tree_node_insert_node(
-			  item_tree->root_node,
-			  *root_folder_item_tree_node,
-			  (int (*)(intptr_t *, intptr_t *, libcerror_error_t **)) &libpff_item_descriptor_compare,
-			  LIBCDATA_INSERT_FLAG_UNIQUE_ENTRIES,
-			  NULL );
+		          item_tree->root_node,
+		          *root_folder_item_tree_node,
+		          (int (*)(intptr_t *, intptr_t *, libcerror_error_t **)) &libpff_item_descriptor_compare,
+		          LIBCDATA_INSERT_FLAG_UNIQUE_ENTRIES,
+		          NULL );
 
 		/* Free the node if it could not be inserted
 		 */
@@ -1271,11 +1275,11 @@ int libpff_item_tree_create_leaf_node_from_descriptor_index_value(
 		parent_node = NULL;
 
 		result = libpff_item_tree_get_tree_node_by_identifier(
-			  item_tree->root_node,
-			  descriptor_index_value->parent_identifier,
-			  &parent_node,
-			  0,
-			  error );
+		          item_tree->root_node,
+		          descriptor_index_value->parent_identifier,
+		          &parent_node,
+		          0,
+		          error );
 
 		if( result == 0 )
 		{
@@ -1290,12 +1294,12 @@ int libpff_item_tree_create_leaf_node_from_descriptor_index_value(
 			}
 #endif
 			result = libpff_index_get_value_by_identifier(
-				  descriptors_index->index,
-				  io_handle,
-				  file_io_handle,
-				  descriptor_index_value->parent_identifier,
-				  &parent_descriptor_index_value,
-				  error );
+			          descriptors_index->index,
+			          io_handle,
+			          file_io_handle,
+			          descriptor_index_value->parent_identifier,
+			          &parent_descriptor_index_value,
+			          error );
 
 			if( result == 1 )
 			{
@@ -1347,11 +1351,11 @@ int libpff_item_tree_create_leaf_node_from_descriptor_index_value(
 				parent_node = NULL;
 
 				result = libpff_item_tree_get_tree_node_by_identifier(
-					  item_tree->root_node,
-					  descriptor_index_value->parent_identifier,
-					  &parent_node,
-					  0,
-					  error );
+				          item_tree->root_node,
+				          descriptor_index_value->parent_identifier,
+				          &parent_node,
+				          0,
+				          error );
 			}
 		}
 		if( result == -1 )
@@ -1521,8 +1525,8 @@ int libpff_item_tree_get_node_by_identifier(
 	result = libpff_item_tree_get_tree_node_by_identifier(
 	          item_tree->root_node,
 	          item_identifier,
-                  item_tree_node,
-                  0,
+	          item_tree_node,
+	          0,
 	          error );
 
 	if( result == -1 )

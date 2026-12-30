@@ -16,7 +16,7 @@
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public License
- * along with this software.  If not, see <http://www.gnu.org/licenses/>.
+ * along with this software.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 #if !defined( _JPFF_STRING_H )
@@ -59,5 +59,5 @@ int jpff_string_copy_to_wide_string(
 }
 #endif
 
-#endif
+#endif /* !defined( _JPFF_STRING_H ) */
 

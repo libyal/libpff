@@ -104,7 +104,12 @@ int libpff_item_values_initialize(
 		 "%s: unable to clear item values.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *item_values );
+
+		*item_values = NULL;
+
+		return( -1 );
 	}
 	( *item_values )->descriptor_identifier        = descriptor_identifier;
 	( *item_values )->data_identifier              = data_identifier;

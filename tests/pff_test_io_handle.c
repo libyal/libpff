@@ -429,11 +429,14 @@ int main(
 	 "libpff_io_handle_clear",
 	 pff_test_io_handle_clear );
 
-	/* TODO: add tests for libpff_io_handle_read_unallocated_data_blocks */
+	/* TODO: add tests for libpff_io_handle_read_unallocated_data_blocks
+	 */
 
-	/* TODO: add tests for libpff_io_handle_read_unallocated_page_blocks */
+	/* TODO: add tests for libpff_io_handle_read_unallocated_page_blocks
+	 */
 
-	/* TODO: add tests for libpff_io_handle_read_index_node */
+	/* TODO: add tests for libpff_io_handle_read_index_node
+	 */
 
 #endif /* defined( __GNUC__ ) && !defined( LIBPFF_DLL_IMPORT ) */
 
@@ -444,6 +447,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBPFF_DLL_IMPORT ) */
+#endif
 }
 

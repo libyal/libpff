@@ -43,14 +43,14 @@
 int pff_test_block_descriptor_initialize(
      void )
 {
-	libcerror_error_t *error                      = NULL;
+	libcerror_error_t *error                    = NULL;
 	libpff_block_descriptor_t *block_descriptor = NULL;
-	int result                                    = 0;
+	int result                                  = 0;
 
 #if defined( HAVE_PFF_TEST_MEMORY )
-	int number_of_malloc_fail_tests               = 1;
-	int number_of_memset_fail_tests               = 1;
-	int test_number                               = 0;
+	int number_of_malloc_fail_tests             = 1;
+	int number_of_memset_fail_tests             = 1;
+	int test_number                             = 0;
 #endif
 
 	/* Test regular cases
@@ -306,6 +306,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBPFF_DLL_IMPORT ) */
+#endif
 }
 

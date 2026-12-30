@@ -85,7 +85,12 @@ int libpff_reference_descriptor_initialize(
 		 "%s: unable to clear reference descriptor.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *reference_descriptor );
+
+		*reference_descriptor = NULL;
+
+		return( -1 );
 	}
 	( *reference_descriptor )->value = value;
 

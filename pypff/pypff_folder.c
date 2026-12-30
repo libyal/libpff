@@ -38,7 +38,8 @@
 
 PyMethodDef pypff_folder_object_methods[] = {
 
-	/* Functions to access the folder values */
+	/* Functions to access the folder values
+	 */
 
 	{ "get_name",
 	  (PyCFunction) pypff_folder_get_name,
@@ -47,7 +48,8 @@ PyMethodDef pypff_folder_object_methods[] = {
 	  "\n"
 	  "Retrieves the name." },
 
-	/* Functions to access the sub folders */
+	/* Functions to access the sub folders
+	 */
 
 	{ "get_number_of_sub_folders",
 	  (PyCFunction) pypff_folder_get_number_of_sub_folders,
@@ -63,7 +65,8 @@ PyMethodDef pypff_folder_object_methods[] = {
 	  "\n"
 	  "Retrieves a specific sub folder." },
 
-	/* Functions to access the sub messages */
+	/* Functions to access the sub messages
+	 */
 
 	{ "get_number_of_sub_messages",
 	  (PyCFunction) pypff_folder_get_number_of_sub_messages,
@@ -284,10 +287,10 @@ PyObject *pypff_folder_get_name(
 	Py_BEGIN_ALLOW_THREADS
 
 	result = libpff_folder_get_utf8_name(
-		  pypff_item->item,
-		  utf8_string,
-		  utf8_string_size,
-		  &error );
+	          pypff_item->item,
+	          utf8_string,
+	          utf8_string_size,
+	          &error );
 
 	Py_END_ALLOW_THREADS
 
@@ -309,9 +312,9 @@ PyObject *pypff_folder_get_name(
 	 * of the string
 	 */
 	string_object = PyUnicode_DecodeUTF8(
-			 (char *) utf8_string,
-			 (Py_ssize_t) utf8_string_size - 1,
-			 NULL );
+	                 (char *) utf8_string,
+	                 (Py_ssize_t) utf8_string_size - 1,
+	                 NULL );
 
 	PyMem_Free(
 	 utf8_string );

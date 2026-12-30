@@ -317,11 +317,14 @@ int main(
 	 "libpff_item_descriptor_free",
 	 pff_test_item_descriptor_free );
 
-	/* TODO: add tests for libpff_item_descriptor_clone */
+	/* TODO: add tests for libpff_item_descriptor_clone
+	 */
 
-	/* TODO: add tests for libpff_item_descriptor_compare */
+	/* TODO: add tests for libpff_item_descriptor_compare
+	 */
 
-	/* TODO: add tests for libpff_item_descriptor_get_descriptor_identifier */
+	/* TODO: add tests for libpff_item_descriptor_get_descriptor_identifier
+	 */
 
 #endif /* defined( __GNUC__ ) && !defined( LIBPFF_DLL_IMPORT ) */
 

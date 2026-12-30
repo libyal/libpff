@@ -19,8 +19,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#if !defined( _LIBPFF_COMPRESS_H )
-#define _LIBPFF_COMPRESS_H
+#if !defined( _LIBPFF_COMPRESSION_H )
+#define _LIBPFF_COMPRESSION_H
 
 #include <common.h>
 #include <types.h>
@@ -43,5 +43,5 @@ int libpff_decompress_data(
 }
 #endif
 
-#endif /* !defined( _LIBPFF_COMPRESS_H ) */
+#endif /* !defined( _LIBPFF_COMPRESSION_H ) */
 

@@ -36,7 +36,8 @@
 
 PyMethodDef pypff_task_object_methods[] = {
 
-	/* Functions to access the task values */
+	/* Functions to access the task values
+	 */
 
 	/* Sentinel */
 	{ NULL, NULL, 0, NULL }

@@ -38,16 +38,19 @@
 enum LIBPFF_ACCESS_FLAGS
 {
 	LIBPFF_ACCESS_FLAG_READ				= 0x01,
-/* Reserved: not supported yet */
+/* Reserved: not supported yet
+ */
 	LIBPFF_ACCESS_FLAG_WRITE			= 0x02
 };
 
 /* The file access macros
  */
 #define LIBPFF_OPEN_READ				( LIBPFF_ACCESS_FLAG_READ )
-/* Reserved: not supported yet */
+/* Reserved: not supported yet
+ */
 #define LIBPFF_OPEN_WRITE				( LIBPFF_ACCESS_FLAG_WRITE )
-/* Reserved: not supported yet */
+/* Reserved: not supported yet
+ */
 #define LIBPFF_OPEN_READ_WRITE				( LIBPFF_ACCESS_FLAG_READ | LIBPFF_ACCESS_FLAG_WRITE )
 
 /* The recovery flags

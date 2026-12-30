@@ -31,10 +31,8 @@
 #include "libpff_debug.h"
 #include "libpff_definitions.h"
 #include "libpff_descriptors_index.h"
-#include "libpff_mapi.h"
-#include "libpff_name_to_id_map.h"
-#include "libpff_io_handle.h"
 #include "libpff_index_value.h"
+#include "libpff_io_handle.h"
 #include "libpff_item_values.h"
 #include "libpff_libbfio.h"
 #include "libpff_libcdata.h"
@@ -44,6 +42,8 @@
 #include "libpff_libfdata.h"
 #include "libpff_libfmapi.h"
 #include "libpff_libuna.h"
+#include "libpff_mapi.h"
+#include "libpff_name_to_id_map.h"
 #include "libpff_offsets_index.h"
 #include "libpff_record_entry.h"
 #include "libpff_types.h"
@@ -111,7 +111,12 @@ int libpff_name_to_id_map_entry_initialize(
 		 "%s: unable to clear name to id map entry.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 internal_name_to_id_map_entry );
+
+		internal_name_to_id_map_entry = NULL;
+
+		return( -1 );
 	}
 	*name_to_id_map_entry = (libpff_name_to_id_map_entry_t *) internal_name_to_id_map_entry;
 
@@ -212,13 +217,13 @@ int libpff_name_to_id_map_read(
 		return( -1 );
 	}
 	result = libpff_descriptors_index_get_index_value_by_identifier(
-		  descriptors_index,
-		  io_handle,
-		  file_io_handle,
-		  (uint32_t) LIBPFF_DESCRIPTOR_IDENTIFIER_NAME_TO_ID_MAP,
-		  0,
-		  &descriptor_index_value,
-		  error );
+	          descriptors_index,
+	          io_handle,
+	          file_io_handle,
+	          (uint32_t) LIBPFF_DESCRIPTOR_IDENTIFIER_NAME_TO_ID_MAP,
+	          0,
+	          &descriptor_index_value,
+	          error );
 
 	if( result == -1 )
 	{
@@ -899,9 +904,9 @@ int libpff_name_to_id_map_entry_read(
 				goto on_error;
 			}
 			result = libpff_value_type_string_contains_zero_bytes(
-				  name_to_id_map_string_data,
-				  (size_t) name_to_id_map_string_size,
-				  error ) ;
+			          name_to_id_map_string_data,
+			          (size_t) name_to_id_map_string_size,
+			          error ) ;
 
 			if( result == -1 )
 			{
@@ -955,36 +960,36 @@ int libpff_name_to_id_map_entry_read(
 				{
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 					result = libuna_utf16_string_size_from_utf16_stream(
-						  internal_name_to_id_map_entry->string_value,
-						  internal_name_to_id_map_entry->value_size,
-						  LIBPFF_ENDIAN_LITTLE,
-						  &( internal_name_to_id_map_entry->debug_string_size ),
-						  error );
+					          internal_name_to_id_map_entry->string_value,
+					          internal_name_to_id_map_entry->value_size,
+					          LIBPFF_ENDIAN_LITTLE,
+					          &( internal_name_to_id_map_entry->debug_string_size ),
+					          error );
 #else
 					result = libuna_utf8_string_size_from_utf16_stream(
-						  internal_name_to_id_map_entry->string_value,
-						  internal_name_to_id_map_entry->value_size,
-						  LIBPFF_ENDIAN_LITTLE,
-						  &( internal_name_to_id_map_entry->debug_string_size ),
-						  error );
+					          internal_name_to_id_map_entry->string_value,
+					          internal_name_to_id_map_entry->value_size,
+					          LIBPFF_ENDIAN_LITTLE,
+					          &( internal_name_to_id_map_entry->debug_string_size ),
+					          error );
 #endif
 				}
 				else
 				{
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 					result = libuna_utf8_string_size_from_byte_stream(
-						  internal_name_to_id_map_entry->string_value,
-						  internal_name_to_id_map_entry->value_size,
-						  LIBUNA_CODEPAGE_ASCII,
-						  &( internal_name_to_id_map_entry->debug_string_size ),
-						  error );
+					          internal_name_to_id_map_entry->string_value,
+					          internal_name_to_id_map_entry->value_size,
+					          LIBUNA_CODEPAGE_ASCII,
+					          &( internal_name_to_id_map_entry->debug_string_size ),
+					          error );
 #else
 					result = libuna_utf8_string_size_from_byte_stream(
-						  internal_name_to_id_map_entry->string_value,
-						  internal_name_to_id_map_entry->value_size,
-						  LIBUNA_CODEPAGE_ASCII,
-						  &( internal_name_to_id_map_entry->debug_string_size ),
-						  error );
+					          internal_name_to_id_map_entry->string_value,
+					          internal_name_to_id_map_entry->value_size,
+					          LIBUNA_CODEPAGE_ASCII,
+					          &( internal_name_to_id_map_entry->debug_string_size ),
+					          error );
 #endif
 				}
 				if( result != 1 )
@@ -1016,40 +1021,40 @@ int libpff_name_to_id_map_entry_read(
 				{
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 					result = libuna_utf16_string_copy_from_utf16_stream(
-						  (libuna_utf16_character_t *) internal_name_to_id_map_entry->debug_string,
-						  internal_name_to_id_map_entry->debug_string_size,
-						  internal_name_to_id_map_entry->string_value,
-						  internal_name_to_id_map_entry->value_size,
-						  LIBPFF_ENDIAN_LITTLE,
-						  error );
+					          (libuna_utf16_character_t *) internal_name_to_id_map_entry->debug_string,
+					          internal_name_to_id_map_entry->debug_string_size,
+					          internal_name_to_id_map_entry->string_value,
+					          internal_name_to_id_map_entry->value_size,
+					          LIBPFF_ENDIAN_LITTLE,
+					          error );
 #else
 					result = libuna_utf8_string_copy_from_utf16_stream(
-						  (libuna_utf8_character_t *) internal_name_to_id_map_entry->debug_string,
-						  internal_name_to_id_map_entry->debug_string_size,
-						  internal_name_to_id_map_entry->string_value,
-						  internal_name_to_id_map_entry->value_size,
-						  LIBPFF_ENDIAN_LITTLE,
-						  error );
+					          (libuna_utf8_character_t *) internal_name_to_id_map_entry->debug_string,
+					          internal_name_to_id_map_entry->debug_string_size,
+					          internal_name_to_id_map_entry->string_value,
+					          internal_name_to_id_map_entry->value_size,
+					          LIBPFF_ENDIAN_LITTLE,
+					          error );
 #endif
 				}
 				else
 				{
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 					result = libuna_utf16_string_copy_from_byte_stream(
-						  (libuna_utf16_character_t *) internal_name_to_id_map_entry->debug_string,
-						  internal_name_to_id_map_entry->debug_string_size,
-						  internal_name_to_id_map_entry->string_value,
-						  internal_name_to_id_map_entry->value_size,
-						  LIBUNA_CODEPAGE_ASCII,
-						  error );
+					          (libuna_utf16_character_t *) internal_name_to_id_map_entry->debug_string,
+					          internal_name_to_id_map_entry->debug_string_size,
+					          internal_name_to_id_map_entry->string_value,
+					          internal_name_to_id_map_entry->value_size,
+					          LIBUNA_CODEPAGE_ASCII,
+					          error );
 #else
 					result = libuna_utf8_string_copy_from_byte_stream(
-						  (libuna_utf8_character_t *) internal_name_to_id_map_entry->debug_string,
-						  internal_name_to_id_map_entry->debug_string_size,
-						  internal_name_to_id_map_entry->string_value,
-						  internal_name_to_id_map_entry->value_size,
-						  LIBUNA_CODEPAGE_ASCII,
-						  error );
+					          (libuna_utf8_character_t *) internal_name_to_id_map_entry->debug_string,
+					          internal_name_to_id_map_entry->debug_string_size,
+					          internal_name_to_id_map_entry->string_value,
+					          internal_name_to_id_map_entry->value_size,
+					          LIBUNA_CODEPAGE_ASCII,
+					          error );
 #endif
 				}
 				if( result != 1 )
@@ -1069,7 +1074,7 @@ int libpff_name_to_id_map_entry_read(
 				 name_to_id_map_entry_index,
 				 internal_name_to_id_map_entry->debug_string );
 			}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
 		}
 	}
 #if defined( HAVE_DEBUG_OUTPUT )
@@ -1158,7 +1163,8 @@ int libpff_name_to_id_map_entry_get_entry_by_identifier(
 	     element_index < number_of_elements;
 	     element_index++ )
 	{
-/* TODO is this necessary? */
+/* TODO is this necessary?
+ */
 		if( list_element == NULL )
 		{
 			break;

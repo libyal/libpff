@@ -128,9 +128,9 @@ int libpff_mapi_value_get_data_as_utf8_string_size(
 	 && ( ascii_codepage == 1200 ) )
 	{
 		result = libpff_mapi_value_data_contains_zero_bytes(
-			  value_data,
-			  value_data_size,
-			  error );
+		          value_data,
+		          value_data_size,
+		          error );
 
 		if( result == -1 )
 		{
@@ -164,10 +164,10 @@ int libpff_mapi_value_get_data_as_utf8_string_size(
 	else if( ascii_codepage == 65000 )
 	{
 		result = libuna_utf8_string_size_from_utf7_stream(
-			  value_data,
-			  value_data_size,
-			  utf8_string_size,
-			  error );
+		          value_data,
+		          value_data_size,
+		          utf8_string_size,
+		          error );
 	}
 	/* Codepage 1200 or 65001 represents UTF-8
 	 */
@@ -175,10 +175,10 @@ int libpff_mapi_value_get_data_as_utf8_string_size(
 	      || ( ascii_codepage == 65001 ) )
 	{
 		result = libuna_utf8_string_size_from_utf8_stream(
-			  value_data,
-			  value_data_size,
-			  utf8_string_size,
-			  error );
+		          value_data,
+		          value_data_size,
+		          utf8_string_size,
+		          error );
 	}
 	else
 	{
@@ -186,11 +186,11 @@ int libpff_mapi_value_get_data_as_utf8_string_size(
 		 * add a mapping function if this implementation changes
 		 */
 		result = libuna_utf8_string_size_from_byte_stream(
-			  value_data,
-			  value_data_size,
-			  ascii_codepage,
-			  utf8_string_size,
-			  error );
+		          value_data,
+		          value_data_size,
+		          ascii_codepage,
+		          utf8_string_size,
+		          error );
 	}
 	if( result != 1 )
 	{
@@ -274,9 +274,9 @@ int libpff_mapi_value_get_data_as_utf8_string(
 	 && ( ascii_codepage == 1200 ) )
 	{
 		result = libpff_mapi_value_data_contains_zero_bytes(
-			  value_data,
-			  value_data_size,
-			  error );
+		          value_data,
+		          value_data_size,
+		          error );
 
 		if( result == -1 )
 		{
@@ -401,9 +401,9 @@ int libpff_mapi_value_get_data_as_utf16_string_size(
 	 && ( ascii_codepage == 1200 ) )
 	{
 		result = libpff_mapi_value_data_contains_zero_bytes(
-			  value_data,
-			  value_data_size,
-			  error );
+		          value_data,
+		          value_data_size,
+		          error );
 
 		if( result == -1 )
 		{
@@ -437,10 +437,10 @@ int libpff_mapi_value_get_data_as_utf16_string_size(
 	else if( ascii_codepage == 65000 )
 	{
 		result = libuna_utf16_string_size_from_utf7_stream(
-			  value_data,
-			  value_data_size,
-			  utf16_string_size,
-			  error );
+		          value_data,
+		          value_data_size,
+		          utf16_string_size,
+		          error );
 	}
 	/* Codepage 1200 or 65001 represents UTF-8
 	 */
@@ -448,10 +448,10 @@ int libpff_mapi_value_get_data_as_utf16_string_size(
 	      || ( ascii_codepage == 65001 ) )
 	{
 		result = libuna_utf16_string_size_from_utf8_stream(
-			  value_data,
-			  value_data_size,
-			  utf16_string_size,
-			  error );
+		          value_data,
+		          value_data_size,
+		          utf16_string_size,
+		          error );
 	}
 	else
 	{
@@ -459,11 +459,11 @@ int libpff_mapi_value_get_data_as_utf16_string_size(
 		 * add a mapping function if this implementation changes
 		 */
 		result = libuna_utf16_string_size_from_byte_stream(
-			  value_data,
-			  value_data_size,
-			  ascii_codepage,
-			  utf16_string_size,
-			  error );
+		          value_data,
+		          value_data_size,
+		          ascii_codepage,
+		          utf16_string_size,
+		          error );
 	}
 	if( result != 1 )
 	{
@@ -547,9 +547,9 @@ int libpff_mapi_value_get_data_as_utf16_string(
 	 && ( ascii_codepage == 1200 ) )
 	{
 		result = libpff_mapi_value_data_contains_zero_bytes(
-			  value_data,
-			  value_data_size,
-			  error );
+		          value_data,
+		          value_data_size,
+		          error );
 
 		if( result == -1 )
 		{

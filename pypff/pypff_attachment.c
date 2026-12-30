@@ -37,7 +37,8 @@
 
 PyMethodDef pypff_attachment_object_methods[] = {
 
-	/* Functions to access the attachment values */
+	/* Functions to access the attachment values
+	 */
 
 	{ "get_long_filename",
 	  (PyCFunction) pypff_attachment_get_long_filename,
@@ -213,12 +214,12 @@ PyObject *pypff_attachment_get_long_filename(
 	Py_BEGIN_ALLOW_THREADS
 
 	result = libpff_record_set_get_entry_by_type(
-		  pypff_item->record_set,
-		  LIBPFF_ENTRY_TYPE_ATTACHMENT_FILENAME_LONG,
-		  0,
-		  &record_entry,
-		  LIBPFF_ENTRY_VALUE_FLAG_MATCH_ANY_VALUE_TYPE,
-		  &error );
+	          pypff_item->record_set,
+	          LIBPFF_ENTRY_TYPE_ATTACHMENT_FILENAME_LONG,
+	          0,
+	          &record_entry,
+	          LIBPFF_ENTRY_VALUE_FLAG_MATCH_ANY_VALUE_TYPE,
+	          &error );
 
 	Py_END_ALLOW_THREADS
 
@@ -240,9 +241,9 @@ PyObject *pypff_attachment_get_long_filename(
 		Py_BEGIN_ALLOW_THREADS
 
 		result = libpff_record_entry_get_data_as_utf8_string_size(
-			  record_entry,
-			  &value_string_size,
-			  &error );
+		          record_entry,
+		          &value_string_size,
+		          &error );
 
 		Py_END_ALLOW_THREADS
 
@@ -262,7 +263,7 @@ PyObject *pypff_attachment_get_long_filename(
 		else if( value_string_size > 0 )
 		{
 			value_string = (uint8_t *) PyMem_Malloc(
-						    sizeof( uint8_t ) * value_string_size );
+			                            sizeof( uint8_t ) * value_string_size );
 
 			if( value_string == NULL )
 			{
@@ -276,10 +277,10 @@ PyObject *pypff_attachment_get_long_filename(
 			Py_BEGIN_ALLOW_THREADS
 
 			result = libpff_record_entry_get_data_as_utf8_string(
-				  record_entry,
-				  value_string,
-				  value_string_size,
-				  &error );
+			          record_entry,
+			          value_string,
+			          value_string_size,
+			          &error );
 
 			Py_END_ALLOW_THREADS
 
@@ -301,9 +302,9 @@ PyObject *pypff_attachment_get_long_filename(
 			 * of the string
 			 */
 			string_object = PyUnicode_DecodeUTF8(
-					 (char *) value_string,
-					 (Py_ssize_t) value_string_size - 1,
-					 NULL );
+			                 (char *) value_string,
+			                 (Py_ssize_t) value_string_size - 1,
+			                 NULL );
 
 			PyMem_Free(
 			 value_string );
@@ -313,8 +314,8 @@ PyObject *pypff_attachment_get_long_filename(
 		Py_BEGIN_ALLOW_THREADS
 
 		result = libpff_record_entry_free(
-			  &record_entry,
-			  &error );
+		          &record_entry,
+		          &error );
 
 		Py_END_ALLOW_THREADS
 
@@ -566,7 +567,7 @@ PyObject *pypff_attachment_seek_offset(
 
 	Py_END_ALLOW_THREADS
 
- 	if( offset == -1 )
+	if( offset == -1 )
 	{
 		pypff_error_raise(
 		 error,

@@ -28,6 +28,7 @@
 #include <stdlib.h>
 #endif
 
+#include "pff_test_libcdata.h"
 #include "pff_test_libcerror.h"
 #include "pff_test_libpff.h"
 #include "pff_test_macros.h"
@@ -45,14 +46,14 @@
 int pff_test_name_to_id_map_entry_initialize(
      void )
 {
-	libcerror_error_t *error                     = NULL;
+	libcerror_error_t *error                            = NULL;
 	libpff_name_to_id_map_entry_t *name_to_id_map_entry = NULL;
-	int result                                    = 0;
+	int result                                          = 0;
 
 #if defined( HAVE_PFF_TEST_MEMORY )
-	int number_of_malloc_fail_tests              = 1;
-	int number_of_memset_fail_tests              = 1;
-	int test_number                              = 0;
+	int number_of_malloc_fail_tests                     = 1;
+	int number_of_memset_fail_tests                     = 1;
+	int test_number                                     = 0;
 #endif
 
 	/* Test regular cases
@@ -240,9 +241,9 @@ on_error:
 int pff_test_name_to_id_map_entry_free(
      void )
 {
-	libcerror_error_t *error                     = NULL;
+	libcerror_error_t *error                            = NULL;
 	libpff_name_to_id_map_entry_t *name_to_id_map_entry = NULL;
-	int result                                    = 0;
+	int result                                          = 0;
 
 	/* Test regular cases
 	 */
@@ -300,9 +301,9 @@ on_error:
 int pff_test_name_to_id_map_entry_read(
      void )
 {
-	libcerror_error_t *error                     = NULL;
+	libcerror_error_t *error                            = NULL;
 	libpff_name_to_id_map_entry_t *name_to_id_map_entry = NULL;
-	int result                                    = 0;
+	int result                                          = 0;
 
 	/* Initialize test
 	 */
@@ -411,10 +412,10 @@ on_error:
 int pff_test_name_to_id_map_entry_get_type(
      void )
 {
-	libcerror_error_t *error                     = NULL;
+	libcerror_error_t *error                            = NULL;
 	libpff_name_to_id_map_entry_t *name_to_id_map_entry = NULL;
-	uint8_t entry_type                           = 0;
-	int result                                    = 0;
+	uint8_t entry_type                                  = 0;
+	int result                                          = 0;
 
 	/* Initialize test
 	 */
@@ -534,10 +535,10 @@ on_error:
 int pff_test_name_to_id_map_entry_get_number(
      void )
 {
-	libcerror_error_t *error                     = NULL;
+	libcerror_error_t *error                            = NULL;
 	libpff_name_to_id_map_entry_t *name_to_id_map_entry = NULL;
-	uint32_t number                              = 0;
-	int result                                    = 0;
+	uint32_t number                                     = 0;
+	int result                                          = 0;
 
 	/* Initialize test
 	 */
@@ -684,11 +685,11 @@ on_error:
 int pff_test_name_to_id_map_entry_get_utf8_string_size(
      void )
 {
-	libcerror_error_t *error                     = NULL;
+	libcerror_error_t *error                            = NULL;
 	libpff_name_to_id_map_entry_t *name_to_id_map_entry = NULL;
-	uint8_t *string_value                        = NULL;
-	size_t utf8_string_size                      = 0;
-	int result                                    = 0;
+	uint8_t *string_value                               = NULL;
+	size_t utf8_string_size                             = 0;
+	int result                                          = 0;
 
 	/* Initialize test
 	 */
@@ -828,9 +829,9 @@ on_error:
 int pff_test_name_to_id_map_entry_get_utf8_string(
      void )
 {
-	libcerror_error_t *error                     = NULL;
+	libcerror_error_t *error                            = NULL;
 	libpff_name_to_id_map_entry_t *name_to_id_map_entry = NULL;
-	uint8_t *string_value                        = NULL;
+	uint8_t *string_value                               = NULL;
 	uint8_t utf8_string[ 64 ]                    = { 0 };
 	int result                                    = 0;
 
@@ -879,7 +880,7 @@ int pff_test_name_to_id_map_entry_get_utf8_string(
 	 */
 	result = libpff_name_to_id_map_entry_get_utf8_string(
 	          name_to_id_map_entry,
-	          &utf8_string[ 0 ],
+	          &( utf8_string[ 0 ] ),
 	          sizeof( utf8_string ),
 	          &error );
 
@@ -911,7 +912,7 @@ int pff_test_name_to_id_map_entry_get_utf8_string(
 	 */
 	result = libpff_name_to_id_map_entry_get_utf8_string(
 	          NULL,
-	          &utf8_string[ 0 ],
+	          &( utf8_string[ 0 ] ),
 	          sizeof( utf8_string ),
 	          &error );
 
@@ -987,11 +988,11 @@ on_error:
 int pff_test_name_to_id_map_entry_get_utf16_string_size(
      void )
 {
-	libcerror_error_t *error                     = NULL;
+	libcerror_error_t *error                            = NULL;
 	libpff_name_to_id_map_entry_t *name_to_id_map_entry = NULL;
-	uint8_t *string_value                        = NULL;
-	size_t utf16_string_size                     = 0;
-	int result                                    = 0;
+	uint8_t *string_value                               = NULL;
+	size_t utf16_string_size                            = 0;
+	int result                                          = 0;
 
 	/* Initialize test
 	 */
@@ -1131,9 +1132,9 @@ on_error:
 int pff_test_name_to_id_map_entry_get_utf16_string(
      void )
 {
-	libcerror_error_t *error                     = NULL;
+	libcerror_error_t *error                            = NULL;
 	libpff_name_to_id_map_entry_t *name_to_id_map_entry = NULL;
-	uint8_t *string_value                        = NULL;
+	uint8_t *string_value                               = NULL;
 	uint16_t utf16_string[ 32 ]                  = { 0 };
 	int result                                    = 0;
 
@@ -1182,7 +1183,7 @@ int pff_test_name_to_id_map_entry_get_utf16_string(
 	 */
 	result = libpff_name_to_id_map_entry_get_utf16_string(
 	          name_to_id_map_entry,
-	          &utf16_string[ 0 ],
+	          &( utf16_string[ 0 ] ),
 	          sizeof( utf16_string ),
 	          &error );
 
@@ -1219,7 +1220,7 @@ int pff_test_name_to_id_map_entry_get_utf16_string(
 	 */
 	result = libpff_name_to_id_map_entry_get_utf16_string(
 	          NULL,
-	          &utf16_string[ 0 ],
+	          &( utf16_string[ 0 ] ),
 	          sizeof( utf16_string ),
 	          &error );
 
@@ -1295,7 +1296,7 @@ on_error:
 int pff_test_name_to_id_map_entry_get_guid(
      void )
 {
-	libcerror_error_t *error                     = NULL;
+	libcerror_error_t *error                            = NULL;
 	libpff_name_to_id_map_entry_t *name_to_id_map_entry = NULL;
 	uint8_t guid[ 16 ]                           = { 0 };
 	int result                                    = 0;
@@ -1331,7 +1332,7 @@ int pff_test_name_to_id_map_entry_get_guid(
 	 */
 	result = libpff_name_to_id_map_entry_get_guid(
 	          name_to_id_map_entry,
-	          &guid[ 0 ],
+	          &( guid[ 0 ] ),
 	          16,
 	          &error );
 
@@ -1363,7 +1364,7 @@ int pff_test_name_to_id_map_entry_get_guid(
 	 */
 	result = libpff_name_to_id_map_entry_get_guid(
 	          NULL,
-	          &guid[ 0 ],
+	          &( guid[ 0 ] ),
 	          16,
 	          &error );
 
@@ -1399,7 +1400,7 @@ int pff_test_name_to_id_map_entry_get_guid(
 
 	result = libpff_name_to_id_map_entry_get_guid(
 	          name_to_id_map_entry,
-	          &guid[ 0 ],
+	          &( guid[ 0 ] ),
 	          7,
 	          &error );
 
@@ -1457,9 +1458,9 @@ on_error:
 int pff_test_name_to_id_map_entry_get_entry_by_identifier(
      void )
 {
-	libcerror_error_t *error                     = NULL;
+	libcerror_error_t *error                            = NULL;
 	libpff_name_to_id_map_entry_t *name_to_id_map_entry = NULL;
-	int result                                    = 0;
+	int result                                          = 0;
 
 	/* Test regular cases
 	 */
@@ -1511,6 +1512,121 @@ on_error:
 	{
 		libcerror_error_free(
 		 &error );
+	}
+	return( 0 );
+}
+
+/* Tests UTF-16LE string entries, numeric entries, GUID errors, and list lookup
+ * Returns 1 if successful or 0 if not
+ */
+int pff_test_name_to_id_map_entry_extended(
+     void )
+{
+	uint8_t u16_str[ 8 ]       = { 'T', 0, 'e', 0, 's', 0, 't', 0 };
+	uint8_t guid_out[ 16 ];
+	uint8_t utf8_out[ 32 ];
+	uint16_t utf16_out[ 32 ];
+
+	libcdata_list_t *map_list                       = NULL;
+	libcerror_error_t *error                        = NULL;
+	libpff_internal_name_to_id_map_entry_t *found   = NULL;
+	libpff_internal_name_to_id_map_entry_t *ientry  = NULL;
+	libpff_name_to_id_map_entry_t *entry            = NULL;
+	size_t str_size                                 = 0;
+	int result                                      = 0;
+
+	/* Test libpff_name_to_id_map_read NULL list error
+	 */
+	result = libpff_name_to_id_map_read( NULL, NULL, NULL, NULL, NULL, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	/* Test UTF-16LE string name-to-id map entry (is_ascii_string == 0)
+	 */
+	result = libpff_name_to_id_map_entry_initialize( &entry, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	ientry = (libpff_internal_name_to_id_map_entry_t *) entry;
+	ientry->identifier      = 0x8001;
+	ientry->type            = LIBPFF_NAME_TO_ID_MAP_ENTRY_TYPE_STRING;
+	ientry->is_ascii_string = 0;
+	ientry->string_value    = (uint8_t *) memory_allocate( 8 );
+	PFF_TEST_ASSERT_IS_NOT_NULL( "string_value", ientry->string_value );
+	PFF_TEST_ASSERT_IS_NOT_NULL( "copy", memory_copy( ientry->string_value, u16_str, 8 ) );
+	ientry->value_size      = 8;
+
+	result = libpff_name_to_id_map_entry_get_utf8_string_size( entry, &str_size, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	result = libpff_name_to_id_map_entry_get_utf8_string( entry, utf8_out, 32, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	result = libpff_name_to_id_map_entry_get_utf8_string( entry, utf8_out, 1, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	result = libpff_name_to_id_map_entry_get_utf16_string_size( entry, &str_size, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	result = libpff_name_to_id_map_entry_get_utf16_string( entry, utf16_out, 32, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	result = libpff_name_to_id_map_entry_get_utf16_string( entry, utf16_out, 1, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	/* Test GUID getter with small buffer and non-string type on utf8/utf16 getters
+	 */
+	result = libpff_name_to_id_map_entry_get_guid( entry, guid_out, 16, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	result = libpff_name_to_id_map_entry_get_guid( entry, guid_out, 4, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	memory_free( ientry->string_value );
+	ientry->string_value = NULL;
+	ientry->value_size   = 0;
+	ientry->type         = LIBPFF_NAME_TO_ID_MAP_ENTRY_TYPE_NUMERIC;
+	result = libpff_name_to_id_map_entry_get_utf8_string_size( entry, &str_size, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	result = libpff_name_to_id_map_entry_get_utf8_string( entry, utf8_out, 32, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	result = libpff_name_to_id_map_entry_get_utf16_string_size( entry, &str_size, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	result = libpff_name_to_id_map_entry_get_utf16_string( entry, utf16_out, 32, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	/* Test list lookup (found + not found)
+	 */
+	result = libcdata_list_initialize( &map_list, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	result = libcdata_list_append_value( map_list, (intptr_t *) entry, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	entry = NULL;
+
+	result = libpff_name_to_id_map_entry_get_entry_by_identifier( map_list, 0x8001, &found, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	PFF_TEST_ASSERT_IS_NOT_NULL( "found", found );
+
+	found = NULL;
+	result = libpff_name_to_id_map_entry_get_entry_by_identifier( map_list, 0x9999, &found, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 0 );
+
+	libcdata_list_free( &map_list, (int (*)(intptr_t **, libcerror_error_t **)) &libpff_name_to_id_map_entry_free, NULL );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free( &error );
+	}
+	if( entry != NULL )
+	{
+		libpff_name_to_id_map_entry_free( &entry, NULL );
+	}
+	if( map_list != NULL )
+	{
+		libcdata_list_free( &map_list, (int (*)(intptr_t **, libcerror_error_t **)) &libpff_name_to_id_map_entry_free, NULL );
 	}
 	return( 0 );
 }
@@ -1578,6 +1694,10 @@ int main(
 	 "libpff_name_to_id_map_entry_get_entry_by_identifier",
 	 pff_test_name_to_id_map_entry_get_entry_by_identifier );
 
+	PFF_TEST_RUN(
+	 "libpff_name_to_id_map_entry_extended",
+	 pff_test_name_to_id_map_entry_extended );
+
 #endif /* defined( __GNUC__ ) && !defined( LIBPFF_DLL_IMPORT ) */
 
 	return( EXIT_SUCCESS );
@@ -1587,5 +1707,5 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBPFF_DLL_IMPORT ) */
+#endif
 }

@@ -32,7 +32,8 @@ extern "C" {
 const char *pypff_codepage_to_string(
              int codepage );
 
-/* TODO add list function */
+/* TODO add list function
+ */
 
 #if defined( __cplusplus )
 }

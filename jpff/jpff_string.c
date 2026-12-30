@@ -16,7 +16,7 @@
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public License
- * along with this software.  If not, see <http://www.gnu.org/licenses/>.
+ * along with this software.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 #include <common.h>
@@ -159,7 +159,7 @@ int jpff_string_copy_to_narrow_string(
 		                       "getBytes",
 		                       "()[B" );
 
-		if(MID_String_getBytes == NULL )
+		if( MID_String_getBytes == NULL )
 		{
 			return( -1 );
 		}

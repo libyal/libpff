@@ -78,33 +78,33 @@ int pffinput_determine_export_format(
 			result         = 1;
 		}
 		else if( system_string_compare(
-			  string,
-			  _SYSTEM_STRING( "ftk" ),
-			  3 ) == 0 )
+		          string,
+		          _SYSTEM_STRING( "ftk" ),
+		          3 ) == 0 )
 		{
 			*export_format = EXPORT_FORMAT_FTK;
 			result         = 1;
 		}
 		else if( system_string_compare(
-			  string,
-			  _SYSTEM_STRING( "htm" ),
-			  3 ) == 0 )
+		          string,
+		          _SYSTEM_STRING( "htm" ),
+		          3 ) == 0 )
 		{
 			*export_format = EXPORT_FORMAT_HTML;
 			result         = 1;
 		}
 		else if( system_string_compare(
-			  string,
-			  _SYSTEM_STRING( "rtf" ),
-			  3 ) == 0 )
+		          string,
+		          _SYSTEM_STRING( "rtf" ),
+		          3 ) == 0 )
 		{
 			*export_format = EXPORT_FORMAT_RTF;
 			result         = 1;
 		}
 		else if( system_string_compare(
-			  string,
-			  _SYSTEM_STRING( "txt" ),
-			  3 ) == 0 )
+		          string,
+		          _SYSTEM_STRING( "txt" ),
+		          3 ) == 0 )
 		{
 			*export_format = EXPORT_FORMAT_TEXT;
 			result         = 1;
@@ -121,9 +121,9 @@ int pffinput_determine_export_format(
 			result         = 1;
 		}
 		else if( system_string_compare(
-			  string,
-			  _SYSTEM_STRING( "text" ),
-			  4 ) == 0 )
+		          string,
+		          _SYSTEM_STRING( "text" ),
+		          4 ) == 0 )
 		{
 			*export_format = EXPORT_FORMAT_TEXT;
 			result         = 1;

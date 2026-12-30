@@ -20,8 +20,8 @@
  */
 
 #include <common.h>
-#include <memory.h>
 #include <file_stream.h>
+#include <memory.h>
 #include <types.h>
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
@@ -700,13 +700,13 @@ int pff_test_deflate_build_dynamic_huffman_trees(
 	libpff_bit_stream_t *bit_stream       = NULL;
 	libpff_huffman_tree_t *distances_tree = NULL;
 	libpff_huffman_tree_t *literals_tree  = NULL;
-	libcerror_error_t *error               = NULL;
-	uint32_t value_32bit                   = 0;
-	int result                             = 0;
+	libcerror_error_t *error              = NULL;
+	uint32_t value_32bit                  = 0;
+	int result                            = 0;
 
 #if defined( HAVE_PFF_TEST_MEMORY )
-	int number_of_memset_fail_tests        = 6;
-	int test_number                        = 0;
+	int number_of_memset_fail_tests       = 6;
+	int test_number                       = 0;
 #endif
 
 	/* Initialize test
@@ -1052,12 +1052,12 @@ int pff_test_deflate_build_fixed_huffman_trees(
 {
 	libpff_huffman_tree_t *distances_tree = NULL;
 	libpff_huffman_tree_t *literals_tree  = NULL;
-	libcerror_error_t *error               = NULL;
-	int result                             = 0;
+	libcerror_error_t *error              = NULL;
+	int result                            = 0;
 
 #if defined( HAVE_PFF_TEST_MEMORY )
-	int number_of_memset_fail_tests        = 4;
-	int test_number                        = 0;
+	int number_of_memset_fail_tests       = 4;
+	int test_number                       = 0;
 #endif
 
 	/* Initialize test
@@ -1258,10 +1258,10 @@ int pff_test_deflate_decode_huffman(
 	libpff_bit_stream_t *bit_stream       = NULL;
 	libpff_huffman_tree_t *distances_tree = NULL;
 	libpff_huffman_tree_t *literals_tree  = NULL;
-	libcerror_error_t *error               = NULL;
-	size_t uncompressed_data_offset        = 0;
-	uint32_t value_32bit                   = 0;
-	int result                             = 0;
+	libcerror_error_t *error              = NULL;
+	size_t uncompressed_data_offset       = 0;
+	uint32_t value_32bit                  = 0;
+	int result                            = 0;
 
 	/* Initialize test
 	 */
@@ -1879,8 +1879,10 @@ int pff_test_deflate_read_data_header(
 	libcerror_error_free(
 	 &error );
 
-/* TODO test compression_method != 8 */
-/* TODO test compression_window_size > 32768 */
+/* TODO test compression_method != 8
+ */
+/* TODO test compression_window_size > 32768
+ */
 
 	return( 1 );
 
@@ -1900,10 +1902,10 @@ int pff_test_deflate_read_block_header(
      void )
 {
 	libpff_bit_stream_t *bit_stream = NULL;
-	libcerror_error_t *error         = NULL;
-	uint8_t block_type               = 0;
-	uint8_t last_block_flag          = 0;
-	int result                       = 0;
+	libcerror_error_t *error        = NULL;
+	uint8_t block_type              = 0;
+	uint8_t last_block_flag         = 0;
+	int result                      = 0;
 
 	/* Initialize test
 	 */
@@ -2090,12 +2092,12 @@ int pff_test_deflate_read_block(
 	libpff_bit_stream_t *bit_stream             = NULL;
 	libpff_huffman_tree_t *fixed_distances_tree = NULL;
 	libpff_huffman_tree_t *fixed_literals_tree  = NULL;
-	libcerror_error_t *error                     = NULL;
-	size_t uncompressed_data_offset              = 0;
-	size_t uncompressed_data_size                = 7640;
-	uint8_t block_type                           = 0;
-	uint8_t last_block_flag                      = 0;
-	int result                                   = 0;
+	libcerror_error_t *error                    = NULL;
+	size_t uncompressed_data_offset             = 0;
+	size_t uncompressed_data_size               = 7640;
+	uint8_t block_type                          = 0;
+	uint8_t last_block_flag                     = 0;
+	int result                                  = 0;
 
 	/* Initialize test
 	 */
@@ -2213,7 +2215,8 @@ int pff_test_deflate_read_block(
 	 "error",
 	 error );
 
-/* TODO: test uncompressed data too small */
+/* TODO: test uncompressed data too small
+ */
 
 	/* Clean up
 	 */
@@ -2464,7 +2467,8 @@ int pff_test_deflate_decompress(
 	 "error",
 	 error );
 
-/* TODO: test uncompressed data too small */
+/* TODO: test uncompressed data too small
+ */
 
 	/* Test error cases
 	 */
@@ -2590,7 +2594,8 @@ int pff_test_deflate_decompress_zlib(
 	 "error",
 	 error );
 
-/* TODO: test uncompressed data too small */
+/* TODO: test uncompressed data too small
+ */
 
 	/* Test error cases
 	 */
@@ -2681,6 +2686,151 @@ on_error:
 	return( 0 );
 }
 
+/* Tests uncompressed blocks, fixed Huffman blocks, corrupt streams, and verbose output
+ * Returns 1 if successful or 0 if not
+ */
+int pff_test_deflate_blocks_and_errors(
+     void )
+{
+	uint8_t zlib_uncomp[ 15 ]     = { 0x78, 0x01, 0x01, 0x04, 0x00, 0xfb, 0xff, 't', 'e', 's', 't', 0x04, 0x5d, 0x01, 0xc1 };
+	uint8_t raw_uncomp_two[ 12 ]  = { 0x00, 0x00, 0x00, 0xff, 0xff, 0x01, 0x02, 0x00, 0xfd, 0xff, 'h', 'i' };
+	uint8_t raw_uncomp_bad[ 9 ]   = { 0x01, 0x04, 0x00, 0x00, 0x00, 't', 'e', 's', 't' };
+	uint8_t raw_uncomp_trunc[ 7 ] = { 0x01, 0x04, 0x00, 0xfb, 0xff, 't', 'e' };
+	uint8_t zlib_fixed[ 12 ]      = { 0x78, 0x01, 0x2b, 0x49, 0x2d, 0x2e, 0x01, 0x00, 0x04, 0x5d, 0x01, 0xc1 };
+	uint8_t raw_fixed[ 6 ]        = { 0x2b, 0x49, 0x2d, 0x2e, 0x01, 0x00 };
+	uint8_t zlib_bad_adler[ 12 ]  = { 0x78, 0x01, 0x2b, 0x49, 0x2d, 0x2e, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00 };
+	uint8_t zlib_bad_hdr1[ 4 ]    = { 0x79, 0x01, 0x00, 0x00 };
+	uint8_t zlib_bad_hdr2[ 4 ]    = { 0x78, 0x00, 0x00, 0x00 };
+	uint8_t zlib_preset_dict[ 8 ] = { 0x78, 0xbb, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };
+	uint8_t raw_bad_type[ 4 ]     = { 0x07, 0x00, 0x00, 0x00 };
+	uint8_t out_buf[ 64 ];
+
+	FILE *notify_stream           = NULL;
+	libcerror_error_t *error      = NULL;
+	size_t out_size               = 0;
+	int result                    = 0;
+
+	notify_stream = tmpfile();
+	if( notify_stream != NULL )
+	{
+		libcnotify_stream_set( notify_stream, NULL );
+		libcnotify_verbose_set( 1 );
+	}
+	/* Valid uncompressed zlib & raw deflate (including empty block + second block)
+	 */
+	out_size = sizeof( out_buf );
+	result = libpff_deflate_decompress_zlib( zlib_uncomp, sizeof( zlib_uncomp ), out_buf, &out_size, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	PFF_TEST_ASSERT_EQUAL_SIZE( "out_size", out_size, (size_t) 4 );
+
+	out_size = sizeof( out_buf );
+	result = libpff_deflate_decompress( raw_uncomp_two, sizeof( raw_uncomp_two ), out_buf, &out_size, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	PFF_TEST_ASSERT_EQUAL_SIZE( "out_size", out_size, (size_t) 2 );
+
+	/* Valid fixed Huffman zlib & raw deflate
+	 */
+	out_size = sizeof( out_buf );
+	result = libpff_deflate_decompress_zlib( zlib_fixed, sizeof( zlib_fixed ), out_buf, &out_size, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	PFF_TEST_ASSERT_EQUAL_SIZE( "out_size", out_size, (size_t) 4 );
+
+	out_size = sizeof( out_buf );
+	result = libpff_deflate_decompress( raw_fixed, sizeof( raw_fixed ), out_buf, &out_size, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	PFF_TEST_ASSERT_EQUAL_SIZE( "out_size", out_size, (size_t) 4 );
+
+	/* Output buffer too small on uncompressed & fixed Huffman
+	 */
+	out_size = 2;
+	result = libpff_deflate_decompress( &( zlib_uncomp[ 2 ] ), 9, out_buf, &out_size, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	out_size = 2;
+	result = libpff_deflate_decompress_zlib( zlib_fixed, sizeof( zlib_fixed ), out_buf, &out_size, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	/* Bad uncompressed ~len, truncated uncompressed, invalid block type 3
+	 */
+	out_size = sizeof( out_buf );
+	result = libpff_deflate_decompress( raw_uncomp_bad, sizeof( raw_uncomp_bad ), out_buf, &out_size, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	out_size = sizeof( out_buf );
+	result = libpff_deflate_decompress( raw_uncomp_trunc, sizeof( raw_uncomp_trunc ), out_buf, &out_size, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	out_size = sizeof( out_buf );
+	result = libpff_deflate_decompress( raw_bad_type, sizeof( raw_bad_type ), out_buf, &out_size, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	/* Bad zlib headers, preset dict, truncated zlib, bad adler32
+	 */
+	out_size = sizeof( out_buf );
+	result = libpff_deflate_decompress_zlib( zlib_bad_hdr1, sizeof( zlib_bad_hdr1 ), out_buf, &out_size, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	out_size = sizeof( out_buf );
+	result = libpff_deflate_decompress_zlib( zlib_bad_hdr2, sizeof( zlib_bad_hdr2 ), out_buf, &out_size, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	out_size = sizeof( out_buf );
+	result = libpff_deflate_decompress_zlib( zlib_preset_dict, sizeof( zlib_preset_dict ), out_buf, &out_size, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	out_size = sizeof( out_buf );
+	result = libpff_deflate_decompress_zlib( zlib_fixed, 1, out_buf, &out_size, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	out_size = sizeof( out_buf );
+	result = libpff_deflate_decompress_zlib( zlib_bad_adler, sizeof( zlib_bad_adler ), out_buf, &out_size, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	out_size = sizeof( out_buf );
+	result = libpff_deflate_decompress_zlib( zlib_fixed, 8, out_buf, &out_size, &error );
+	PFF_TEST_ASSERT_NOT_EQUAL_INT( "result", result, 0 );
+	libcerror_error_free( &error );
+
+	/* Truncated dynamic Huffman block & verbose dynamic Huffman
+	 */
+	out_size = sizeof( out_buf );
+	result = libpff_deflate_decompress_zlib( pff_test_deflate_compressed_data, 20, out_buf, &out_size, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	if( notify_stream != NULL )
+	{
+		libcnotify_verbose_set( 0 );
+		libcnotify_stream_set( stderr, NULL );
+		fclose( notify_stream );
+		notify_stream = NULL;
+	}
+	return( 1 );
+
+on_error:
+	if( notify_stream != NULL )
+	{
+		libcnotify_verbose_set( 0 );
+		libcnotify_stream_set( stderr, NULL );
+		fclose( notify_stream );
+	}
+	if( error != NULL )
+	{
+		libcerror_error_free( &error );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBPFF_DLL_IMPORT ) */
 
 /* The main program
@@ -2740,6 +2890,10 @@ int main(
 	 "libpff_deflate_decompress_zlib",
 	 pff_test_deflate_decompress_zlib );
 
+	PFF_TEST_RUN(
+	 "libpff_deflate_blocks_and_errors",
+	 pff_test_deflate_blocks_and_errors );
+
 #endif /* defined( __GNUC__ ) && !defined( LIBPFF_DLL_IMPORT ) */
 
 	return( EXIT_SUCCESS );
@@ -2749,6 +2903,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBPFF_DLL_IMPORT ) */
+#endif
 }
 

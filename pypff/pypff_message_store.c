@@ -30,13 +30,14 @@
 #include "pypff_libcerror.h"
 #include "pypff_libpff.h"
 #include "pypff_message.h"
-#include "pypff_python.h"
 #include "pypff_message_store.h"
+#include "pypff_python.h"
 #include "pypff_unused.h"
 
 PyMethodDef pypff_message_store_object_methods[] = {
 
-	/* Functions to access the message_store values */
+	/* Functions to access the message_store values
+	 */
 
 	/* Sentinel */
 	{ NULL, NULL, 0, NULL }

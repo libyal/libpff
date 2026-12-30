@@ -93,7 +93,12 @@ int item_file_initialize(
 		 "%s: unable to clear item file.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *item_file );
+
+		*item_file = NULL;
+
+		return( -1 );
 	}
 	if( libcfile_file_initialize(
 	     &( ( *item_file )->file_handle ),
@@ -294,10 +299,10 @@ int item_file_write_buffer(
 		return( -1 );
 	}
 	write_count = libcfile_file_write_buffer(
-		       item_file->file_handle,
-		       buffer,
-		       buffer_size,
-		       error );
+	               item_file->file_handle,
+	               buffer,
+	               buffer_size,
+	               error );
 
 	if( write_count != (ssize_t) buffer_size )
 	{
@@ -618,7 +623,7 @@ int item_file_write_integer_32bit_as_decimal(
 	system_character_t integer_string[ 32 ];
 
 	libfvalue_value_t *value     = NULL;
-	static char *function        = "item_file_write_integer_as_decimal";
+	static char *function        = "item_file_write_integer_32bit_as_decimal";
 	size_t integer_string_length = 0;
 
 	if( libfvalue_value_type_initialize(
@@ -745,7 +750,7 @@ int item_file_write_integer_32bit_as_hexadecimal(
 	system_character_t integer_string[ 32 ];
 
 	libfvalue_value_t *value     = NULL;
-	static char *function        = "item_file_write_integer_as_hexadecimal";
+	static char *function        = "item_file_write_integer_32bit_as_hexadecimal";
 	size_t integer_string_length = 0;
 
 	if( libfvalue_value_type_initialize(
@@ -1105,18 +1110,18 @@ int item_file_write_filetime(
 
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 	result = libfdatetime_filetime_copy_to_utf16_string(
-		  filetime,
-		  (uint16_t *) filetime_string,
-		  32,
-		  LIBFDATETIME_STRING_FORMAT_TYPE_CTIME | LIBFDATETIME_STRING_FORMAT_FLAG_DATE_TIME_NANO_SECONDS,
-		  error );
+	          filetime,
+	          (uint16_t *) filetime_string,
+	          32,
+	          LIBFDATETIME_STRING_FORMAT_TYPE_CTIME | LIBFDATETIME_STRING_FORMAT_FLAG_DATE_TIME_NANO_SECONDS,
+	          error );
 #else
 	result = libfdatetime_filetime_copy_to_utf8_string(
-		  filetime,
-		  (uint8_t *) filetime_string,
-		  32,
-		  LIBFDATETIME_STRING_FORMAT_TYPE_CTIME | LIBFDATETIME_STRING_FORMAT_FLAG_DATE_TIME_NANO_SECONDS,
-		  error );
+	          filetime,
+	          (uint8_t *) filetime_string,
+	          32,
+	          LIBFDATETIME_STRING_FORMAT_TYPE_CTIME | LIBFDATETIME_STRING_FORMAT_FLAG_DATE_TIME_NANO_SECONDS,
+	          error );
 #endif
 	if( result != 1 )
 	{
@@ -1181,18 +1186,18 @@ int item_file_write_guid(
 
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 	result = libfguid_identifier_copy_to_utf16_string(
-		  guid,
-		  (uint16_t *) guid_string,
-		  48,
-		  LIBFGUID_STRING_FORMAT_FLAG_USE_LOWER_CASE,
-		  error );
+	          guid,
+	          (uint16_t *) guid_string,
+	          48,
+	          LIBFGUID_STRING_FORMAT_FLAG_USE_LOWER_CASE,
+	          error );
 #else
 	result = libfguid_identifier_copy_to_utf8_string(
-		  guid,
-		  (uint8_t *) guid_string,
-		  48,
-		  LIBFGUID_STRING_FORMAT_FLAG_USE_LOWER_CASE,
-		  error );
+	          guid,
+	          (uint8_t *) guid_string,
+	          48,
+	          LIBFGUID_STRING_FORMAT_FLAG_USE_LOWER_CASE,
+	          error );
 #endif
 	if( result != 1 )
 	{
@@ -1401,7 +1406,7 @@ int item_file_write_value_string(
      size_t string_length,
      libcerror_error_t **error )
 {
-	static char *function     = "item_file_write_value_description";
+	static char *function     = "item_file_write_value_string";
 	size_t description_length = 0;
 
 	description_length = system_string_length(

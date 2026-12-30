@@ -89,7 +89,12 @@ int libpff_descriptor_data_stream_data_handle_initialize(
 		 "%s: unable to clear data handle.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *data_handle );
+
+		*data_handle = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 
@@ -236,7 +241,8 @@ int libpff_descriptor_data_stream_data_handle_clone(
 
 		goto on_error;
 	}
-/* TODO clone list and cache ? */
+/* TODO clone list and cache ?
+ */
 	return( 1 );
 
 on_error:

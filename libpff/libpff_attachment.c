@@ -478,12 +478,12 @@ ssize_t libpff_attachment_data_read_buffer(
 			}
 		}
 		read_count = libfdata_stream_read_buffer(
-			      internal_item->embedded_object_data_stream,
-			      (intptr_t *) internal_item->file_io_handle,
-			      buffer,
-			      buffer_size,
-			      0,
-			      error );
+		              internal_item->embedded_object_data_stream,
+		              (intptr_t *) internal_item->file_io_handle,
+		              buffer,
+		              buffer_size,
+		              0,
+		              error );
 
 		if( read_count == -1 )
 		{
@@ -500,10 +500,10 @@ ssize_t libpff_attachment_data_read_buffer(
 	else
 	{
 		read_count = libpff_record_entry_read_buffer(
-			      record_entry,
-			      buffer,
-			      buffer_size,
-			      error );
+		              record_entry,
+		              buffer,
+		              buffer_size,
+		              error );
 
 		if( read_count == -1 )
 		{
@@ -619,10 +619,10 @@ off64_t libpff_attachment_data_seek_offset(
 			}
 		}
 		offset = libfdata_stream_seek_offset(
-			  internal_item->embedded_object_data_stream,
-			  offset,
-			  whence,
-			  error );
+		          internal_item->embedded_object_data_stream,
+		          offset,
+		          whence,
+		          error );
 
 		if( offset == -1 )
 		{
@@ -639,10 +639,10 @@ off64_t libpff_attachment_data_seek_offset(
 	else
 	{
 		offset = libpff_record_entry_seek_offset(
-			  record_entry,
-			  offset,
-			  whence,
-			  error );
+		          record_entry,
+		          offset,
+		          whence,
+		          error );
 
 		if( offset == -1 )
 		{
@@ -844,13 +844,14 @@ int libpff_attachment_get_item(
 		 value_data,
 		 embedded_object_item_identifier );
 
-/* TODO add support for recovered embedded items */
+/* TODO add support for recovered embedded items
+ */
 
 		result = libpff_item_tree_get_node_by_identifier(
-			  internal_item->item_tree,
-			  embedded_object_item_identifier,
-			  &embedded_item_tree_node,
-			  error );
+		          internal_item->item_tree,
+		          embedded_object_item_identifier,
+		          &embedded_item_tree_node,
+		          error );
 
 		if( result == -1 )
 		{
@@ -867,11 +868,11 @@ int libpff_attachment_get_item(
 		if( result == 0 )
 		{
 			result = libpff_item_values_get_local_descriptors_value_by_identifier(
-				  internal_item->item_values,
-				  internal_item->file_io_handle,
-				  embedded_object_item_identifier,
-				  &local_descriptor_value,
-				  error );
+			          internal_item->item_values,
+			          internal_item->file_io_handle,
+			          embedded_object_item_identifier,
+			          &local_descriptor_value,
+			          error );
 
 			if( result == -1 )
 			{
@@ -885,7 +886,8 @@ int libpff_attachment_get_item(
 
 				goto on_error;
 			}
-/* TODO error tollerability flag an attachment as missing if result == 0 */
+/* TODO error tollerability flag an attachment as missing if result == 0
+ */
 			else if( result == 0 )
 			{
 				libcerror_error_set(

@@ -49,8 +49,8 @@
 #include "libpff_record_set.h"
 #include "libpff_reference_descriptor.h"
 #include "libpff_table.h"
-#include "libpff_table_header.h"
 #include "libpff_table_block_index.h"
+#include "libpff_table_header.h"
 #include "libpff_table_index_value.h"
 #include "libpff_types.h"
 #include "libpff_unused.h"
@@ -437,7 +437,8 @@ int libpff_table_clone(
 
 		return( -1 );
 	}
-/* TODO clone index ? */
+/* TODO clone index ?
+ */
 	if( libcdata_array_clone(
 	     &( ( *destination_table )->record_sets_array ),
 	     source_table->record_sets_array,
@@ -459,7 +460,8 @@ int libpff_table_clone(
 	( *destination_table )->local_descriptors_identifier = source_table->local_descriptors_identifier;
 	( *destination_table )->recovered                    = source_table->recovered;
 
-/* TODO is this necessary or should it be re-read on demand ? */
+/* TODO is this necessary or should it be re-read on demand ?
+ */
 	if( source_table->local_descriptors_tree != NULL )
 	{
 		if( libpff_local_descriptors_tree_clone(
@@ -731,7 +733,7 @@ on_error:
 	{
 		libcdata_array_resize(
 		 table->record_sets_array,
-                 last_number_of_sets,
+		 last_number_of_sets,
 		 (int (*)(intptr_t **, libcerror_error_t **)) &libpff_internal_record_set_free,
 		 NULL );
 	}
@@ -900,11 +902,11 @@ int libpff_table_get_local_descriptors_value_by_identifier(
 	if( table->local_descriptors_tree != NULL )
 	{
 		result = libpff_local_descriptors_tree_get_value_by_identifier(
-			  table->local_descriptors_tree,
-			  file_io_handle,
-			  (uint64_t) descriptor_identifier,
-			  local_descriptor_value,
-			  error );
+		          table->local_descriptors_tree,
+		          file_io_handle,
+		          (uint64_t) descriptor_identifier,
+		          local_descriptor_value,
+		          error );
 
 		if( result == -1 )
 		{
@@ -1054,7 +1056,7 @@ int libpff_table_get_index_value_by_reference(
 		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
 		 "%s: unable to retrieve table block index value: %" PRIu16 ".",
 		 function,
-                 table_index_value_reference );
+		 table_index_value_reference );
 
 		return( -1 );
 	}
@@ -2685,7 +2687,8 @@ int libpff_table_read_descriptor_data_list(
 
 			goto on_error;
 		}
-		/* The data_array is now managed by the list */
+		/* The data_array is now managed by the list
+		 */
 
 		if( libpff_data_array_read_entries(
 		     data_array,
@@ -2759,7 +2762,8 @@ int libpff_table_read_descriptor_data_list(
 
 			goto on_error;
 		}
-/* TODO change data block not be a data handle ? pass a descriptor instead ? */
+/* TODO change data block not be a data handle ? pass a descriptor instead ?
+ */
 		if( libfdata_list_initialize(
 		     descriptor_data_list,
 		     (intptr_t *) data_block,
@@ -2779,7 +2783,8 @@ int libpff_table_read_descriptor_data_list(
 
 			goto on_error;
 		}
-		/* The data_block is now managed by the list */
+		/* The data_block is now managed by the list
+		 */
 
 		if( libfdata_list_append_element_with_mapped_size(
 		     *descriptor_data_list,
@@ -2980,14 +2985,15 @@ int libpff_table_read_index_entries(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
-		 "%s: invalid table index offset value out of bounds: %zd.",
-		 function, table_index_offset );
+		 "%s: invalid table index offset value out of bounds: %" PRIu16 ".",
+		 function,
+		 table_index_offset );
 
 		goto on_error;
 	}
 	/* Determine which values are in the table using the index
 	 */
-        data_offset = table_index_offset;
+	data_offset = table_index_offset;
 
 #if defined( HAVE_DEBUG_OUTPUT )
 	if( libcnotify_verbose != 0 )
@@ -3117,7 +3123,8 @@ int libpff_table_read_index_entries(
 
 				goto on_error;
 			}
-/* TODO add function to set index values ? */
+/* TODO add function to set index values ?
+ */
 			table_index_value->array_entry = table_array_entry_iterator;
 			table_index_value->offset      = table_value_start_offset;
 			table_index_value->size        = table_value_end_offset - table_value_start_offset;
@@ -3722,18 +3729,18 @@ static int libpff_table_read_record_entries_recursive(
 					}
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 					result = libfguid_identifier_copy_to_utf16_string(
-						  guid,
-						  (uint16_t *) guid_string,
-						  48,
-						  LIBFGUID_STRING_FORMAT_FLAG_USE_LOWER_CASE,
-						  error );
+					          guid,
+					          (uint16_t *) guid_string,
+					          48,
+					          LIBFGUID_STRING_FORMAT_FLAG_USE_LOWER_CASE,
+					          error );
 #else
 					result = libfguid_identifier_copy_to_utf8_string(
-						  guid,
-						  (uint8_t *) guid_string,
-						  48,
-						  LIBFGUID_STRING_FORMAT_FLAG_USE_LOWER_CASE,
-						  error );
+					          guid,
+					          (uint8_t *) guid_string,
+					          48,
+					          LIBFGUID_STRING_FORMAT_FLAG_USE_LOWER_CASE,
+					          error );
 #endif
 					if( result != 1 )
 					{
@@ -3769,7 +3776,8 @@ static int libpff_table_read_record_entries_recursive(
 			}
 #endif /* defined( HAVE_DEBUG_OUTPUT ) */
 
-/* TODO use the record entry identifier to validate sub level record entries */
+/* TODO use the record entry identifier to validate sub level record entries
+ */
 			record_entry_data += record_entry_identifier_size;
 
 			byte_stream_copy_to_uint32_little_endian(
@@ -4032,34 +4040,34 @@ int libpff_table_read_values(
 		{
 			case 0x6c:
 				result = libpff_table_header_read_6c_data(
-					  table->header,
-					  table_header_data,
-					  table_header_data_size,
-					  error );
+				          table->header,
+				          table_header_data,
+				          table_header_data_size,
+				          error );
 				break;
 
 			case 0x7c:
 				result = libpff_table_header_read_7c_data(
-					  table->header,
-					  table_header_data,
-					  table_header_data_size,
-					  error );
+				          table->header,
+				          table_header_data,
+				          table_header_data_size,
+				          error );
 				break;
 
 			case 0x9c:
 				result = libpff_table_header_read_9c_data(
-					  table->header,
-					  table_header_data,
-					  table_header_data_size,
-					  error );
+				          table->header,
+				          table_header_data,
+				          table_header_data_size,
+				          error );
 				break;
 
 			case 0xac:
 				result = libpff_table_header_read_ac_data(
-					  table->header,
-					  table_header_data,
-					  table_header_data_size,
-					  error );
+				          table->header,
+				          table_header_data,
+				          table_header_data_size,
+				          error );
 				break;
 		}
 		if( result != 1 )
@@ -4162,65 +4170,65 @@ int libpff_table_read_values(
 	{
 		case 0x6c:
 			result = libpff_table_read_6c_values(
-				  table,
-				  io_handle,
-				  file_io_handle,
-				  error );
+			          table,
+			          io_handle,
+			          file_io_handle,
+			          error );
 			break;
 
 		case 0x7c:
 			result = libpff_table_read_7c_values(
-				  table,
-				  io_handle,
-				  file_io_handle,
-				  offsets_index,
-				  name_to_id_map_list,
-				  error );
+			          table,
+			          io_handle,
+			          file_io_handle,
+			          offsets_index,
+			          name_to_id_map_list,
+			          error );
 			break;
 
 		case 0x8c:
 			result = libpff_table_read_8c_values(
-				  table,
-				  io_handle,
-				  file_io_handle,
-				  error );
+			          table,
+			          io_handle,
+			          file_io_handle,
+			          error );
 			break;
 
 		case 0x9c:
 			result = libpff_table_read_9c_values(
-				  table,
-				  io_handle,
-				  file_io_handle,
-				  error );
+			          table,
+			          io_handle,
+			          file_io_handle,
+			          error );
 			break;
 
 		case 0xa5:
 			result = libpff_table_read_a5_values(
-				  table,
-				  io_handle,
-				  file_io_handle,
-				  error );
+			          table,
+			          io_handle,
+			          file_io_handle,
+			          error );
 			break;
 
 		case 0xac:
 			result = libpff_table_read_ac_values(
-				  table,
-				  io_handle,
-				  file_io_handle,
-				  offsets_index,
-				  name_to_id_map_list,
-				  error );
+			          table,
+			          io_handle,
+			          file_io_handle,
+			          offsets_index,
+			          name_to_id_map_list,
+			          error );
 			break;
 
 		case 0xbc:
 			result = libpff_table_read_bc_values(
-				  table,
-				  io_handle,
-				  file_io_handle,
-				  offsets_index,
-				  name_to_id_map_list,
-				  debug_item_type,
-				  error );
+			          table,
+			          io_handle,
+			          file_io_handle,
+			          offsets_index,
+			          name_to_id_map_list,
+			          debug_item_type,
+			          error );
 			break;
 	}
 	if( result != 1 )
@@ -5616,7 +5624,8 @@ int libpff_table_read_6c_record_entries(
 
 					goto on_error;
 				}
-/* TODO do something with values_array_number ? */
+/* TODO do something with values_array_number ?
+ */
 
 #if defined( HAVE_DEBUG_OUTPUT )
 				if( libcnotify_verbose != 0 )
@@ -5652,18 +5661,18 @@ int libpff_table_read_6c_record_entries(
 					}
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 					result = libfguid_identifier_copy_to_utf16_string(
-						  guid,
-						  (uint16_t *) guid_string,
-						  48,
-						  LIBFGUID_STRING_FORMAT_FLAG_USE_LOWER_CASE,
-						  error );
+					          guid,
+					          (uint16_t *) guid_string,
+					          48,
+					          LIBFGUID_STRING_FORMAT_FLAG_USE_LOWER_CASE,
+					          error );
 #else
 					result = libfguid_identifier_copy_to_utf8_string(
-						  guid,
-						  (uint8_t *) guid_string,
-						  48,
-						  LIBFGUID_STRING_FORMAT_FLAG_USE_LOWER_CASE,
-						  error );
+					          guid,
+					          (uint8_t *) guid_string,
+					          48,
+					          LIBFGUID_STRING_FORMAT_FLAG_USE_LOWER_CASE,
+					          error );
 #endif
 					if( result != 1 )
 					{
@@ -5701,18 +5710,18 @@ int libpff_table_read_6c_record_entries(
 					}
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 					result = libfguid_identifier_copy_to_utf16_string(
-						  guid,
-						  (uint16_t *) guid_string,
-						  48,
-						  LIBFGUID_STRING_FORMAT_FLAG_USE_LOWER_CASE,
-						  error );
+					          guid,
+					          (uint16_t *) guid_string,
+					          48,
+					          LIBFGUID_STRING_FORMAT_FLAG_USE_LOWER_CASE,
+					          error );
 #else
 					result = libfguid_identifier_copy_to_utf8_string(
-						  guid,
-						  (uint8_t *) guid_string,
-						  48,
-						  LIBFGUID_STRING_FORMAT_FLAG_USE_LOWER_CASE,
-						  error );
+					          guid,
+					          (uint8_t *) guid_string,
+					          48,
+					          LIBFGUID_STRING_FORMAT_FLAG_USE_LOWER_CASE,
+					          error );
 #endif
 					if( result != 1 )
 					{
@@ -5755,7 +5764,8 @@ int libpff_table_read_6c_record_entries(
 					libcnotify_printf(
 					 "\n" );
 				}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 				record_entries_data      += sizeof( pff_table_record_entry_6c_t );
 				record_entries_data_size -= sizeof( pff_table_record_entry_6c_t );
 
@@ -6321,7 +6331,8 @@ int libpff_table_read_8c_record_entries(
 				 ( (pff_table_record_entry_8c_t *) record_entries_data )->identifier,
 				 record_entry->identifier.secure4 );
 
-/* TODO use a union for this value data ?  */
+/* TODO use a union for this value data ?
+ */
 				if( libpff_record_entry_set_value_data(
 				     (libpff_record_entry_t *) record_entry,
 				     ( (pff_table_record_entry_8c_t *) record_entries_data )->descriptor_identifier,
@@ -6360,7 +6371,8 @@ int libpff_table_read_8c_record_entries(
 					libcnotify_printf(
 					 "\n" );
 				}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 				record_entries_data      += sizeof( pff_table_record_entry_8c_t );
 				record_entries_data_size -= sizeof( pff_table_record_entry_8c_t );
 
@@ -6610,7 +6622,8 @@ int libpff_table_read_9c_record_entries(
 
 					goto on_error;
 				}
-/* TODO use a union for this value data ?  */
+/* TODO use a union for this value data ?
+ */
 				if( libpff_record_entry_set_value_data(
 				     (libpff_record_entry_t *) record_entry,
 				     ( (pff_table_record_entry_9c_t *) record_entries_data )->descriptor_identifier,
@@ -6660,18 +6673,18 @@ int libpff_table_read_9c_record_entries(
 					}
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 					result = libfguid_identifier_copy_to_utf16_string(
-						  guid,
-						  (uint16_t *) guid_string,
-						  48,
-						  LIBFGUID_STRING_FORMAT_FLAG_USE_LOWER_CASE,
-						  error );
+					          guid,
+					          (uint16_t *) guid_string,
+					          48,
+					          LIBFGUID_STRING_FORMAT_FLAG_USE_LOWER_CASE,
+					          error );
 #else
 					result = libfguid_identifier_copy_to_utf8_string(
-						  guid,
-						  (uint8_t *) guid_string,
-						  48,
-						  LIBFGUID_STRING_FORMAT_FLAG_USE_LOWER_CASE,
-						  error );
+					          guid,
+					          (uint8_t *) guid_string,
+					          48,
+					          LIBFGUID_STRING_FORMAT_FLAG_USE_LOWER_CASE,
+					          error );
 #endif
 					if( result != 1 )
 					{
@@ -6718,7 +6731,8 @@ int libpff_table_read_9c_record_entries(
 					libcnotify_printf(
 					 "\n" );
 				}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 				record_entries_data      += sizeof( pff_table_record_entry_9c_t );
 				record_entries_data_size -= sizeof( pff_table_record_entry_9c_t );
 
@@ -6757,7 +6771,7 @@ int libpff_table_read_a5_record_entries(
 	uint8_t *table_value_data                     = NULL;
 	static char *function                         = "libpff_table_read_a5_record_entries";
 	size_t table_value_data_size                  = 0;
-        uint16_t number_of_table_index_values         = 0;
+	uint16_t number_of_table_index_values         = 0;
 	uint16_t table_index_value_iterator           = 0;
 	int number_of_entries                         = 0;
 	int number_of_sets                            = 0;
@@ -7115,10 +7129,10 @@ int libpff_table_read_ac_column_definitions(
 	/* Read the column definitions
 	 */
 	result = libpff_local_descriptors_tree_get_value_by_identifier(
-		  table->local_descriptors_tree,
-		  file_io_handle,
-		  column_definitions_reference,
-		  &local_descriptor_value,
+	          table->local_descriptors_tree,
+	          file_io_handle,
+	          column_definitions_reference,
+	          &local_descriptor_value,
 	          error );
 
 	if( result == -1 )
@@ -7172,7 +7186,8 @@ int libpff_table_read_ac_column_definitions(
 		 local_descriptor_value->local_descriptors_identifier );
 	}
 #endif
-/* TODO handle multiple recovered offset index values */
+/* TODO handle multiple recovered offset index values
+ */
 	if( libpff_table_read_descriptor_data_list(
 	     table,
 	     io_handle,
@@ -7539,11 +7554,11 @@ int libpff_table_read_ac_column_definitions(
 		if( record_entry_values_table_descriptor > 0 )
 		{
 			result = libpff_local_descriptors_tree_get_value_by_identifier(
-				  table->local_descriptors_tree,
-				  file_io_handle,
-				  record_entry_values_table_descriptor,
-				  &local_descriptor_value,
-				  error );
+			          table->local_descriptors_tree,
+			          file_io_handle,
+			          record_entry_values_table_descriptor,
+			          &local_descriptor_value,
+			          error );
 
 			if( result == -1 )
 			{
@@ -8081,17 +8096,18 @@ int libpff_table_values_array_get_value_data_by_entry_number(
 
 		return( -1 );
 	}
-/* TODO find the right offset within the data */
+/* TODO find the right offset within the data
+ */
 	if( ( values_array_reference & 0x0000001fUL ) != 0 )
 	{
 		if( table->values_array_data_list == NULL )
 		{
 			result = libpff_local_descriptors_tree_get_value_by_identifier(
-				  table->local_descriptors_tree,
-				  file_io_handle,
-				  values_array_reference,
-				  &local_descriptor_value,
-				  error );
+			          table->local_descriptors_tree,
+			          file_io_handle,
+			          values_array_reference,
+			          &local_descriptor_value,
+			          error );
 
 			if( result == -1 )
 			{
@@ -8142,7 +8158,8 @@ int libpff_table_values_array_get_value_data_by_entry_number(
 				 local_descriptor_value->local_descriptors_identifier );
 			}
 #endif
-/* TODO handle multiple recovered offset index values */
+/* TODO handle multiple recovered offset index values
+ */
 			if( libpff_table_read_descriptor_data_list(
 			     table,
 			     io_handle,
@@ -8267,7 +8284,7 @@ int libpff_table_values_array_get_value_data_by_entry_number(
 			{
 				libcnotify_printf(
 				 "%s: invalid values array entry number value out of bounds.",
-			         function );
+				 function );
 			}
 #endif
 			return( 0 );
@@ -8317,7 +8334,7 @@ int libpff_table_values_array_get_value_data_by_entry_number(
 			{
 				libcnotify_printf(
 				 "%s: invalid values array entry number: %" PRIu32 " value out of bounds.\n",
-			         function,
+				 function,
 				 values_array_entry_number );
 			}
 #endif
@@ -9355,7 +9372,8 @@ int libpff_table_read_entry_value(
 		 libfmapi_value_type_get_description(
 		  record_entry->identifier.value_type ) );
 	}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 	if( record_entry_value_size == 1 )
 	{
 		entry_value = record_entry_value[ 0 ];
@@ -9405,15 +9423,16 @@ int libpff_table_read_entry_value(
 			 entry_value );
 		}
 #endif
-/* TODO check entry value type */
+/* TODO check entry value type
+ */
 		if( ( entry_value & 0x0000001fUL ) != 0 )
 		{
 			result = libpff_local_descriptors_tree_get_value_by_identifier(
-				  table->local_descriptors_tree,
-				  file_io_handle,
-				  (uint32_t) entry_value,
-				  &local_descriptor_value,
-				  error );
+			          table->local_descriptors_tree,
+			          file_io_handle,
+			          (uint32_t) entry_value,
+			          &local_descriptor_value,
+			          error );
 
 			if( result == -1 )
 			{
@@ -9467,7 +9486,8 @@ int libpff_table_read_entry_value(
 					 local_descriptor_value->local_descriptors_identifier );
 				}
 #endif
-/* TODO handle multiple recovered offset index values */
+/* TODO handle multiple recovered offset index values
+ */
 				if( libpff_table_read_descriptor_data_list(
 				     table,
 				     io_handle,
@@ -9541,11 +9561,11 @@ int libpff_table_read_entry_value(
 			 * value. Table array entries have been stored as separate sets.
 			 */
 			result = libpff_table_get_record_entry_by_index(
-				  record_entry_values_table,
-				  (int) table_index_array_reference,
-				  (int) table_index_value_reference,
-				  (libpff_record_entry_t **) &value_record_entry,
-				  error );
+			          record_entry_values_table,
+			          (int) table_index_array_reference,
+			          (int) table_index_value_reference,
+			          (libpff_record_entry_t **) &value_record_entry,
+			          error );
 
 			if( result == -1 )
 			{
@@ -9553,7 +9573,7 @@ int libpff_table_read_entry_value(
 				 error,
 				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 				 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-				 "%s: unable to retrieve record entry value index: 0x%08" PRIx64 " (set: %" PRIu16 ", entry: %" PRIu16 ")",
+				 "%s: unable to retrieve record entry value index: 0x%08" PRIx64 " (set: %" PRIu16 ", entry: %" PRIu16 ").",
 				 function,
 				 entry_value,
 				 table_index_array_reference,
@@ -9590,6 +9610,7 @@ int libpff_table_read_entry_value(
 
 					goto on_error;
 				}
+				record_entry_value_data = value_record_entry->value_data;
 			}
 		}
 	}
@@ -9629,7 +9650,8 @@ int libpff_table_read_entry_value(
 					goto on_error;
 				}
 			}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 			/* The first byte in the record entry value buffer
 			 * contains the actual value of the boolean
 			 */
@@ -9767,7 +9789,8 @@ int libpff_table_read_entry_value(
 		{
 			/* Check if the entry value is a referenced local descriptor
 			 */
-/* TODO check entry value type */
+/* TODO check entry value type
+ */
 			if( ( entry_value & 0x0000001fUL ) != 0 )
 			{
 #if defined( HAVE_DEBUG_OUTPUT )
@@ -9795,11 +9818,11 @@ int libpff_table_read_entry_value(
 					goto on_error;
 				}
 				result = libpff_local_descriptors_tree_get_value_by_identifier(
-					  table->local_descriptors_tree,
-					  file_io_handle,
-					  (uint32_t) entry_value,
-					  &local_descriptor_value,
-					  error );
+				          table->local_descriptors_tree,
+				          file_io_handle,
+				          (uint32_t) entry_value,
+				          &local_descriptor_value,
+				          error );
 
 				if( result == -1 )
 				{
@@ -9853,7 +9876,8 @@ int libpff_table_read_entry_value(
 						 local_descriptor_value->local_descriptors_identifier );
 					}
 #endif
-/* TODO handle multiple recovered offset index values */
+/* TODO handle multiple recovered offset index values
+ */
 					if( libpff_table_read_descriptor_data_list(
 					     table,
 					     io_handle,
@@ -9943,11 +9967,11 @@ int libpff_table_read_entry_value(
 				/* Fetch the record entry value reference
 				 */
 				result = libpff_table_get_index_value_by_reference(
-					  table,
-					  (uint32_t) entry_value,
-					  io_handle,
-					  &table_index_value,
-					  error );
+				          table,
+				          (uint32_t) entry_value,
+				          io_handle,
+				          &table_index_value,
+				          error );
 
 				if( result != 1 )
 				{
@@ -10023,7 +10047,8 @@ int libpff_table_read_entry_value(
 			goto on_error;
 		}
 	}
-/* TODO is this check necessary do entry values get read more than once ? */
+/* TODO is this check necessary do entry values get read more than once ?
+ */
 	if( record_entry->value_data == NULL )
 	{
 		if( value_data_list != NULL )
@@ -10107,7 +10132,8 @@ int libpff_table_read_entry_value(
 			goto on_error;
 		}
 	}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 	return( 1 );
 
 on_error:

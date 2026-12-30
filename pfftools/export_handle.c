@@ -30,13 +30,13 @@
 
 #include "export_handle.h"
 #include "item_file.h"
-#include "mapi_property_definition.h"
 #include "log_handle.h"
+#include "mapi_property_definition.h"
 #include "pffinput.h"
 #include "pfftools_libcerror.h"
+#include "pfftools_libcfile.h"
 #include "pfftools_libclocale.h"
 #include "pfftools_libcnotify.h"
-#include "pfftools_libcfile.h"
 #include "pfftools_libcpath.h"
 #include "pfftools_libfdatetime.h"
 #include "pfftools_libfguid.h"
@@ -104,7 +104,12 @@ int export_handle_initialize(
 		 "%s: unable to clear export handle.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *export_handle );
+
+		*export_handle = NULL;
+
+		return( -1 );
 	}
 	( *export_handle )->export_mode              = EXPORT_MODE_ITEMS;
 	( *export_handle )->preferred_export_format  = EXPORT_FORMAT_TEXT;
@@ -261,18 +266,18 @@ int export_handle_set_export_mode(
 			result = 1;
 		}
 		else if( system_string_compare(
-			  string,
-			  _SYSTEM_STRING( "items" ),
-			  5 ) == 0 )
+		          string,
+		          _SYSTEM_STRING( "items" ),
+		          5 ) == 0 )
 		{
 			export_handle->export_mode = EXPORT_MODE_ITEMS;
 
 			result = 1;
 		}
 		else if( system_string_compare(
-			  string,
-			  _SYSTEM_STRING( "noatt" ),
-			  5 ) == 0 )
+		          string,
+		          _SYSTEM_STRING( "noatt" ),
+		          5 ) == 0 )
 		{
 			export_handle->export_mode = EXPORT_MODE_ITEMS_NO_ATTACHMENTS;
 
@@ -302,7 +307,7 @@ int export_handle_set_preferred_export_format(
      const system_character_t *string,
      libcerror_error_t **error )
 {
-	static char *function = "export_handle_preferred_export_format";
+	static char *function = "export_handle_set_preferred_export_format";
 	int result            = 0;
 
 	if( export_handle == NULL )
@@ -317,9 +322,9 @@ int export_handle_set_preferred_export_format(
 		return( -1 );
 	}
 	result = pffinput_determine_export_format(
-		  string,
-		  &( export_handle->preferred_export_format ),
-		  error );
+	          string,
+	          &( export_handle->preferred_export_format ),
+	          error );
 
 	if( result == -1 )
 	{
@@ -407,7 +412,7 @@ int export_handle_set_target_path(
 
 #if defined( WINAPI )
 	system_character_t *full_target_path = NULL;
-        size_t full_target_path_size         = 0;
+	size_t full_target_path_size         = 0;
 	int result                           = 0;
 #endif
 
@@ -448,17 +453,17 @@ int export_handle_set_target_path(
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 	result = libcpath_path_get_full_path_wide(
 	          target_path,
-                  target_path_length,
-                  &full_target_path,
-                  &full_target_path_size,
-                  error );
+	          target_path_length,
+	          &full_target_path,
+	          &full_target_path_size,
+	          error );
 #else
 	result = libcpath_path_get_full_path(
 	          target_path,
-                  target_path_length,
-                  &full_target_path,
-                  &full_target_path_size,
-                  error );
+	          target_path_length,
+	          &full_target_path,
+	          &full_target_path_size,
+	          error );
 #endif
         if( result == -1 )
         {
@@ -470,13 +475,14 @@ int export_handle_set_target_path(
 		 function );
 
 		goto on_error;
-        }
-        else if( result != 0 )
-        {
-                target_path        = full_target_path;
-                target_path_length = full_target_path_size - 1;
-        }
-#endif
+	}
+	else if( result != 0 )
+	{
+		target_path        = full_target_path;
+		target_path_length = full_target_path_size - 1;
+	}
+#endif /* defined( WINAPI ) */
+
 	if( target_path_length > 0 )
 	{
 		export_handle->target_path = system_string_allocate(
@@ -743,12 +749,12 @@ int export_handle_create_items_export_path(
 		}
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 		result = libcfile_file_exists_wide(
-			  export_handle->items_export_path,
-			  error );
+		          export_handle->items_export_path,
+		          error );
 #else
 		result = libcfile_file_exists(
-			  export_handle->items_export_path,
-			  error );
+		          export_handle->items_export_path,
+		          error );
 #endif
 		if( result == -1 )
 		{
@@ -815,12 +821,12 @@ int export_handle_create_orphans_export_path(
 		}
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 		result = libcfile_file_exists_wide(
-			  export_handle->orphans_export_path,
-			  error );
+		          export_handle->orphans_export_path,
+		          error );
 #else
 		result = libcfile_file_exists(
-			  export_handle->orphans_export_path,
-			  error );
+		          export_handle->orphans_export_path,
+		          error );
 #endif
 		if( result == -1 )
 		{
@@ -887,12 +893,12 @@ int export_handle_create_recovered_export_path(
 		}
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 		result = libcfile_file_exists_wide(
-			  export_handle->recovered_export_path,
-			  error );
+		          export_handle->recovered_export_path,
+		          error );
 #else
 		result = libcfile_file_exists(
-			  export_handle->recovered_export_path,
-			  error );
+		          export_handle->recovered_export_path,
+		          error );
 #endif
 		if( result == -1 )
 		{
@@ -1736,18 +1742,18 @@ int export_handle_export_item(
 				}
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 				result = libpff_message_get_entry_value_utf16_string(
-					  item,
+				          item,
 				          LIBPFF_ENTRY_TYPE_MESSAGE_CLASS,
-					  (uint16_t *) entry_value_string,
-					  entry_value_string_size,
-					  error );
+				          (uint16_t *) entry_value_string,
+				          entry_value_string_size,
+				          error );
 #else
 				result = libpff_message_get_entry_value_utf8_string(
-					  item,
+				          item,
 				          LIBPFF_ENTRY_TYPE_MESSAGE_CLASS,
-					  (uint8_t *) entry_value_string,
-					  entry_value_string_size,
-					  error );
+				          (uint8_t *) entry_value_string,
+				          entry_value_string_size,
+				          error );
 #endif
 				if( result != 1 )
 				{
@@ -2106,14 +2112,14 @@ int export_handle_export_record_entry_to_item_file(
 		{
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 			result = libpff_name_to_id_map_entry_get_utf16_string_size(
-				  name_to_id_map_entry,
-				  &name_to_id_map_entry_string_size,
-				  error );
+			          name_to_id_map_entry,
+			          &name_to_id_map_entry_string_size,
+			          error );
 #else
 			result = libpff_name_to_id_map_entry_get_utf8_string_size(
-				  name_to_id_map_entry,
-				  &name_to_id_map_entry_string_size,
-				  error );
+			          name_to_id_map_entry,
+			          &name_to_id_map_entry_string_size,
+			          error );
 #endif
 			if( result != 1 )
 			{
@@ -2142,16 +2148,16 @@ int export_handle_export_record_entry_to_item_file(
 			}
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 			result = libpff_name_to_id_map_entry_get_utf16_string(
-				  name_to_id_map_entry,
-				  (uint16_t *) name_to_id_map_entry_string,
-				  name_to_id_map_entry_string_size,
-				  error );
+			          name_to_id_map_entry,
+			          (uint16_t *) name_to_id_map_entry_string,
+			          name_to_id_map_entry_string_size,
+			          error );
 #else
 			result = libpff_name_to_id_map_entry_get_utf8_string(
-				  name_to_id_map_entry,
-				  (uint8_t *) name_to_id_map_entry_string,
-				  name_to_id_map_entry_string_size,
-				  error );
+			          name_to_id_map_entry,
+			          (uint8_t *) name_to_id_map_entry_string,
+			          name_to_id_map_entry_string_size,
+			          error );
 #endif
 			if( result != 1 )
 			{
@@ -2646,8 +2652,8 @@ int export_handle_export_item_values(
 	          export_handle,
 	          export_path,
 	          export_path_length,
-                  item_values_filename,
-                  item_values_filename_length,
+	          item_values_filename,
+	          item_values_filename_length,
 	          &item_file,
 	          error );
 
@@ -3051,7 +3057,7 @@ int export_handle_record_set_get_value_32bit_by_type(
      libcerror_error_t **error )
 {
 	libpff_record_entry_t *record_entry = NULL;
-	static char *function               = "export_handle_record_set_get_value_32bit";
+	static char *function               = "export_handle_record_set_get_value_32bit_by_type";
 	int result                          = 0;
 
 	if( export_handle == NULL )
@@ -3141,7 +3147,7 @@ int export_handle_item_get_value_32bit_by_type(
 {
 	libpff_record_entry_t *record_entry = NULL;
 	libpff_record_set_t *record_set     = NULL;
-	static char *function               = "export_handle_item_get_value_32bit";
+	static char *function               = "export_handle_item_get_value_32bit_by_type";
 	int result                          = 0;
 
 	result = export_handle_item_get_record_entry_by_type(
@@ -3561,7 +3567,7 @@ int export_handle_export_item_value_to_item_file(
 {
 	libpff_record_set_t *record_set                  = NULL;
 	mapi_property_definitions_t *property_definition = NULL;
-	static char *function                            = "export_handle_export_item_values_to_item_file";
+	static char *function                            = "export_handle_export_item_value_to_item_file";
 	int property_definition_index                    = 0;
 
 	if( export_handle == NULL )
@@ -5870,7 +5876,7 @@ int export_handle_export_message_body_rtf_to_item_file(
 	if( message_rtf_body_size > 0 )
 	{
 		value_string = (uint8_t *) memory_allocate(
-					    sizeof( uint8_t ) * message_rtf_body_size );
+		                            sizeof( uint8_t ) * message_rtf_body_size );
 
 		if( value_string == NULL )
 		{
@@ -7057,10 +7063,21 @@ int export_handle_export_message_transport_headers_to_item_file(
 
 		return( -1 );
 	}
+	if( message_transport_headers_size > (size_t) SSIZE_MAX )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_VALUE_EXCEEDS_MAXIMUM,
+		 "%s: invalid message transport headers size value exceeds maximum.",
+		 function );
+
+		return( -1 );
+	}
 	if( message_transport_headers_size > 0 )
 	{
 		entry_string = (uint8_t *) memory_allocate(
-					    sizeof( uint8_t ) * message_transport_headers_size );
+		                            sizeof( uint8_t ) * message_transport_headers_size );
 
 		if( entry_string == NULL )
 		{
@@ -7214,11 +7231,11 @@ int export_handle_export_attachments(
 		}
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 		result = libcfile_file_exists_wide(
-			  attachments_path,
+		          attachments_path,
 		          error );
 #else
 		result = libcfile_file_exists(
-			  attachments_path,
+		          attachments_path,
 		          error );
 #endif
 		if( result == -1 )
@@ -7273,9 +7290,9 @@ int export_handle_export_attachments(
 		if( export_handle->dump_item_values != 0 )
 		{
 			result = libpff_message_get_attachments(
-				  item,
-				  &attachments,
-				  error );
+			          item,
+			          &attachments,
+			          error );
 
 			if( result == -1 )
 			{
@@ -7342,7 +7359,7 @@ int export_handle_export_attachments(
 		{
 			if( export_handle->abort != 0 )
 			{
-				return( -1 );
+				goto on_error;
 			}
 			if( export_handle->print_status_information != 0 )
 			{
@@ -7697,7 +7714,8 @@ int export_handle_get_attachment_filename(
 
 			goto on_error;
 		}
-#endif
+#endif /* defined( HAVE_WIDE_SYSTEM_CHARACTER ) */
+
 		if( long_filename_size > (size_t) ( SSIZE_MAX - ( 2 + name_index ) ) )
 		{
 			libcerror_error_set(
@@ -7731,7 +7749,8 @@ int export_handle_get_attachment_filename(
 	}
 	string_index = name_index;
 
-	/* Start with 1_ */
+	/* Start with 1_
+	 */
 	attachment_index += 1;
 
 	while( string_index > 0 )
@@ -7782,9 +7801,10 @@ int export_handle_get_attachment_filename(
 
 			goto on_error;
 		}
-#endif
+#endif /* defined( HAVE_WIDE_SYSTEM_CHARACTER ) */
+
 		name_length = system_string_length(
-			       long_filename );
+		               long_filename );
 
 		if( name_length == 0 )
 		{
@@ -8014,11 +8034,11 @@ int export_handle_export_attachment_data(
 	}
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 	result = libcfile_file_exists_wide(
-		  target_path,
+	          target_path,
 	          error );
 #else
 	result = libcfile_file_exists(
-		  target_path,
+	          target_path,
 	          error );
 #endif
 	if( result == -1 )
@@ -8065,12 +8085,12 @@ int export_handle_export_attachment_data(
 	 */
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 	attachment_file_stream = file_stream_open_wide(
-				  target_path,
-				  _SYSTEM_STRING( FILE_STREAM_BINARY_OPEN_WRITE ) );
+	                          target_path,
+	                          _SYSTEM_STRING( FILE_STREAM_BINARY_OPEN_WRITE ) );
 #else
 	attachment_file_stream = file_stream_open(
-				  target_path,
-				  FILE_STREAM_BINARY_OPEN_WRITE );
+	                          target_path,
+	                          FILE_STREAM_BINARY_OPEN_WRITE );
 #endif
 
 	if( attachment_file_stream == NULL )
@@ -8091,9 +8111,9 @@ int export_handle_export_attachment_data(
 	target_path = NULL;
 
 	result = libpff_attachment_get_data_size(
-		  attachment,
-		  &attachment_data_size,
-		  error );
+	          attachment,
+	          &attachment_data_size,
+	          error );
 
 	if( result == -1 )
 	{
@@ -8130,7 +8150,7 @@ int export_handle_export_attachment_data(
 			goto on_error;
 		}
 		attachment_data = (uint8_t *) memory_allocate(
-					       sizeof( uint8_t ) * EXPORT_HANDLE_BUFFER_SIZE );
+		                               sizeof( uint8_t ) * EXPORT_HANDLE_BUFFER_SIZE );
 
 		if( attachment_data == NULL )
 		{
@@ -8156,10 +8176,10 @@ int export_handle_export_attachment_data(
 			attachment_data_size -= read_size;
 
 			read_count = libpff_attachment_data_read_buffer(
-				      attachment,
-				      attachment_data,
-				      read_size,
-				      error );
+			              attachment,
+			              attachment_data,
+			              read_size,
+			              error );
 
 			if( read_count != (ssize_t) read_size )
 			{
@@ -8173,9 +8193,9 @@ int export_handle_export_attachment_data(
 				goto on_error;
 			}
 			write_count = file_stream_write(
-				       attachment_file_stream,
-				       attachment_data,
-				       read_size );
+			               attachment_file_stream,
+			               attachment_data,
+			               read_size );
 
 			if( write_count != read_size )
 			{
@@ -8283,10 +8303,10 @@ int export_handle_export_attachment_item(
 		goto on_error;
 	}
 	print_count = system_string_sprintf(
-		       attachment_filename,
-		       16,
-		       _SYSTEM_STRING( "Attachment%05d" ),
-		       attachment_index + 1 );
+	               attachment_filename,
+	               16,
+	               _SYSTEM_STRING( "Attachment%05d" ),
+	               attachment_index + 1 );
 
 	if( ( print_count < 0 )
 	 || ( print_count > 16 ) )
@@ -8345,11 +8365,11 @@ int export_handle_export_attachment_item(
 
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 	result = libcfile_file_exists_wide(
-		  target_path,
+	          target_path,
 	          error );
 #else
 	result = libcfile_file_exists(
-		  target_path,
+	          target_path,
 	          error );
 #endif
 	if( result == -1 )
@@ -8592,13 +8612,13 @@ int export_handle_export_recipients(
 			 number_of_recipients );
 
 			result = export_handle_create_item_file(
-				  export_handle,
-				  export_path,
-				  export_path_length,
-				  _SYSTEM_STRING( "Recipients.txt" ),
-				  14,
-				  &item_file,
-				  error );
+			          export_handle,
+			          export_path,
+			          export_path_length,
+			          _SYSTEM_STRING( "Recipients.txt" ),
+			          14,
+			          &item_file,
+			          error );
 
 			if( result == -1 )
 			{
@@ -9140,7 +9160,8 @@ int export_handle_export_activity(
 
 		goto on_error;
 	}
-/* TODO determine the activity properties */
+/* TODO determine the activity properties
+ */
 
 	result = libpff_message_get_plain_text_body_size(
 	          activity,
@@ -9386,7 +9407,8 @@ int export_handle_export_appointment(
 		  LIBPFF_VALUE_TYPE_FILETIME,
 		  0,
 		  NULL },
-/* TODO print human readable string */
+/* TODO print human readable string
+ */
 		{ _SYSTEM_STRING( "Busy status:\t\t\t\t" ),
 		  LIBPFF_ENTRY_TYPE_APPOINTMENT_BUSY_STATUS,
 		  LIBPFF_VALUE_TYPE_INTEGER_32BIT_SIGNED,
@@ -10440,7 +10462,8 @@ int export_handle_export_distribution_list(
 		libcerror_error_free(
 		 error );
 	}
-/* TODO determine the distribution list properties */
+/* TODO determine the distribution list properties
+ */
 	result = export_handle_item_get_record_entry_by_type(
 	          export_handle,
 	          distribution_list,
@@ -10464,193 +10487,199 @@ int export_handle_export_distribution_list(
 
 		goto on_error;
 	}
-	if( libpff_record_entry_get_multi_value(
-	     record_entry,
-	     &multi_value,
-	     error ) != 1 )
+	else if( result != 0 )
 	{
-		libcerror_error_set(
-		 error,
-		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-		 "%s: unable to retrieve multi-value from member one-off entry identifiers record entry.",
-		 function );
-
-		goto on_error;
-	}
-	if( libpff_multi_value_get_number_of_values(
-	     multi_value,
-	     &number_of_values,
-	     error ) != 1 )
-	{
-		libcerror_error_set(
-		 error,
-		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-		 "%s: unable to retrieve number of member one-off entry identifiers.",
-		 function );
-
-		goto on_error;
-	}
-	for( value_index = 0;
-	     value_index < number_of_values;
-	     value_index++ )
-	{
-		if( libpff_multi_value_get_value_binary_data_size(
-		     multi_value,
-		     value_index,
-		     &member_identifier_data_size,
+		if( libpff_record_entry_get_multi_value(
+		     record_entry,
+		     &multi_value,
 		     error ) != 1 )
 		{
 			libcerror_error_set(
 			 error,
 			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-			 "%s: unable to retrieve member one-off entry identifier: %d data size.",
-			 function,
-			 value_index );
+			 "%s: unable to retrieve multi-value from member one-off entry identifiers record entry.",
+			 function );
 
 			goto on_error;
 		}
-		if( member_identifier_data_size > 0 )
+		if( libpff_multi_value_get_number_of_values(
+		     multi_value,
+		     &number_of_values,
+		     error ) != 1 )
 		{
-			member_identifier_data = (uint8_t *) memory_allocate(
-			                                      sizeof( uint8_t ) * member_identifier_data_size );
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+			 "%s: unable to retrieve number of member one-off entry identifiers.",
+			 function );
 
-			if( member_identifier_data == NULL )
-			{
-				libcerror_error_set(
-				 error,
-				 LIBCERROR_ERROR_DOMAIN_MEMORY,
-				 LIBCERROR_MEMORY_ERROR_INSUFFICIENT,
-				 "%s: unable to create member identifier data.",
-				 function );
-
-				goto on_error;
-			}
-/* TODO refactor to separate function */
-			if( libfmapi_entry_identifier_initialize(
-			     &member_entry_identifier,
-			     error ) != 1 )
-			{
-				libcerror_error_set(
-				 error,
-				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-				 LIBCERROR_RUNTIME_ERROR_INITIALIZE_FAILED,
-				 "%s: unable to create member entry identifier: %d.",
-				 function,
-				 value_index );
-
-				goto on_error;
-			}
-			if( libfmapi_entry_identifier_copy_from_byte_stream(
-			     member_entry_identifier,
-			     member_identifier_data,
-			     member_identifier_data_size,
-			     error ) != 1 )
-			{
-				libcerror_error_set(
-				 error,
-				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-				 LIBCERROR_RUNTIME_ERROR_COPY_FAILED,
-				 "%s: unable to copy member entry identifier: %d from data.",
-				 function,
-				 value_index );
-
-				goto on_error;
-			}
-/* TODO check service provider identifier */
-			if( libfmapi_entry_identifier_free(
-			     &member_entry_identifier,
-			     error ) != 1 )
-			{
-				libcerror_error_set(
-				 error,
-				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-				 LIBCERROR_RUNTIME_ERROR_FINALIZE_FAILED,
-				 "%s: unable to free member entry identifier: %d.",
-				 function,
-				 value_index );
-
-				goto on_error;
-			}
-			if( libfmapi_one_off_entry_identifier_initialize(
-			     &member_identifier,
-			     error ) != 1 )
-			{
-				libcerror_error_set(
-				 error,
-				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-				 LIBCERROR_RUNTIME_ERROR_INITIALIZE_FAILED,
-				 "%s: unable to create member one-off entry identifier: %d.",
-				 function,
-				 value_index );
-
-				goto on_error;
-			}
-			if( libfmapi_one_off_entry_identifier_copy_from_byte_stream(
-			     member_identifier,
-			     member_identifier_data,
-			     member_identifier_data_size,
-			     export_handle->ascii_codepage,
-			     error ) != 1 )
-			{
-				libcerror_error_set(
-				 error,
-				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-				 LIBCERROR_RUNTIME_ERROR_COPY_FAILED,
-				 "%s: unable to copy member one-off entry identifier: %d from data.",
-				 function,
-				 value_index );
-
-				goto on_error;
-			}
-/* TODO */
-			if( libfmapi_one_off_entry_identifier_free(
-			     &member_identifier,
-			     error ) != 1 )
-			{
-				libcerror_error_set(
-				 error,
-				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-				 LIBCERROR_RUNTIME_ERROR_FINALIZE_FAILED,
-				 "%s: unable to free member one-off entry identifier: %d.",
-				 function,
-				 value_index );
-
-				goto on_error;
-			}
-			memory_free(
-			 member_identifier_data );
-
-			member_identifier_data = NULL;
+			goto on_error;
 		}
-	}
-	if( libpff_multi_value_free(
-	     &multi_value,
-	     error ) != 1 )
-	{
-		libcerror_error_set(
-		 error,
-		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-		 LIBCERROR_RUNTIME_ERROR_FINALIZE_FAILED,
-		 "%s: unable to free multi value.",
-		 function );
+		for( value_index = 0;
+		     value_index < number_of_values;
+		     value_index++ )
+		{
+			if( libpff_multi_value_get_value_binary_data_size(
+			     multi_value,
+			     value_index,
+			     &member_identifier_data_size,
+			     error ) != 1 )
+			{
+				libcerror_error_set(
+				 error,
+				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+				 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+				 "%s: unable to retrieve member one-off entry identifier: %d data size.",
+				 function,
+				 value_index );
 
-		goto on_error;
-	}
-	if( libpff_record_entry_free(
-	     &record_entry,
-	     error ) != 1 )
-	{
-		libcerror_error_set(
-		 error,
-		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-		 LIBCERROR_RUNTIME_ERROR_FINALIZE_FAILED,
-		 "%s: unable to free record entry.",
-		 function );
+				goto on_error;
+			}
+			if( member_identifier_data_size > 0 )
+			{
+				member_identifier_data = (uint8_t *) memory_allocate(
+				                                      sizeof( uint8_t ) * member_identifier_data_size );
 
-		goto on_error;
+				if( member_identifier_data == NULL )
+				{
+					libcerror_error_set(
+					 error,
+					 LIBCERROR_ERROR_DOMAIN_MEMORY,
+					 LIBCERROR_MEMORY_ERROR_INSUFFICIENT,
+					 "%s: unable to create member identifier data.",
+					 function );
+
+					goto on_error;
+				}
+/* TODO refactor to separate function
+ */
+				if( libfmapi_entry_identifier_initialize(
+				     &member_entry_identifier,
+				     error ) != 1 )
+				{
+					libcerror_error_set(
+					 error,
+					 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+					 LIBCERROR_RUNTIME_ERROR_INITIALIZE_FAILED,
+					 "%s: unable to create member entry identifier: %d.",
+					 function,
+					 value_index );
+
+					goto on_error;
+				}
+				if( libfmapi_entry_identifier_copy_from_byte_stream(
+				     member_entry_identifier,
+				     member_identifier_data,
+				     member_identifier_data_size,
+				     error ) != 1 )
+				{
+					libcerror_error_set(
+					 error,
+					 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+					 LIBCERROR_RUNTIME_ERROR_COPY_FAILED,
+					 "%s: unable to copy member entry identifier: %d from data.",
+					 function,
+					 value_index );
+
+					goto on_error;
+				}
+/* TODO check service provider identifier
+ */
+				if( libfmapi_entry_identifier_free(
+				     &member_entry_identifier,
+				     error ) != 1 )
+				{
+					libcerror_error_set(
+					 error,
+					 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+					 LIBCERROR_RUNTIME_ERROR_FINALIZE_FAILED,
+					 "%s: unable to free member entry identifier: %d.",
+					 function,
+					 value_index );
+
+					goto on_error;
+				}
+				if( libfmapi_one_off_entry_identifier_initialize(
+				     &member_identifier,
+				     error ) != 1 )
+				{
+					libcerror_error_set(
+					 error,
+					 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+					 LIBCERROR_RUNTIME_ERROR_INITIALIZE_FAILED,
+					 "%s: unable to create member one-off entry identifier: %d.",
+					 function,
+					 value_index );
+
+					goto on_error;
+				}
+				if( libfmapi_one_off_entry_identifier_copy_from_byte_stream(
+				     member_identifier,
+				     member_identifier_data,
+				     member_identifier_data_size,
+				     export_handle->ascii_codepage,
+				     error ) != 1 )
+				{
+					libcerror_error_set(
+					 error,
+					 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+					 LIBCERROR_RUNTIME_ERROR_COPY_FAILED,
+					 "%s: unable to copy member one-off entry identifier: %d from data.",
+					 function,
+					 value_index );
+
+					goto on_error;
+				}
+/* TODO
+ */
+				if( libfmapi_one_off_entry_identifier_free(
+				     &member_identifier,
+				     error ) != 1 )
+				{
+					libcerror_error_set(
+					 error,
+					 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+					 LIBCERROR_RUNTIME_ERROR_FINALIZE_FAILED,
+					 "%s: unable to free member one-off entry identifier: %d.",
+					 function,
+					 value_index );
+
+					goto on_error;
+				}
+				memory_free(
+				 member_identifier_data );
+
+				member_identifier_data = NULL;
+			}
+		}
+		if( libpff_multi_value_free(
+		     &multi_value,
+		     error ) != 1 )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+			 LIBCERROR_RUNTIME_ERROR_FINALIZE_FAILED,
+			 "%s: unable to free multi value.",
+			 function );
+
+			goto on_error;
+		}
+		if( libpff_record_entry_free(
+		     &record_entry,
+		     error ) != 1 )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+			 LIBCERROR_RUNTIME_ERROR_FINALIZE_FAILED,
+			 "%s: unable to free record entry.",
+			 function );
+
+			goto on_error;
+		}
 	}
 	if( libpff_record_set_free(
 	     &record_set,
@@ -11033,7 +11062,8 @@ int export_handle_export_document(
 
 		goto on_error;
 	}
-/* TODO export document MAPI properties */
+/* TODO export document MAPI properties
+ */
 	if( item_file_close(
 	     item_file,
 	     error ) != 0 )
@@ -11479,7 +11509,7 @@ int export_handle_export_email(
 			email_filename_size = 13;
 		}
 		email_filename = (uint8_t *) memory_allocate(
-					      sizeof( uint8_t ) * email_filename_size );
+		                              sizeof( uint8_t ) * email_filename_size );
 
 		if( email_filename == NULL )
 		{
@@ -12190,7 +12220,8 @@ int export_handle_export_meeting(
 
 		goto on_error;
 	}
-/* TODO determine the meeting properties */
+/* TODO determine the meeting properties
+ */
 
 	result = libpff_message_get_plain_text_body_size(
 	          meeting,
@@ -12542,7 +12573,8 @@ int export_handle_export_note(
 
 		goto on_error;
 	}
-/* TODO determine the note properties */
+/* TODO determine the note properties
+ */
 
 	result = libpff_message_get_plain_text_body_size(
 	          note,
@@ -12951,7 +12983,8 @@ int export_handle_export_rss_feed(
 
 		goto on_error;
 	}
-/* TODO determine the RSS feed properties */
+/* TODO determine the RSS feed properties
+ */
 
 	result = libpff_message_get_plain_text_body_size(
 	          rss_feed,
@@ -14180,7 +14213,8 @@ int export_handle_export_folder(
 
 			goto on_error;
 		}
-/* TODO add support for sub associated contents, ignore them for now */
+/* TODO add support for sub associated contents, ignore them for now
+ */
 	}
 	memory_free(
 	 target_path );
@@ -14567,7 +14601,8 @@ int export_handle_export_unknowns(
 			     unknown_iterator < number_of_unknowns;
 			     unknown_iterator++ )
 			{
-/* TODO implement */
+/* TODO implement
+ */
 			}
 		}
 		if( libpff_item_free(
@@ -15120,7 +15155,8 @@ int export_handle_export_recovered_items(
 				 function,
 				 identifier );
 			}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 			if( export_handle_export_item(
 			     export_handle,
 			     pff_recovered_item,
@@ -15225,7 +15261,8 @@ int export_handle_export_file(
 		 export_handle->notify_stream,
 		 "Recovering items.\n" );
 
-/* TODO set recovery flags somewhere */
+/* TODO set recovery flags somewhere
+ */
 		if( libpff_file_recover_items(
 		     file,
 		     0,
@@ -15256,7 +15293,7 @@ int export_handle_export_file(
 		     export_handle->items_export_path_size - 1,
 		     log_handle,
 		     error ) != 1 )
-                {
+		{
 			libcerror_error_set(
 			 error,
 			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
@@ -15284,7 +15321,7 @@ int export_handle_export_file(
 		     export_handle->orphans_export_path_size - 1,
 		     log_handle,
 		     error ) != 1 )
-                {
+		{
 			libcerror_error_set(
 			 error,
 			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
@@ -15307,7 +15344,7 @@ int export_handle_export_file(
 		     export_handle->recovered_export_path_size - 1,
 		     log_handle,
 		     error ) != 1 )
-                {
+		{
 			libcerror_error_set(
 			 error,
 			 LIBCERROR_ERROR_DOMAIN_RUNTIME,

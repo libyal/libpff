@@ -89,7 +89,12 @@ int libpff_table_header_initialize(
 		 "%s: unable to clear table header.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *table_header );
+
+		*table_header = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 

@@ -32,9 +32,9 @@
 #include "libpff_index_node.h"
 #include "libpff_index_value.h"
 #include "libpff_index_values_list.h"
+#include "libpff_io_handle.h"
 #include "libpff_item_descriptor.h"
 #include "libpff_item_tree.h"
-#include "libpff_io_handle.h"
 #include "libpff_libbfio.h"
 #include "libpff_libcdata.h"
 #include "libpff_libcerror.h"
@@ -74,7 +74,7 @@ int libpff_recover_items(
 	int number_of_index_values_lists              = 0;
 	int result                                    = 0;
 
-#ifdef TODO
+#if defined( TODO )
         uint32_t maximum_data_block_data_size         = 0;
 #endif
 
@@ -157,7 +157,7 @@ int libpff_recover_items(
 
 		return( -1 );
 	}
-#ifdef TODO
+#if defined( TODO )
 	if( io_handle->file_type == LIBPFF_FILE_TYPE_32BIT )
 	{
 		maximum_data_block_data_size = 8192 - 12;
@@ -168,27 +168,29 @@ int libpff_recover_items(
 	}
 	else
 	{
-/* TODO: this value is currently assumed based on the 512 x 8 = 4k page */
+/* TODO: this value is currently assumed based on the 512 x 8 = 4k page
+ */
 		maximum_data_block_data_size = 65536 - 24;
 	}
 #endif /* TODO */
+
 #if defined( HAVE_DEBUG_OUTPUT )
 	if( libbfio_handle_set_track_offsets_read(
 	     file_io_handle,
 	     0,
 	     error ) != 1 )
 	{
-                libcerror_error_set(
-                 error,
-                 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-                 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
-                 "%s: unable to set track offsets read in file IO handle.",
-                 function );
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+		 "%s: unable to set track offsets read in file IO handle.",
+		 function );
 
 		goto on_error;
 	}
 #endif
-#ifdef TODO
+#if defined( TODO )
 	/* Scan the offsets index nodes for deleted values
 	 */
 	if( libpff_recover_analyze_offsets_index_node(
@@ -251,7 +253,8 @@ int libpff_recover_items(
 
 		return( -1 );
 	}
-/* TODO combine the offsets index value check part with libpff_recover_descriptors_index_values so that the size of descriptors_index->recovered_index_values_tree remains small */
+/* TODO combine the offsets index value check part with libpff_recover_descriptors_index_values so that the size of descriptors_index->recovered_index_values_tree remains small
+ */
 
 	/* For each recovered descriptors index value check if the corresponding local descriptor and data offsets index values exist
 	 */
@@ -275,7 +278,8 @@ int libpff_recover_items(
 	{
 		if( io_handle->abort != 0 )
 		{
-/* TODO break instead of error ? */
+/* TODO break instead of error ?
+ */
 			goto on_error;
 		}
 		if( libcdata_btree_get_value_by_index(
@@ -315,7 +319,8 @@ int libpff_recover_items(
 		{
 			if( io_handle->abort != 0 )
 			{
-/* TODO break instead of error ? */
+/* TODO break instead of error ?
+ */
 				goto on_error;
 			}
 			if( libpff_index_values_list_get_value_by_index(
@@ -361,12 +366,12 @@ int libpff_recover_items(
 			}
 #endif
 			result = libpff_recover_analyze_descriptor_data_identifier(
-				  io_handle,
-				  file_io_handle,
-				  offsets_index,
-				  descriptors_index_value,
-				  &data_identifier_value_index,
-				  error );
+			          io_handle,
+			          file_io_handle,
+			          offsets_index,
+			          descriptors_index_value,
+			          &data_identifier_value_index,
+			          error );
 
 			if( result == -1 )
 			{
@@ -386,12 +391,12 @@ int libpff_recover_items(
 				continue;
 			}
 			result = libpff_recover_analyze_descriptor_local_descriptors_identifier(
-				  io_handle,
-				  file_io_handle,
-				  offsets_index,
-				  descriptors_index_value,
-				  &local_descriptors_identifier_value_index,
-				  error );
+			          io_handle,
+			          file_io_handle,
+			          offsets_index,
+			          descriptors_index_value,
+			          &local_descriptors_identifier_value_index,
+			          error );
 
 			if( result == -1 )
 			{
@@ -451,7 +456,8 @@ int libpff_recover_items(
 
 				goto on_error;
 			}
-/* TODO add to initialize function or create a separate function for setting these value in the item descriptor */
+/* TODO add to initialize function or create a separate function for setting these value in the item descriptor
+ */
 			item_descriptor->recovered_data_identifier_value_index              = data_identifier_value_index;
 			item_descriptor->recovered_local_descriptors_identifier_value_index = local_descriptors_identifier_value_index;
 
@@ -509,12 +515,12 @@ int libpff_recover_items(
 	     0,
 	     error ) != 1 )
 	{
-                libcerror_error_set(
-                 error,
-                 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-                 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
-                 "%s: unable to set track offsets read in file IO handle.",
-                 function );
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+		 "%s: unable to set track offsets read in file IO handle.",
+		 function );
 
                 goto on_error;
 	}
@@ -619,7 +625,8 @@ int libpff_recover_analyze_descriptor_data_identifier(
 	}
 	lookup_index_value->identifier = lookup_identifier;
 
-/* TODO have a compare function that directly uses the lookup_identifier not the lookup_index_value */
+/* TODO have a compare function that directly uses the lookup_identifier not the lookup_index_value
+ */
 	result = libcdata_btree_get_value_by_value(
 	          offsets_index->recovered_index_values_tree,
 	          (intptr_t *) lookup_index_value,
@@ -673,7 +680,8 @@ int libpff_recover_analyze_descriptor_data_identifier(
 
 		goto on_error;
 	}
-/* TODO handle if more than 1 offsets index value is recoverable */
+/* TODO handle if more than 1 offsets index value is recoverable
+ */
 
 	result = 0;
 
@@ -701,11 +709,11 @@ int libpff_recover_analyze_descriptor_data_identifier(
 		/* Check if a data block is recoverable
 		 */
 		result = libpff_recover_analyze_data_block(
-			  io_handle,
-			  file_io_handle,
-			  (uint32_t) descriptors_index_value->identifier,
-			  index_value,
-			  error );
+		          io_handle,
+		          file_io_handle,
+		          (uint32_t) descriptors_index_value->identifier,
+		          index_value,
+		          error );
 
 		if( result == -1 )
 		{
@@ -729,7 +737,8 @@ int libpff_recover_analyze_descriptor_data_identifier(
 			libcerror_error_free(
 			 error );
 
-/* TODO remove unreadable offset identifier from offsets_index->recovered_index_values_tree ? */
+/* TODO remove unreadable offset identifier from offsets_index->recovered_index_values_tree ?
+ */
 		}
 		else if( result != 0 )
 		{
@@ -838,7 +847,8 @@ int libpff_recover_analyze_descriptor_local_descriptors_identifier(
 	}
 	lookup_index_value->identifier = lookup_identifier;
 
-/* TODO have a compare function that directly uses the lookup_identifier not the lookup_index_value */
+/* TODO have a compare function that directly uses the lookup_identifier not the lookup_index_value
+ */
 	result = libcdata_btree_get_value_by_value(
 	          offsets_index->recovered_index_values_tree,
 	          (intptr_t *) lookup_index_value,
@@ -892,7 +902,8 @@ int libpff_recover_analyze_descriptor_local_descriptors_identifier(
 
 		goto on_error;
 	}
-/* TODO handle if more than 1 offsets index value is recoverable */
+/* TODO handle if more than 1 offsets index value is recoverable
+ */
 
 	result = 0;
 
@@ -1017,7 +1028,8 @@ int libpff_recover_analyze_data_block_back_pointer(
 	}
 	lookup_index_value->identifier = lookup_identifier;
 
-/* TODO have a compare function that directly uses the lookup_identifier not the lookup_index_value */
+/* TODO have a compare function that directly uses the lookup_identifier not the lookup_index_value
+ */
 	result = libcdata_btree_get_value_by_value(
 	          offsets_index->recovered_index_values_tree,
 	          (intptr_t *) lookup_index_value,
@@ -1071,7 +1083,8 @@ int libpff_recover_analyze_data_block_back_pointer(
 
 		goto on_error;
 	}
-/* TODO handle if more than 1 offsets index value is recoverable */
+/* TODO handle if more than 1 offsets index value is recoverable
+ */
 
 	result = 0;
 
@@ -1181,12 +1194,12 @@ int libpff_recover_analyze_descriptors_index_value(
 	/* Check if the descriptors index value matches an existing index value
 	 */
 	result = libpff_index_get_value_by_identifier(
-		  descriptors_index->index,
-		  io_handle,
-		  file_io_handle,
-		  descriptors_index_value->identifier,
-		  &existing_index_value,
-		  error );
+	          descriptors_index->index,
+	          io_handle,
+	          file_io_handle,
+	          descriptors_index_value->identifier,
+	          &existing_index_value,
+	          error );
 
 	if( result == -1 )
 	{
@@ -1216,7 +1229,8 @@ int libpff_recover_analyze_descriptors_index_value(
 		}
 		result = 0;
 
-/* TODO what about parent changes ? */
+/* TODO what about parent changes ?
+ */
 		if( ( descriptors_index_value->data_identifier == existing_index_value->data_identifier )
 		 && ( descriptors_index_value->local_descriptors_identifier == existing_index_value->local_descriptors_identifier ) )
 		{
@@ -1251,9 +1265,9 @@ int libpff_recover_analyze_descriptors_index_value(
 		}
 	}
 	result = libpff_recover_check_descriptors_index_for_recovered_value(
-		  descriptors_index,
-		  descriptors_index_value,
-		  error );
+	          descriptors_index,
+	          descriptors_index_value,
+	          error );
 
 	if( result == -1 )
 	{
@@ -1331,12 +1345,12 @@ int libpff_recover_check_descriptors_index_for_recovered_value(
 		return( -1 );
 	}
 	result = libcdata_btree_get_value_by_value(
-		  descriptors_index->recovered_index_values_tree,
-		  (intptr_t *) descriptors_index_value,
-		  (int (*)(intptr_t *, intptr_t *, libcerror_error_t **)) &libpff_index_values_list_compare,
-		  &upper_node,
-		  (intptr_t **) &index_values_list,
-		  error );
+	          descriptors_index->recovered_index_values_tree,
+	          (intptr_t *) descriptors_index_value,
+	          (int (*)(intptr_t *, intptr_t *, libcerror_error_t **)) &libpff_index_values_list_compare,
+	          &upper_node,
+	          (intptr_t **) &index_values_list,
+	          error );
 
 	if( result == -1 )
 	{
@@ -1403,7 +1417,8 @@ int libpff_recover_check_descriptors_index_for_recovered_value(
 
 				return( -1 );
 			}
-/* TODO what about parent changes ? */
+/* TODO what about parent changes ?
+ */
 			if( ( descriptors_index_value->data_identifier == index_value->data_identifier )
 			 && ( descriptors_index_value->local_descriptors_identifier == index_value->local_descriptors_identifier ) )
 			{
@@ -1519,7 +1534,8 @@ int libpff_recover_descriptors_index_values(
 		     entry_index < index_node->maximum_number_of_entries;
 		     entry_index++ )
 		{
-/* TODO add if( io_handle->abort != 0 ) */
+/* TODO add if( io_handle->abort != 0 )
+ */
 			if( libpff_index_node_get_entry_data(
 			     index_node,
 			     entry_index,
@@ -1665,7 +1681,8 @@ int libpff_recover_descriptors_index_values(
 		     entry_index < index_node->number_of_entries;
 		     entry_index++ )
 		{
-/* TODO add if( io_handle->abort != 0 ) */
+/* TODO add if( io_handle->abort != 0 )
+ */
 			if( libpff_index_node_get_entry_data(
 			     index_node,
 			     entry_index,
@@ -1865,12 +1882,12 @@ int libpff_recover_analyze_offsets_index_value(
 	/* Check if the offsets index value matches an existing index value
 	 */
 	result = libpff_index_get_value_by_identifier(
-		  offsets_index->index,
-		  io_handle,
-		  file_io_handle,
-		  offsets_index_value->identifier,
-		  &existing_index_value,
-		  error );
+	          offsets_index->index,
+	          io_handle,
+	          file_io_handle,
+	          offsets_index_value->identifier,
+	          &existing_index_value,
+	          error );
 
 	if( result == -1 )
 	{
@@ -1936,9 +1953,9 @@ int libpff_recover_analyze_offsets_index_value(
 	/* Check if the offsets index value matches a previously recovered index value
 	 */
 	result = libpff_recover_check_offsets_index_for_recovered_value(
-		  offsets_index,
-		  offsets_index_value,
-		  error );
+	          offsets_index,
+	          offsets_index_value,
+	          error );
 
 	if( result == -1 )
 	{
@@ -2016,12 +2033,12 @@ int libpff_recover_check_offsets_index_for_recovered_value(
 		return( -1 );
 	}
 	result = libcdata_btree_get_value_by_value(
-		  offsets_index->recovered_index_values_tree,
-		  (intptr_t *) offsets_index_value,
-		  (int (*)(intptr_t *, intptr_t *, libcerror_error_t **)) &libpff_index_values_list_compare,
-		  &upper_node,
-		  (intptr_t **) &index_values_list,
-		  error );
+	          offsets_index->recovered_index_values_tree,
+	          (intptr_t *) offsets_index_value,
+	          (int (*)(intptr_t *, intptr_t *, libcerror_error_t **)) &libpff_index_values_list_compare,
+	          &upper_node,
+	          (intptr_t **) &index_values_list,
+	          error );
 
 	if( result == -1 )
 	{
@@ -2204,7 +2221,8 @@ int libpff_recover_analyze_offsets_index_node(
 		     entry_index < index_node->maximum_number_of_entries;
 		     entry_index++ )
 		{
-/* TODO add if( io_handle->abort != 0 ) */
+/* TODO add if( io_handle->abort != 0 )
+ */
 			if( libpff_index_node_get_entry_data(
 			     index_node,
 			     entry_index,
@@ -2351,7 +2369,8 @@ int libpff_recover_analyze_offsets_index_node(
 		     entry_index < index_node->number_of_entries;
 		     entry_index++ )
 		{
-/* TODO add if( io_handle->abort != 0 ) */
+/* TODO add if( io_handle->abort != 0 )
+ */
 			if( libpff_index_node_get_entry_data(
 			     index_node,
 			     entry_index,
@@ -2555,7 +2574,8 @@ int libpff_recover_data_blocks(
 	}
 	else
 	{
-/* TODO: this value is currently assumed based on the 512 x 8 = 4k page */
+/* TODO: this value is currently assumed based on the 512 x 8 = 4k page
+ */
 		maximum_data_block_size = 65536;
 	}
 	supported_recovery_flags = LIBPFF_RECOVERY_FLAG_IGNORE_ALLOCATION_DATA
@@ -2816,14 +2836,14 @@ int libpff_recover_data_blocks(
 					/* Scan for index values in the index node
 					 */
 					result = libpff_recover_index_values(
-						  io_handle,
-						  file_io_handle,
-						  descriptors_index,
-						  offsets_index,
-						  unallocated_data_block_list,
-						  block_offset,
-						  recovery_flags,
-						  error );
+					          io_handle,
+					          file_io_handle,
+					          descriptors_index,
+					          offsets_index,
+					          unallocated_data_block_list,
+					          block_offset,
+					          recovery_flags,
+					          error );
 
 					if( result == -1 )
 					{
@@ -2852,14 +2872,16 @@ int libpff_recover_data_blocks(
 
 					continue;
 				}
-/* TODO optimize by minimizing amount of reads */
+/* TODO optimize by minimizing amount of reads
+ */
 				if( block_buffer_size_available == 0 )
 				{
 					block_buffer_data_offset = block_offset;
 
 					if( block_buffer_offset > 0 )
 					{
-/* TODO optimize by copying the needed data to the front of the buffer */
+/* TODO optimize by copying the needed data to the front of the buffer
+ */
 						block_buffer_data_offset -= format_data_block_size;
 						block_buffer_offset       = maximum_data_block_size - format_data_block_size;
 					}
@@ -2881,11 +2903,11 @@ int libpff_recover_data_blocks(
 					}
 #endif
 					read_count = libbfio_handle_read_buffer_at_offset(
-						      file_io_handle,
-						      &( block_buffer[ block_buffer_offset ] ),
-						      read_size,
-						      block_buffer_data_offset,
-						      error );
+					              file_io_handle,
+					              &( block_buffer[ block_buffer_offset ] ),
+					              read_size,
+					              block_buffer_data_offset,
+					              error );
 
 					if( read_count != (ssize_t) read_size )
 					{
@@ -2983,7 +3005,8 @@ int libpff_recover_data_blocks(
 								block_offset += format_data_block_size;
 								block_size   -= format_data_block_size;
 
-/* TODO reset block_buffer_offset and block_buffer_size_available ? */
+/* TODO reset block_buffer_offset and block_buffer_size_available ?
+ */
 
 								continue;
 							}
@@ -3024,7 +3047,8 @@ int libpff_recover_data_blocks(
 									continue;
 								}
 							}
-/* TODO consider data block as fragment */
+/* TODO consider data block as fragment
+ */
 
 							data_block_data_size = ( ( data_block_data_size / format_data_block_size ) + 1 ) * format_data_block_size;
 
@@ -3097,7 +3121,7 @@ int libpff_recover_index_values(
 	const char *index_string              = NULL;
 	off64_t index_value_file_offset       = 0;
 	uint64_t index_value_identifier       = 0;
-        uint32_t maximum_data_block_data_size = 0;
+	uint32_t maximum_data_block_data_size = 0;
 	uint16_t index_value_data_size        = 0;
 	uint8_t entry_index                   = 0;
 	int recoverable                       = 0;
@@ -3159,7 +3183,8 @@ int libpff_recover_index_values(
 	}
 	else
 	{
-/* TODO: this value is currently assumed based on the 512 x 8 = 4k page */
+/* TODO: this value is currently assumed based on the 512 x 8 = 4k page
+ */
 		maximum_data_block_data_size = 65536 - 24;
 	}
 	if( libpff_index_node_initialize(
@@ -3323,21 +3348,21 @@ int libpff_recover_index_values(
 				if( index_node->type == LIBPFF_INDEX_TYPE_DESCRIPTOR )
 				{
 					result = libpff_recover_analyze_descriptors_index_value(
-						  descriptors_index,
-						  io_handle,
-						  file_io_handle,
-						  index_value,
-						  error );
+					          descriptors_index,
+					          io_handle,
+					          file_io_handle,
+					          index_value,
+					          error );
 				}
 				else if( index_node->type == LIBPFF_INDEX_TYPE_OFFSET )
 				{
 					result = libpff_recover_analyze_offsets_index_value(
-						  offsets_index,
-						  io_handle,
-						  file_io_handle,
-						  index_value,
-						  maximum_data_block_data_size,
-						  error );
+					          offsets_index,
+					          io_handle,
+					          file_io_handle,
+					          index_value,
+					          maximum_data_block_data_size,
+					          error );
 				}
 				if( result == -1 )
 				{
@@ -3363,10 +3388,10 @@ int libpff_recover_index_values(
 				 && ( ( recovery_flags & LIBPFF_RECOVERY_FLAG_IGNORE_ALLOCATION_DATA ) == 0 ) )
 				{
 					result = libcdata_range_list_range_is_present(
-						  unallocated_data_block_list,
-						  (uint64_t) index_value_file_offset,
-						  (uint64_t) index_value_data_size,
-						  error );
+					          unallocated_data_block_list,
+					          (uint64_t) index_value_file_offset,
+					          (uint64_t) index_value_data_size,
+					          error );
 
 					if( result == -1 )
 					{
@@ -3900,12 +3925,12 @@ int libpff_recover_analyze_data_block(
 	}
 #endif
 	result = libpff_data_block_read_file_io_handle(
-		  data_block,
-		  file_io_handle,
-		  offsets_index_value->file_offset,
-		  offsets_index_value->data_size,
-		  io_handle->file_type,
-		  error );
+	          data_block,
+	          file_io_handle,
+	          offsets_index_value->file_offset,
+	          offsets_index_value->data_size,
+	          io_handle->file_type,
+	          error );
 
 	if( result != 1 )
 	{
@@ -3927,7 +3952,8 @@ int libpff_recover_analyze_data_block(
 		libcerror_error_free(
 		 error );
 
-/* TODO delete unreadable offset identifier in offsets_index->recovered_index_tree */
+/* TODO delete unreadable offset identifier in offsets_index->recovered_index_tree
+ */
 	}
 	if( libpff_data_block_free(
 	     &data_block,
@@ -3942,7 +3968,8 @@ int libpff_recover_analyze_data_block(
 
 		goto on_error;
 	}
-/* TODO validate the block data ? */
+/* TODO validate the block data ?
+ */
 
 	return( 1 );
 
@@ -4285,12 +4312,12 @@ int libpff_recover_analyze_local_descriptors(
 				break;
 			}
 			result = libpff_recover_analyze_local_descriptors(
-				  io_handle,
-				  file_io_handle,
-				  offsets_index,
-				  local_descriptor_value_sub_node_identifier,
-				  recursion_depth + 1,
-				  error );
+			          io_handle,
+			          file_io_handle,
+			          offsets_index,
+			          local_descriptor_value_sub_node_identifier,
+			          recursion_depth + 1,
+			          error );
 
 			if( result == -1 )
 			{

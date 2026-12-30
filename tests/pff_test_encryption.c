@@ -33,8 +33,8 @@
 #include "pff_test_macros.h"
 #include "pff_test_unused.h"
 
-#include "../libpff/libpff_encryption.h"
 #include "../libpff/libpff_definitions.h"
+#include "../libpff/libpff_encryption.h"
 
 uint8_t pff_test_encryption_compressible_encrypted_data1[ 2984 ] = {
 	0x27, 0x04, 0x6a, 0xe2, 0x41, 0x41, 0xe8, 0x41, 0xda, 0x41, 0xe7, 0x19, 0x06, 0x4a, 0x21, 0x41,
@@ -268,7 +268,8 @@ int pff_test_encryption_decrypt(
 	 "error",
 	 error );
 
-/* TODO compare unencrypted data */
+/* TODO compare unencrypted data
+ */
 
 	/* Initialize test
 	 */
@@ -299,7 +300,8 @@ int pff_test_encryption_decrypt(
 	 "error",
 	 error );
 
-/* TODO compare unencrypted data */
+/* TODO compare unencrypted data
+ */
 
 	/* Initialize test
 	 */
@@ -330,7 +332,8 @@ int pff_test_encryption_decrypt(
 	 "error",
 	 error );
 
-/* TODO compare unencrypted data */
+/* TODO compare unencrypted data
+ */
 
 	/* Initialize test
 	 */
@@ -445,6 +448,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBPFF_DLL_IMPORT ) */
+#endif
 }
 

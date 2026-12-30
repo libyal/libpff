@@ -878,7 +878,8 @@ int pff_test_record_set_get_entry_by_type(
 
 	/* Test regular cases
 	 */
-/* TODO implement */
+/* TODO implement
+ */
 
 	/* Test error cases
 	 */
@@ -946,7 +947,8 @@ int pff_test_record_set_get_entry_by_utf8_name(
 
 	/* Test regular cases
 	 */
-/* TODO implement */
+/* TODO implement
+ */
 
 	/* Test error cases
 	 */
@@ -1016,7 +1018,8 @@ int pff_test_record_set_get_entry_by_utf16_name(
 
 	/* Test regular cases
 	 */
-/* TODO implement */
+/* TODO implement
+ */
 
 	/* Test error cases
 	 */

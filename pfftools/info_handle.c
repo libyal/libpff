@@ -92,7 +92,12 @@ int info_handle_initialize(
 		 "%s: unable to clear info handle.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *info_handle );
+
+		*info_handle = NULL;
+
+		return( -1 );
 	}
 	if( libpff_file_initialize(
 	     &( ( *info_handle )->input_file ),
@@ -638,12 +643,12 @@ int info_handle_message_store_fprint(
 	 "Message store:\n" );
 
 	result = libpff_record_set_get_entry_by_type(
-		  record_set,
-		  LIBPFF_ENTRY_TYPE_MESSAGE_STORE_VALID_FOLDER_MASK,
-		  LIBPFF_VALUE_TYPE_INTEGER_32BIT_SIGNED,
-		  &record_entry,
-		  0,
-		  error );
+	          record_set,
+	          LIBPFF_ENTRY_TYPE_MESSAGE_STORE_VALID_FOLDER_MASK,
+	          LIBPFF_VALUE_TYPE_INTEGER_32BIT_SIGNED,
+	          &record_entry,
+	          0,
+	          error );
 
 	if( result == -1 )
 	{
@@ -743,12 +748,12 @@ int info_handle_message_store_fprint(
 		}
 	}
 	result = libpff_record_set_get_entry_by_type(
-		  record_set,
-		  LIBPFF_ENTRY_TYPE_MESSAGE_STORE_PASSWORD_CHECKSUM,
-		  LIBPFF_VALUE_TYPE_INTEGER_32BIT_SIGNED,
-		  &record_entry,
-		  0,
-		  error );
+	          record_set,
+	          LIBPFF_ENTRY_TYPE_MESSAGE_STORE_PASSWORD_CHECKSUM,
+	          LIBPFF_VALUE_TYPE_INTEGER_32BIT_SIGNED,
+	          &record_entry,
+	          0,
+	          error );
 
 	if( result == -1 )
 	{

@@ -541,7 +541,7 @@ int pff_test_read_attachment(
 			libpff_error_free(
 			 &error );
 		}
-#endif
+#endif /* defined( LIBPFF_HAVE_BFIO ) */
 	}
 	else if( attachment_type == LIBPFF_ATTACHMENT_TYPE_ITEM )
 	{

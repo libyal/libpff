@@ -330,7 +330,8 @@ int pff_test_item_values_read(
 
 	/* Test regular cases
 	 */
-/* TODO implement */
+/* TODO implement
+ */
 
 	/* Test error cases
 	 */
@@ -355,7 +356,8 @@ int pff_test_item_values_read(
 	libcerror_error_free(
 	 &error );
 
-/* TODO implement */
+/* TODO implement
+ */
 
 	result = libpff_item_values_read(
 	          item_values,
@@ -469,7 +471,8 @@ int pff_test_item_values_get_number_of_record_sets(
 	libcerror_error_free(
 	 &error );
 
-/* TODO implement */
+/* TODO implement
+ */
 
 	result = libpff_item_values_get_number_of_record_sets(
 	          item_values,
@@ -519,6 +522,7 @@ int pff_test_item_values_record_entries(
 	libpff_item_values_t *item_values                          = NULL;
 	libpff_name_to_id_map_entry_t *map_entry                   = NULL;
 	libpff_record_entry_t *record_entry                        = NULL;
+	void *memcpy_result                                        = NULL;
 	int number_of_record_sets                                  = 0;
 	int result                                                 = 0;
 
@@ -582,10 +586,14 @@ int pff_test_item_values_record_entries(
 	 "string_value",
 	 internal_map_entry->string_value );
 
-	memory_copy(
-	 internal_map_entry->string_value,
-	 name_utf16le,
-	 8 );
+	memcpy_result = memory_copy(
+	                 internal_map_entry->string_value,
+	                 name_utf16le,
+	                 8 );
+
+	PFF_TEST_ASSERT_IS_NOT_NULL(
+	 "memcpy_result",
+	 memcpy_result );
 
 	result = libpff_table_get_record_entry_by_index(
 	          item_values->table,
@@ -913,7 +921,8 @@ int main(
 	 "libpff_item_values_free",
 	 pff_test_item_values_free );
 
-	/* TODO: add tests for libpff_item_values_clone_copy */
+	/* TODO: add tests for libpff_item_values_clone_copy
+	 */
 
 	PFF_TEST_RUN(
 	 "libpff_item_values_read",
@@ -923,7 +932,8 @@ int main(
 	 "libpff_item_values_record_entries",
 	 pff_test_item_values_record_entries );
 
-	/* TODO: add tests for libpff_item_values_read_local_descriptor_data */
+	/* TODO: add tests for libpff_item_values_read_local_descriptor_data
+	 */
 
 #if !defined( __BORLANDC__ ) || ( __BORLANDC__ >= 0x0560 )
 
@@ -950,7 +960,8 @@ int main(
 	 "error",
 	 error );
 
-	/* TODO: add tests for libpff_item_values_get_local_descriptors_value_by_identifier */
+	/* TODO: add tests for libpff_item_values_get_local_descriptors_value_by_identifier
+	 */
 
 /* TODO set up tests
 	PFF_TEST_RUN_WITH_ARGS(
@@ -959,11 +970,14 @@ int main(
 	 item );
 */
 
-	/* TODO: add tests for libpff_item_values_get_record_entry_by_type */
+	/* TODO: add tests for libpff_item_values_get_record_entry_by_type
+	 */
 
-	/* TODO: add tests for libpff_item_values_get_record_entry_by_utf8_name */
+	/* TODO: add tests for libpff_item_values_get_record_entry_by_utf8_name
+	 */
 
-	/* TODO: add tests for libpff_item_values_get_record_entry_by_utf16_name */
+	/* TODO: add tests for libpff_item_values_get_record_entry_by_utf16_name
+	 */
 
 	/* Clean up
 	 */

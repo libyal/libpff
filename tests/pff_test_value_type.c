@@ -251,7 +251,8 @@ int pff_test_value_type_get_utf8_string_size(
 	 "error",
 	 error );
 
-/* TODO test codepage 65000 UTF-7 */
+/* TODO test codepage 65000 UTF-7
+ */
 
 	result = libpff_value_type_get_utf8_string_size(
 	          pff_test_value_type_string_ascii_data,
@@ -377,7 +378,7 @@ int pff_test_value_type_copy_to_utf8_string(
 	 "error",
 	 error );
 
-#ifdef TODO
+#if defined( TODO )
 	result = libpff_value_type_copy_to_utf8_string(
 	          pff_test_value_type_string_ascii_data,
 	          0,
@@ -433,7 +434,8 @@ int pff_test_value_type_copy_to_utf8_string(
 	 "error",
 	 error );
 
-/* TODO test codepage 65000 UTF-7 */
+/* TODO test codepage 65000 UTF-7
+ */
 
 	result = libpff_value_type_copy_to_utf8_string(
 	          pff_test_value_type_string_ascii_data,
@@ -651,7 +653,8 @@ int pff_test_value_type_get_utf16_string_size(
 	 "error",
 	 error );
 
-/* TODO test codepage 65000 UTF-7 */
+/* TODO test codepage 65000 UTF-7
+ */
 
 	result = libpff_value_type_get_utf16_string_size(
 	          pff_test_value_type_string_ascii_data,
@@ -777,7 +780,7 @@ int pff_test_value_type_copy_to_utf16_string(
 	 "error",
 	 error );
 
-#ifdef TODO
+#if defined( TODO )
 	result = libpff_value_type_copy_to_utf16_string(
 	          pff_test_value_type_string_ascii_data,
 	          0,
@@ -833,7 +836,8 @@ int pff_test_value_type_copy_to_utf16_string(
 	 "error",
 	 error );
 
-/* TODO test codepage 65000 UTF-7 */
+/* TODO test codepage 65000 UTF-7
+ */
 
 	result = libpff_value_type_copy_to_utf16_string(
 	          pff_test_value_type_string_ascii_data,
@@ -952,9 +956,11 @@ int main(
 	 "libpff_value_type_string_contains_zero_bytes",
 	 pff_test_value_type_string_contains_zero_bytes )
 
-	/* TODO: add tests for libpff_value_type_copy_to_32bit */
+	/* TODO: add tests for libpff_value_type_copy_to_32bit
+	 */
 
-	/* TODO: add tests for libpff_value_type_copy_to_64bit */
+	/* TODO: add tests for libpff_value_type_copy_to_64bit
+	 */
 
 	PFF_TEST_RUN(
 	 "libpff_value_type_get_utf8_string_size",

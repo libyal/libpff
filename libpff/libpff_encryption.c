@@ -22,8 +22,8 @@
 #include <common.h>
 #include <types.h>
 
-#include "libpff_encryption.h"
 #include "libpff_definitions.h"
+#include "libpff_encryption.h"
 #include "libpff_libcerror.h"
 
 /* The transposition array contains the un-encrypted (plain) values.

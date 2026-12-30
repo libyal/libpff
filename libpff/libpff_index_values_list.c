@@ -216,7 +216,7 @@ int libpff_index_values_list_number_of_values(
      int *number_of_values,
      libcerror_error_t **error )
 {
-	static char *function = "libpff_index_values_list_get_number_of_values";
+	static char *function = "libpff_index_values_list_number_of_values";
 
 	if( index_values_list == NULL )
 	{

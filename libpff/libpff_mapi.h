@@ -25,7 +25,7 @@
 #include <common.h>
 #include <types.h>
 
-#ifdef __cplusplus
+#if defined( __cplusplus )
 extern "C" {
 #endif
 
@@ -395,7 +395,7 @@ enum LIBPFF_ENTRY_TYPES
 
 #endif /* !defined( HAVE_LOCAL_LIBPFF ) */
 
-#ifdef __cplusplus
+#if defined( __cplusplus )
 }
 #endif
 

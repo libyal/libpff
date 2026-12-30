@@ -42,9 +42,11 @@
 uint8_t pff_test_local_descriptors_node_data[ 64 ] = {
 	0x02, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x92, 0x06, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 	0x48, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-	/* data block padding */
+	/* data block padding
+	 */
 	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-	/* data block footer */
+	/* data block footer
+	 */
 	0x20, 0x00, 0x0e, 0x76, 0x62, 0x68, 0x10, 0xe6, 0x4e, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };
 
 #if defined( __GNUC__ ) && !defined( LIBPFF_DLL_IMPORT )
@@ -55,14 +57,14 @@ uint8_t pff_test_local_descriptors_node_data[ 64 ] = {
 int pff_test_local_descriptors_node_initialize(
      void )
 {
-	libcerror_error_t *error                              = NULL;
+	libcerror_error_t *error                                = NULL;
 	libpff_local_descriptors_node_t *local_descriptors_node = NULL;
-	int result                                            = 0;
+	int result                                              = 0;
 
 #if defined( HAVE_PFF_TEST_MEMORY )
-	int number_of_malloc_fail_tests                       = 1;
-	int number_of_memset_fail_tests                       = 1;
-	int test_number                                       = 0;
+	int number_of_malloc_fail_tests                         = 1;
+	int number_of_memset_fail_tests                         = 1;
+	int test_number                                         = 0;
 #endif
 
 	/* Test regular cases
@@ -288,10 +290,10 @@ on_error:
 int pff_test_local_descriptors_node_read_data(
      void )
 {
-	libcerror_error_t *error                              = NULL;
-	libpff_io_handle_t *io_handle                         = NULL;
+	libcerror_error_t *error                                = NULL;
+	libpff_io_handle_t *io_handle                           = NULL;
 	libpff_local_descriptors_node_t *local_descriptors_node = NULL;
-	int result                                            = 0;
+	int result                                              = 0;
 
 	/* Initialize test
 	 */
@@ -492,11 +494,11 @@ on_error:
 int pff_test_local_descriptors_node_read_file_io_handle(
      void )
 {
-	libbfio_handle_t *file_io_handle                      = NULL;
-	libcerror_error_t *error                              = NULL;
-	libpff_io_handle_t *io_handle                         = NULL;
+	libbfio_handle_t *file_io_handle                        = NULL;
+	libcerror_error_t *error                                = NULL;
+	libpff_io_handle_t *io_handle                           = NULL;
 	libpff_local_descriptors_node_t *local_descriptors_node = NULL;
-	int result                                            = 0;
+	int result                                              = 0;
 
 	/* Initialize test
 	 */
@@ -1073,10 +1075,10 @@ int main(
 #if defined( __GNUC__ ) && !defined( LIBPFF_DLL_IMPORT )
 #if !defined( __BORLANDC__ ) || ( __BORLANDC__ >= 0x0560 )
 
-	libcerror_error_t *error                              = NULL;
-	libpff_io_handle_t *io_handle                         = NULL;
+	libcerror_error_t *error                                = NULL;
+	libpff_io_handle_t *io_handle                           = NULL;
 	libpff_local_descriptors_node_t *local_descriptors_node = NULL;
-	int result                                            = 0;
+	int result                                              = 0;
 
 #endif /* !defined( __BORLANDC__ ) || ( __BORLANDC__ >= 0x0560 ) */
 #endif /* defined( __GNUC__ ) && !defined( LIBPFF_DLL_IMPORT ) */

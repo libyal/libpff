@@ -84,7 +84,12 @@ int libpff_table_index_value_initialize(
 		 "%s: unable to clear table index value.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *table_index_value );
+
+		*table_index_value = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 

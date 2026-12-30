@@ -565,7 +565,7 @@ PyObject *pypff_record_set_get_entry_by_type(
 	          (uint32_t) entry_type,
 	          (uint32_t) value_type,
 	          &entry,
-		  flags,
+	          flags,
 	          &error );
 
 	Py_END_ALLOW_THREADS

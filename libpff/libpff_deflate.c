@@ -963,7 +963,8 @@ int libpff_deflate_read_data_header(
 	compression_method      = compression_data & 0x0f;
 	compression_information = compression_data >> 4;
 
-/* TODO validate check bits */
+/* TODO validate check bits
+ */
 	if( ( flags & 0x20 ) != 0 )
 	{
 		if( ( compressed_data_size < 6 )

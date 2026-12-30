@@ -41,7 +41,8 @@
 
 PyMethodDef pypff_message_object_methods[] = {
 
-	/* Functions to access the message values */
+	/* Functions to access the message values
+	 */
 
 	{ "get_subject",
 	  (PyCFunction) pypff_message_get_subject,
@@ -155,7 +156,8 @@ PyMethodDef pypff_message_object_methods[] = {
 	  "\n"
 	  "Retrieves the HTML body." },
 
-	/* Functions to access the attachments */
+	/* Functions to access the attachments
+	 */
 
 	{ "get_number_of_attachments",
 	  (PyCFunction) pypff_message_get_number_of_attachments,
@@ -395,12 +397,12 @@ PyObject *pypff_message_get_subject(
 	Py_BEGIN_ALLOW_THREADS
 
 	result = libpff_record_set_get_entry_by_type(
-		  pypff_item->record_set,
-		  LIBPFF_ENTRY_TYPE_MESSAGE_SUBJECT,
-		  0,
-		  &record_entry,
-		  LIBPFF_ENTRY_VALUE_FLAG_MATCH_ANY_VALUE_TYPE,
-		  &error );
+	          pypff_item->record_set,
+	          LIBPFF_ENTRY_TYPE_MESSAGE_SUBJECT,
+	          0,
+	          &record_entry,
+	          LIBPFF_ENTRY_VALUE_FLAG_MATCH_ANY_VALUE_TYPE,
+	          &error );
 
 	Py_END_ALLOW_THREADS
 
@@ -444,7 +446,7 @@ PyObject *pypff_message_get_subject(
 		if( value_string_size > 0 )
 		{
 			value_string = (uint8_t *) PyMem_Malloc(
-						    sizeof( uint8_t ) * value_string_size );
+			                            sizeof( uint8_t ) * value_string_size );
 
 			if( value_string == NULL )
 			{
@@ -458,10 +460,10 @@ PyObject *pypff_message_get_subject(
 			Py_BEGIN_ALLOW_THREADS
 
 			result = libpff_record_entry_get_data_as_utf8_string(
-				  record_entry,
-				  value_string,
-				  value_string_size,
-				  &error );
+			          record_entry,
+			          value_string,
+			          value_string_size,
+			          &error );
 
 			Py_END_ALLOW_THREADS
 
@@ -488,9 +490,9 @@ PyObject *pypff_message_get_subject(
 				 * of the string
 				 */
 				string_object = PyUnicode_DecodeUTF8(
-						 (char *) &( value_string[ 2 ] ),
-						 (Py_ssize_t) value_string_size - 3,
-						 NULL );
+				                 (char *) &( value_string[ 2 ] ),
+				                 (Py_ssize_t) value_string_size - 3,
+				                 NULL );
 			}
 			else
 			{
@@ -499,9 +501,9 @@ PyObject *pypff_message_get_subject(
 				 * of the string
 				 */
 				string_object = PyUnicode_DecodeUTF8(
-						 (char *) value_string,
-						 (Py_ssize_t) value_string_size - 1,
-						 NULL );
+				                 (char *) value_string,
+				                 (Py_ssize_t) value_string_size - 1,
+				                 NULL );
 			}
 			PyMem_Free(
 			 value_string );
@@ -511,8 +513,8 @@ PyObject *pypff_message_get_subject(
 		Py_BEGIN_ALLOW_THREADS
 
 		result = libpff_record_entry_free(
-			  &record_entry,
-			  &error );
+		          &record_entry,
+		          &error );
 
 		Py_END_ALLOW_THREADS
 
@@ -588,12 +590,12 @@ PyObject *pypff_message_get_conversation_topic(
 	Py_BEGIN_ALLOW_THREADS
 
 	result = libpff_record_set_get_entry_by_type(
-		  pypff_item->record_set,
-		  LIBPFF_ENTRY_TYPE_MESSAGE_CONVERSATION_TOPIC,
-		  0,
-		  &record_entry,
-		  LIBPFF_ENTRY_VALUE_FLAG_MATCH_ANY_VALUE_TYPE,
-		  &error );
+	          pypff_item->record_set,
+	          LIBPFF_ENTRY_TYPE_MESSAGE_CONVERSATION_TOPIC,
+	          0,
+	          &record_entry,
+	          LIBPFF_ENTRY_VALUE_FLAG_MATCH_ANY_VALUE_TYPE,
+	          &error );
 
 	Py_END_ALLOW_THREADS
 
@@ -637,7 +639,7 @@ PyObject *pypff_message_get_conversation_topic(
 		if( value_string_size > 0 )
 		{
 			value_string = (uint8_t *) PyMem_Malloc(
-						    sizeof( uint8_t ) * value_string_size );
+			                            sizeof( uint8_t ) * value_string_size );
 
 			if( value_string == NULL )
 			{
@@ -651,10 +653,10 @@ PyObject *pypff_message_get_conversation_topic(
 			Py_BEGIN_ALLOW_THREADS
 
 			result = libpff_record_entry_get_data_as_utf8_string(
-				  record_entry,
-				  value_string,
-				  value_string_size,
-				  &error );
+			          record_entry,
+			          value_string,
+			          value_string_size,
+			          &error );
 
 			Py_END_ALLOW_THREADS
 
@@ -676,9 +678,9 @@ PyObject *pypff_message_get_conversation_topic(
 			 * of the string
 			 */
 			string_object = PyUnicode_DecodeUTF8(
-					 (char *) value_string,
-					 (Py_ssize_t) value_string_size - 1,
-					 NULL );
+			                 (char *) value_string,
+			                 (Py_ssize_t) value_string_size - 1,
+			                 NULL );
 
 			PyMem_Free(
 			 value_string );
@@ -688,8 +690,8 @@ PyObject *pypff_message_get_conversation_topic(
 		Py_BEGIN_ALLOW_THREADS
 
 		result = libpff_record_entry_free(
-			  &record_entry,
-			  &error );
+		          &record_entry,
+		          &error );
 
 		Py_END_ALLOW_THREADS
 
@@ -765,12 +767,12 @@ PyObject *pypff_message_get_conversation_index(
 	Py_BEGIN_ALLOW_THREADS
 
 	result = libpff_record_set_get_entry_by_type(
-		  pypff_item->record_set,
-		  LIBPFF_ENTRY_TYPE_MESSAGE_CONVERSATION_INDEX,
-		  LIBPFF_VALUE_TYPE_BINARY_DATA,
-		  &record_entry,
-		  0,
-		  &error );
+	          pypff_item->record_set,
+	          LIBPFF_ENTRY_TYPE_MESSAGE_CONVERSATION_INDEX,
+	          LIBPFF_VALUE_TYPE_BINARY_DATA,
+	          &record_entry,
+	          0,
+	          &error );
 
 	Py_END_ALLOW_THREADS
 
@@ -792,9 +794,9 @@ PyObject *pypff_message_get_conversation_index(
 		Py_BEGIN_ALLOW_THREADS
 
 		result = libpff_record_entry_get_data_size(
-			  record_entry,
-			  &value_data_size,
-			  &error );
+		          record_entry,
+		          &value_data_size,
+		          &error );
 
 		Py_END_ALLOW_THREADS
 
@@ -828,10 +830,10 @@ PyObject *pypff_message_get_conversation_index(
 			Py_BEGIN_ALLOW_THREADS
 
 			result = libpff_record_entry_get_data(
-				  record_entry,
-				  value_data,
-				  value_data_size,
-				  &error );
+			          record_entry,
+			          value_data,
+			          value_data_size,
+			          &error );
 
 			Py_END_ALLOW_THREADS
 
@@ -865,8 +867,8 @@ PyObject *pypff_message_get_conversation_index(
 		Py_BEGIN_ALLOW_THREADS
 
 		result = libpff_record_entry_free(
-			  &record_entry,
-			  &error );
+		          &record_entry,
+		          &error );
 
 		Py_END_ALLOW_THREADS
 
@@ -942,12 +944,12 @@ PyObject *pypff_message_get_sender_name(
 	Py_BEGIN_ALLOW_THREADS
 
 	result = libpff_record_set_get_entry_by_type(
-		  pypff_item->record_set,
-		  LIBPFF_ENTRY_TYPE_MESSAGE_SENDER_NAME,
-		  0,
-		  &record_entry,
-		  LIBPFF_ENTRY_VALUE_FLAG_MATCH_ANY_VALUE_TYPE,
-		  &error );
+	          pypff_item->record_set,
+	          LIBPFF_ENTRY_TYPE_MESSAGE_SENDER_NAME,
+	          0,
+	          &record_entry,
+	          LIBPFF_ENTRY_VALUE_FLAG_MATCH_ANY_VALUE_TYPE,
+	          &error );
 
 	Py_END_ALLOW_THREADS
 
@@ -991,7 +993,7 @@ PyObject *pypff_message_get_sender_name(
 		if( value_string_size > 0 )
 		{
 			value_string = (uint8_t *) PyMem_Malloc(
-						    sizeof( uint8_t ) * value_string_size );
+			                            sizeof( uint8_t ) * value_string_size );
 
 			if( value_string == NULL )
 			{
@@ -1005,10 +1007,10 @@ PyObject *pypff_message_get_sender_name(
 			Py_BEGIN_ALLOW_THREADS
 
 			result = libpff_record_entry_get_data_as_utf8_string(
-				  record_entry,
-				  value_string,
-				  value_string_size,
-				  &error );
+			          record_entry,
+			          value_string,
+			          value_string_size,
+			          &error );
 
 			Py_END_ALLOW_THREADS
 
@@ -1030,9 +1032,9 @@ PyObject *pypff_message_get_sender_name(
 			 * of the string
 			 */
 			string_object = PyUnicode_DecodeUTF8(
-					 (char *) value_string,
-					 (Py_ssize_t) value_string_size - 1,
-					 NULL );
+			                 (char *) value_string,
+			                 (Py_ssize_t) value_string_size - 1,
+			                 NULL );
 
 			PyMem_Free(
 			 value_string );
@@ -1042,8 +1044,8 @@ PyObject *pypff_message_get_sender_name(
 		Py_BEGIN_ALLOW_THREADS
 
 		result = libpff_record_entry_free(
-			  &record_entry,
-			  &error );
+		          &record_entry,
+		          &error );
 
 		Py_END_ALLOW_THREADS
 
@@ -1118,12 +1120,12 @@ PyObject *pypff_message_get_client_submit_time(
 	Py_BEGIN_ALLOW_THREADS
 
 	result = libpff_record_set_get_entry_by_type(
-		  pypff_item->record_set,
-		  LIBPFF_ENTRY_TYPE_MESSAGE_CLIENT_SUBMIT_TIME,
-		  LIBPFF_VALUE_TYPE_FILETIME,
-		  &record_entry,
-		  0,
-		  &error );
+	          pypff_item->record_set,
+	          LIBPFF_ENTRY_TYPE_MESSAGE_CLIENT_SUBMIT_TIME,
+	          LIBPFF_VALUE_TYPE_FILETIME,
+	          &record_entry,
+	          0,
+	          &error );
 
 	Py_END_ALLOW_THREADS
 
@@ -1170,8 +1172,8 @@ PyObject *pypff_message_get_client_submit_time(
 		Py_BEGIN_ALLOW_THREADS
 
 		result = libpff_record_entry_free(
-			  &record_entry,
-			  &error );
+		          &record_entry,
+		          &error );
 
 		Py_END_ALLOW_THREADS
 
@@ -1300,12 +1302,12 @@ PyObject *pypff_message_get_delivery_time(
 	Py_BEGIN_ALLOW_THREADS
 
 	result = libpff_record_set_get_entry_by_type(
-		  pypff_item->record_set,
-		  LIBPFF_ENTRY_TYPE_MESSAGE_DELIVERY_TIME,
-		  LIBPFF_VALUE_TYPE_FILETIME,
-		  &record_entry,
-		  0,
-		  &error );
+	          pypff_item->record_set,
+	          LIBPFF_ENTRY_TYPE_MESSAGE_DELIVERY_TIME,
+	          LIBPFF_VALUE_TYPE_FILETIME,
+	          &record_entry,
+	          0,
+	          &error );
 
 	Py_END_ALLOW_THREADS
 
@@ -1352,8 +1354,8 @@ PyObject *pypff_message_get_delivery_time(
 		Py_BEGIN_ALLOW_THREADS
 
 		result = libpff_record_entry_free(
-			  &record_entry,
-			  &error );
+		          &record_entry,
+		          &error );
 
 		Py_END_ALLOW_THREADS
 
@@ -1482,12 +1484,12 @@ PyObject *pypff_message_get_creation_time(
 	Py_BEGIN_ALLOW_THREADS
 
 	result = libpff_record_set_get_entry_by_type(
-		  pypff_item->record_set,
-		  LIBPFF_ENTRY_TYPE_MESSAGE_CREATION_TIME,
-		  LIBPFF_VALUE_TYPE_FILETIME,
-		  &record_entry,
-		  0,
-		  &error );
+	          pypff_item->record_set,
+	          LIBPFF_ENTRY_TYPE_MESSAGE_CREATION_TIME,
+	          LIBPFF_VALUE_TYPE_FILETIME,
+	          &record_entry,
+	          0,
+	          &error );
 
 	Py_END_ALLOW_THREADS
 
@@ -1534,8 +1536,8 @@ PyObject *pypff_message_get_creation_time(
 		Py_BEGIN_ALLOW_THREADS
 
 		result = libpff_record_entry_free(
-			  &record_entry,
-			  &error );
+		          &record_entry,
+		          &error );
 
 		Py_END_ALLOW_THREADS
 
@@ -1664,12 +1666,12 @@ PyObject *pypff_message_get_modification_time(
 	Py_BEGIN_ALLOW_THREADS
 
 	result = libpff_record_set_get_entry_by_type(
-		  pypff_item->record_set,
-		  LIBPFF_ENTRY_TYPE_MESSAGE_MODIFICATION_TIME,
-		  LIBPFF_VALUE_TYPE_FILETIME,
-		  &record_entry,
-		  0,
-		  &error );
+	          pypff_item->record_set,
+	          LIBPFF_ENTRY_TYPE_MESSAGE_MODIFICATION_TIME,
+	          LIBPFF_VALUE_TYPE_FILETIME,
+	          &record_entry,
+	          0,
+	          &error );
 
 	Py_END_ALLOW_THREADS
 
@@ -1716,8 +1718,8 @@ PyObject *pypff_message_get_modification_time(
 		Py_BEGIN_ALLOW_THREADS
 
 		result = libpff_record_entry_free(
-			  &record_entry,
-			  &error );
+		          &record_entry,
+		          &error );
 
 		Py_END_ALLOW_THREADS
 
@@ -1847,12 +1849,12 @@ PyObject *pypff_message_get_transport_headers(
 	Py_BEGIN_ALLOW_THREADS
 
 	result = libpff_record_set_get_entry_by_type(
-		  pypff_item->record_set,
-		  LIBPFF_ENTRY_TYPE_MESSAGE_TRANSPORT_HEADERS,
-		  0,
-		  &record_entry,
-		  LIBPFF_ENTRY_VALUE_FLAG_MATCH_ANY_VALUE_TYPE,
-		  &error );
+	          pypff_item->record_set,
+	          LIBPFF_ENTRY_TYPE_MESSAGE_TRANSPORT_HEADERS,
+	          0,
+	          &record_entry,
+	          LIBPFF_ENTRY_VALUE_FLAG_MATCH_ANY_VALUE_TYPE,
+	          &error );
 
 	Py_END_ALLOW_THREADS
 
@@ -1896,7 +1898,7 @@ PyObject *pypff_message_get_transport_headers(
 		if( value_string_size > 0 )
 		{
 			value_string = (uint8_t *) PyMem_Malloc(
-						    sizeof( uint8_t ) * value_string_size );
+			                            sizeof( uint8_t ) * value_string_size );
 
 			if( value_string == NULL )
 			{
@@ -1910,10 +1912,10 @@ PyObject *pypff_message_get_transport_headers(
 			Py_BEGIN_ALLOW_THREADS
 
 			result = libpff_record_entry_get_data_as_utf8_string(
-				  record_entry,
-				  value_string,
-				  value_string_size,
-				  &error );
+			          record_entry,
+			          value_string,
+			          value_string_size,
+			          &error );
 
 			Py_END_ALLOW_THREADS
 
@@ -1935,9 +1937,9 @@ PyObject *pypff_message_get_transport_headers(
 			 * of the string
 			 */
 			string_object = PyUnicode_DecodeUTF8(
-					 (char *) value_string,
-					 (Py_ssize_t) value_string_size - 1,
-					 NULL );
+			                 (char *) value_string,
+			                 (Py_ssize_t) value_string_size - 1,
+			                 NULL );
 
 			PyMem_Free(
 			 value_string );
@@ -1947,8 +1949,8 @@ PyObject *pypff_message_get_transport_headers(
 		Py_BEGIN_ALLOW_THREADS
 
 		result = libpff_record_entry_free(
-			  &record_entry,
-			  &error );
+		          &record_entry,
+		          &error );
 
 		Py_END_ALLOW_THREADS
 
@@ -2051,7 +2053,7 @@ PyObject *pypff_message_get_plain_text_body(
 		return( Py_None );
 	}
 	value_string = (uint8_t *) PyMem_Malloc(
-				    sizeof( uint8_t ) * value_string_size );
+	                            sizeof( uint8_t ) * value_string_size );
 
 	if( value_string == NULL )
 	{
@@ -2065,10 +2067,10 @@ PyObject *pypff_message_get_plain_text_body(
 	Py_BEGIN_ALLOW_THREADS
 
 	result = libpff_message_get_plain_text_body(
-		  pypff_item->item,
-		  value_string,
-		  value_string_size,
-		  &error );
+	          pypff_item->item,
+	          value_string,
+	          value_string_size,
+	          &error );
 
 	Py_END_ALLOW_THREADS
 
@@ -2089,12 +2091,12 @@ PyObject *pypff_message_get_plain_text_body(
 	 */
 #if PY_MAJOR_VERSION >= 3
 	string_object = PyBytes_FromStringAndSize(
-			 (char *) value_string,
-			 (Py_ssize_t) value_string_size - 1 );
+	                 (char *) value_string,
+	                 (Py_ssize_t) value_string_size - 1 );
 #else
 	string_object = PyString_FromStringAndSize(
-			 (char *) value_string,
-			 (Py_ssize_t) value_string_size - 1 );
+	                 (char *) value_string,
+	                 (Py_ssize_t) value_string_size - 1 );
 #endif
 	PyMem_Free(
 	 value_string );
@@ -2166,7 +2168,7 @@ PyObject *pypff_message_get_rtf_body(
 		return( Py_None );
 	}
 	value_string = (uint8_t *) PyMem_Malloc(
-				    sizeof( uint8_t ) * value_string_size );
+	                            sizeof( uint8_t ) * value_string_size );
 
 	if( value_string == NULL )
 	{
@@ -2180,10 +2182,10 @@ PyObject *pypff_message_get_rtf_body(
 	Py_BEGIN_ALLOW_THREADS
 
 	result = libpff_message_get_rtf_body(
-		  pypff_item->item,
-		  value_string,
-		  value_string_size,
-		  &error );
+	          pypff_item->item,
+	          value_string,
+	          value_string_size,
+	          &error );
 
 	Py_END_ALLOW_THREADS
 
@@ -2204,12 +2206,12 @@ PyObject *pypff_message_get_rtf_body(
 	 */
 #if PY_MAJOR_VERSION >= 3
 	string_object = PyBytes_FromStringAndSize(
-			 (char *) value_string,
-			 (Py_ssize_t) value_string_size - 1 );
+	                 (char *) value_string,
+	                 (Py_ssize_t) value_string_size - 1 );
 #else
 	string_object = PyString_FromStringAndSize(
-			 (char *) value_string,
-			 (Py_ssize_t) value_string_size - 1 );
+	                 (char *) value_string,
+	                 (Py_ssize_t) value_string_size - 1 );
 #endif
 	PyMem_Free(
 	 value_string );
@@ -2281,7 +2283,7 @@ PyObject *pypff_message_get_html_body(
 		return( Py_None );
 	}
 	value_string = (uint8_t *) PyMem_Malloc(
-				    sizeof( uint8_t ) * value_string_size );
+	                            sizeof( uint8_t ) * value_string_size );
 
 	if( value_string == NULL )
 	{
@@ -2295,10 +2297,10 @@ PyObject *pypff_message_get_html_body(
 	Py_BEGIN_ALLOW_THREADS
 
 	result = libpff_message_get_html_body(
-		  pypff_item->item,
-		  value_string,
-		  value_string_size,
-		  &error );
+	          pypff_item->item,
+	          value_string,
+	          value_string_size,
+	          &error );
 
 	Py_END_ALLOW_THREADS
 
@@ -2319,12 +2321,12 @@ PyObject *pypff_message_get_html_body(
 	 */
 #if PY_MAJOR_VERSION >= 3
 	string_object = PyBytes_FromStringAndSize(
-			 (char *) value_string,
-			 (Py_ssize_t) value_string_size - 1 );
+	                 (char *) value_string,
+	                 (Py_ssize_t) value_string_size - 1 );
 #else
 	string_object = PyString_FromStringAndSize(
-			 (char *) value_string,
-			 (Py_ssize_t) value_string_size - 1 );
+	                 (char *) value_string,
+	                 (Py_ssize_t) value_string_size - 1 );
 #endif
 	PyMem_Free(
 	 value_string );
@@ -2459,10 +2461,10 @@ PyObject *pypff_message_get_attachment_by_index(
 	Py_BEGIN_ALLOW_THREADS
 
 	result = libpff_item_get_record_set_by_index(
-		  ( (pypff_item_t *) sub_item_object )->item,
-		  0,
-		  &( ( (pypff_item_t *) sub_item_object )->record_set ),
-		  &error );
+	          ( (pypff_item_t *) sub_item_object )->item,
+	          0,
+	          &( ( (pypff_item_t *) sub_item_object )->record_set ),
+	          &error );
 
 	Py_END_ALLOW_THREADS
 
@@ -2594,6 +2596,8 @@ PyObject *pypff_message_get_recipients(
 	PyObject *sub_item_object = NULL;
 	static char *function     = "pypff_message_get_recipients";
 	int result                = 0;
+
+	PYPFF_UNREFERENCED_PARAMETER( arguments )
 
 	if( pypff_item == NULL )
 	{

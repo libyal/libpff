@@ -290,7 +290,7 @@ int libpff_free_map_read_file_io_handle(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
 		 LIBCERROR_ARGUMENT_ERROR_UNSUPPORTED_VALUE,
-		 "%s: unsupported allocation table type: 0x%08" PRIx32 "",
+		 "%s: unsupported allocation table type: 0x%08" PRIx32 ".",
 		 function,
 		 free_map_type );
 
@@ -298,7 +298,8 @@ int libpff_free_map_read_file_io_handle(
 		 */
 		goto on_error;
 	}
-	/* TODO */
+	/* TODO
+	 */
 	if( free_map_type == LIBPFF_FREE_MAP_TYPE_PAGE )
 	{
 		allocation_block_size = 512;

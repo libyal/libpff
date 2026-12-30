@@ -27,6 +27,7 @@
 #include <stdlib.h>
 #endif
 
+#include "pff_test_function_hooks.h"
 #include "pff_test_libcerror.h"
 #include "pff_test_macros.h"
 #include "pff_test_unused.h"
@@ -75,9 +76,10 @@ on_error:
 
 #if defined( _MSC_VER )
 
-	/* TODO add tests for pfftools_signal_initialize_memory_debug */
+	/* TODO add tests for pfftools_signal_initialize_memory_debug
+	 */
 
-#endif /* defined( _MSC_VER ) */
+#endif
 
 #endif /* defined( WINAPI ) */
 
@@ -123,6 +125,35 @@ int pff_test_tools_signal_attach(
 	libcerror_error_free(
 	 &error );
 
+#if !defined( WINAPI ) && defined( PFF_TEST_FUNCTION_HOOKS )
+	/* Test error cases with the signal function failing
+	 */
+	pff_test_signal_attempts_before_fail = 0;
+
+	result = pfftools_signal_attach(
+	          pff_test_tools_signal_handler_function,
+	          &error );
+
+	if( pff_test_signal_attempts_before_fail != -1 )
+	{
+		pff_test_signal_attempts_before_fail = -1;
+	}
+	else
+	{
+		PFF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		PFF_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#endif /* !defined( WINAPI ) && defined( PFF_TEST_FUNCTION_HOOKS ) */
+
 	return( 1 );
 
 on_error:
@@ -157,6 +188,47 @@ int pff_test_tools_signal_detach(
 	 "error",
 	 error );
 
+#if !defined( WINAPI ) && defined( PFF_TEST_FUNCTION_HOOKS )
+	/* Test error cases with the signal function failing
+	 */
+	pff_test_signal_attempts_before_fail = 0;
+
+	result = pfftools_signal_detach(
+	          &error );
+
+	if( pff_test_signal_attempts_before_fail != -1 )
+	{
+		pff_test_signal_attempts_before_fail = -1;
+	}
+	else
+	{
+		PFF_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		PFF_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+	/* Restore the default signal handler
+	 */
+	result = pfftools_signal_detach(
+	          &error );
+
+	PFF_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	PFF_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+#endif /* !defined( WINAPI ) && defined( PFF_TEST_FUNCTION_HOOKS ) */
+
 	return( 1 );
 
 on_error:
@@ -187,27 +259,27 @@ int main(
 
 	PFF_TEST_RUN(
 	 "pfftools_signal_handler",
-	 pff_test_tools_signal_handler )
+	 pff_test_tools_signal_handler );
 
 #if defined( _MSC_VER )
 
-	/* TODO add tests for pfftools_signal_initialize_memory_debug */
+	/* TODO add tests for pfftools_signal_initialize_memory_debug
+	 */
 
-#endif /* defined( _MSC_VER ) */
+#endif
 
 #endif /* defined( WINAPI ) */
 
 	PFF_TEST_RUN(
 	 "pfftools_signal_attach",
-	 pff_test_tools_signal_attach )
+	 pff_test_tools_signal_attach );
 
 	PFF_TEST_RUN(
 	 "pfftools_signal_detach",
-	 pff_test_tools_signal_detach )
+	 pff_test_tools_signal_detach );
 
 	return( EXIT_SUCCESS );
 
 on_error:
 	return( EXIT_FAILURE );
 }
-

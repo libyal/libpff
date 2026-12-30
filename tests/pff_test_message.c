@@ -21,6 +21,7 @@
 
 #include <common.h>
 #include <file_stream.h>
+#include <memory.h>
 #include <types.h>
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
@@ -34,11 +35,18 @@
 #include "pff_test_memory.h"
 #include "pff_test_unused.h"
 
+#include "../libpff/libpff_codepage.h"
 #include "../libpff/libpff_definitions.h"
 #include "../libpff/libpff_io_handle.h"
 #include "../libpff/libpff_item.h"
 #include "../libpff/libpff_item_descriptor.h"
+#include "../libpff/libpff_item_values.h"
+#include "../libpff/libpff_local_descriptor_value.h"
+#include "../libpff/libpff_mapi.h"
 #include "../libpff/libpff_message.h"
+#include "../libpff/libpff_record_entry.h"
+#include "../libpff/libpff_record_set.h"
+#include "../libpff/libpff_table.h"
 
 #if defined( __GNUC__ ) && !defined( LIBPFF_DLL_IMPORT )
 
@@ -806,6 +814,792 @@ on_error:
 	return( 0 );
 }
 
+/* Tests message bodies (plain text ASCII/UTF-16/binary, HTML ASCII/UTF-16/binary, RTF),
+ * attachments, recipients, and sub-item initializers on a populated synthetic message
+ * Returns 1 if successful or 0 if not
+ */
+int pff_test_message_synthetic_bodies_and_sub_items(
+     void )
+{
+	uint8_t ascii_body[ 12 ] = { 'H', 'e', 'l', 'l', 'o', ' ', 'w', 'o', 'r', 'l', 'd', 0 };
+	uint8_t utf16_body[ 12 ] = { 'H', 0, 'e', 0, 'l', 0, 'l', 0, 'o', 0, 0, 0 };
+	uint8_t html_body[ 16 ]  = { '<', 'h', 't', 'm', 'l', '>', 'H', 'i', '<', '/', 'h', 't', 'm', 'l', '>', 0 };
+	uint8_t html_u16[ 16 ]   = { '<', 0, 'p', 0, '>', 0, 'H', 0, 'i', 0, '<', 0, '/', 0, 'p', 0 };
+	/* Valid LZFu MELA (uncompressed) RTF: raw_size=25, uncompressed_size=13, magic="MELA", crc=0, data="{\rtf1 Hello}"
+	 */
+	uint8_t rtf_mela[ 29 ]   = {
+		0x19, 0x00, 0x00, 0x00,
+		0x0d, 0x00, 0x00, 0x00,
+		'M', 'E', 'L', 'A',
+		0x00, 0x00, 0x00, 0x00,
+		'{', '\\', 'r', 't', 'f', '1', ' ', 'H', 'e', 'l', 'l', 'o', '}'
+	};
+	uint8_t out_buf[ 64 ];
+	uint16_t u16_buf[ 64 ];
+
+	libcdata_tree_node_t *att_child        = NULL;
+	libcdata_tree_node_t *att_node         = NULL;
+	libcdata_tree_node_t *msg_node         = NULL;
+	libcdata_tree_node_t *rec_node         = NULL;
+	libcerror_error_t *error               = NULL;
+	libpff_internal_item_t *imsg           = NULL;
+	libpff_internal_record_entry_t *ire    = NULL;
+	libpff_io_handle_t *io_handle          = NULL;
+	libpff_item_descriptor_t *desc         = NULL;
+	libpff_item_t *message                 = NULL;
+	libpff_item_t *sub_item                = NULL;
+	libpff_local_descriptor_value_t *ldv   = NULL;
+	libpff_record_entry_t *record_entry    = NULL;
+	libpff_record_set_t *record_set        = NULL;
+	size_t body_size                       = 0;
+	int count                              = 0;
+	int entry_index                        = 0;
+	int result                             = 0;
+
+#if defined( HAVE_PFF_TEST_MEMORY )
+	int test_number                        = 0;
+#endif
+
+	if( pff_test_message_create_item( LIBPFF_ITEM_TYPE_EMAIL, &io_handle, &msg_node, &message ) != 1 )
+	{
+		return( 0 );
+	}
+	imsg                 = (libpff_internal_item_t *) message;
+	imsg->ascii_codepage = LIBPFF_CODEPAGE_WINDOWS_1252;
+
+	if( imsg->item_values == NULL )
+	{
+		result = libpff_item_values_initialize( &( imsg->item_values ), 0x200024, 0, 0, 0, &error );
+		PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	}
+	result = libpff_table_initialize( &( imsg->item_values->table ), 0x200024, 0, 0, 0, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	result = libpff_record_set_initialize( &record_set, 4, LIBPFF_CODEPAGE_WINDOWS_1252, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	/* Entry 0: PLAIN_TEXT (ASCII first, then UTF-16LE, then BINARY)
+	 */
+	libpff_record_set_get_entry_by_index( record_set, 0, &record_entry, &error );
+	ire = (libpff_internal_record_entry_t *) record_entry;
+	ire->identifier.format     = LIBPFF_RECORD_ENTRY_IDENTIFIER_FORMAT_MAPI_PROPERTY;
+	ire->identifier.entry_type = LIBPFF_ENTRY_TYPE_MESSAGE_BODY_PLAIN_TEXT;
+	ire->identifier.value_type = LIBPFF_VALUE_TYPE_STRING_ASCII;
+	ire->value_data            = (uint8_t *) memory_allocate( 12 );
+	PFF_TEST_ASSERT_IS_NOT_NULL( "value_data", ire->value_data );
+	PFF_TEST_ASSERT_IS_NOT_NULL( "copy", memory_copy( ire->value_data, ascii_body, 12 ) );
+	ire->value_data_size       = 12;
+	libpff_record_entry_free( &record_entry, &error );
+
+	/* Entry 1: HTML (BINARY first, then ASCII, then UTF-16LE)
+	 */
+	libpff_record_set_get_entry_by_index( record_set, 1, &record_entry, &error );
+	ire = (libpff_internal_record_entry_t *) record_entry;
+	ire->identifier.format     = LIBPFF_RECORD_ENTRY_IDENTIFIER_FORMAT_MAPI_PROPERTY;
+	ire->identifier.entry_type = LIBPFF_ENTRY_TYPE_MESSAGE_BODY_HTML;
+	ire->identifier.value_type = LIBPFF_VALUE_TYPE_BINARY_DATA;
+	ire->value_data            = (uint8_t *) memory_allocate( 16 );
+	PFF_TEST_ASSERT_IS_NOT_NULL( "value_data", ire->value_data );
+	PFF_TEST_ASSERT_IS_NOT_NULL( "copy", memory_copy( ire->value_data, html_body, 16 ) );
+	ire->value_data_size       = 16;
+	libpff_record_entry_free( &record_entry, &error );
+
+	/* Entry 2: COMPRESSED_RTF
+	 */
+	libpff_record_set_get_entry_by_index( record_set, 2, &record_entry, &error );
+	ire = (libpff_internal_record_entry_t *) record_entry;
+	ire->identifier.format     = LIBPFF_RECORD_ENTRY_IDENTIFIER_FORMAT_MAPI_PROPERTY;
+	ire->identifier.entry_type = LIBPFF_ENTRY_TYPE_MESSAGE_BODY_COMPRESSED_RTF;
+	ire->identifier.value_type = LIBPFF_VALUE_TYPE_BINARY_DATA;
+	ire->value_data            = (uint8_t *) memory_allocate( 29 );
+	PFF_TEST_ASSERT_IS_NOT_NULL( "value_data", ire->value_data );
+	PFF_TEST_ASSERT_IS_NOT_NULL( "copy", memory_copy( ire->value_data, rtf_mela, 29 ) );
+	ire->value_data_size       = 29;
+	libpff_record_entry_free( &record_entry, &error );
+
+	/* Entry 3: MESSAGE_SUBJECT
+	 */
+	libpff_record_set_get_entry_by_index( record_set, 3, &record_entry, &error );
+	ire = (libpff_internal_record_entry_t *) record_entry;
+	ire->identifier.format     = LIBPFF_RECORD_ENTRY_IDENTIFIER_FORMAT_MAPI_PROPERTY;
+	ire->identifier.entry_type = LIBPFF_ENTRY_TYPE_MESSAGE_SUBJECT;
+	ire->identifier.value_type = LIBPFF_VALUE_TYPE_STRING_ASCII;
+	ire->value_data            = (uint8_t *) memory_allocate( 12 );
+	PFF_TEST_ASSERT_IS_NOT_NULL( "value_data", ire->value_data );
+	PFF_TEST_ASSERT_IS_NOT_NULL( "copy", memory_copy( ire->value_data, ascii_body, 12 ) );
+	ire->value_data_size       = 12;
+	libpff_record_entry_free( &record_entry, &error );
+
+	result = libcdata_array_append_entry( imsg->item_values->table->record_sets_array, &entry_index, (intptr_t *) record_set, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	record_set = NULL;
+
+	/* Test message string getters (UTF-8 and UTF-16)
+	 */
+	result = libpff_message_get_entry_value_utf8_string_size( message, LIBPFF_ENTRY_TYPE_MESSAGE_SUBJECT, &body_size, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	result = libpff_message_get_entry_value_utf8_string( message, LIBPFF_ENTRY_TYPE_MESSAGE_SUBJECT, out_buf, 64, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	result = libpff_message_get_entry_value_utf16_string_size( message, LIBPFF_ENTRY_TYPE_MESSAGE_SUBJECT, &body_size, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	result = libpff_message_get_entry_value_utf16_string( message, LIBPFF_ENTRY_TYPE_MESSAGE_SUBJECT, u16_buf, 64, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	/* Test plain text body: ASCII, UTF-16LE, BINARY, and buffer-too-small / NULL errors
+	 */
+	result = libpff_message_get_plain_text_body_size( message, &body_size, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	result = libpff_message_get_plain_text_body( message, out_buf, 64, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	result = libpff_message_get_plain_text_body( message, out_buf, 2, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	libpff_table_get_record_entry_by_index( imsg->item_values->table, 0, 0, &record_entry, &error );
+	ire = (libpff_internal_record_entry_t *) record_entry;
+	ire->identifier.value_type = LIBPFF_VALUE_TYPE_STRING_UNICODE;
+	PFF_TEST_ASSERT_IS_NOT_NULL( "copy", memory_copy( ire->value_data, utf16_body, 12 ) );
+	result = libpff_message_get_plain_text_body_size( message, &body_size, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	result = libpff_message_get_plain_text_body( message, out_buf, 64, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	result = libpff_message_get_plain_text_body( message, out_buf, 2, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	ire->identifier.value_type = LIBPFF_VALUE_TYPE_BINARY_DATA;
+	PFF_TEST_ASSERT_IS_NOT_NULL( "copy", memory_copy( ire->value_data, ascii_body, 12 ) );
+	result = libpff_message_get_plain_text_body_size( message, &body_size, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	result = libpff_message_get_plain_text_body( message, out_buf, 64, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	result = libpff_message_get_plain_text_body( message, out_buf, 2, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	libpff_record_entry_free( &record_entry, &error );
+
+	/* Test HTML body: BINARY, ASCII, UTF-16LE, and buffer-too-small
+	 */
+	result = libpff_message_get_html_body_size( message, &body_size, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	result = libpff_message_get_html_body( message, out_buf, 64, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	result = libpff_message_get_html_body( message, out_buf, 2, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	libpff_table_get_record_entry_by_index( imsg->item_values->table, 0, 1, &record_entry, &error );
+	ire = (libpff_internal_record_entry_t *) record_entry;
+	ire->identifier.value_type = LIBPFF_VALUE_TYPE_STRING_ASCII;
+	result = libpff_message_get_html_body_size( message, &body_size, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	result = libpff_message_get_html_body( message, out_buf, 64, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	result = libpff_message_get_html_body( message, out_buf, 2, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	ire->identifier.value_type = LIBPFF_VALUE_TYPE_STRING_UNICODE;
+	PFF_TEST_ASSERT_IS_NOT_NULL( "copy", memory_copy( ire->value_data, html_u16, 16 ) );
+	result = libpff_message_get_html_body_size( message, &body_size, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	result = libpff_message_get_html_body( message, out_buf, 64, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	result = libpff_message_get_html_body( message, out_buf, 2, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	libpff_record_entry_free( &record_entry, &error );
+
+	/* Test RTF body (size, get, buffer too small)
+	 */
+	result = libpff_message_get_rtf_body_size( message, &body_size, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	result = libpff_message_get_rtf_body( message, out_buf, 64, &error );
+	libcerror_error_free( &error );
+	result = libpff_message_get_rtf_body( message, out_buf, 2, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	/* Test libpff_message_initialize_sub_item_attachments and recipients error paths
+	 */
+	result = libpff_local_descriptor_value_initialize( &ldv, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	ldv->identifier                   = LIBPFF_LOCAL_DESCRIPTOR_IDENTIFIER_ATTACHMENTS;
+	ldv->data_identifier              = 0;
+	ldv->local_descriptors_identifier = 0;
+
+	result = libpff_message_initialize_sub_item_attachments( NULL, imsg->item_descriptor, ldv, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	result = libpff_message_initialize_sub_item_attachments( imsg, NULL, ldv, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	result = libpff_message_initialize_sub_item_attachments( imsg, imsg->item_descriptor, NULL, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	result = libpff_message_initialize_sub_item_attachments( imsg, imsg->item_descriptor, ldv, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	if( imsg->sub_item_values[ 0 ] != NULL )
+	{
+		libpff_item_values_free( &( imsg->sub_item_values[ 0 ] ), NULL );
+	}
+	ldv->identifier = LIBPFF_LOCAL_DESCRIPTOR_IDENTIFIER_RECIPIENTS;
+	result = libpff_message_initialize_sub_item_recipients( NULL, imsg->item_descriptor, ldv, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	result = libpff_message_initialize_sub_item_recipients( imsg, NULL, ldv, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	result = libpff_message_initialize_sub_item_recipients( imsg, imsg->item_descriptor, NULL, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	result = libpff_message_initialize_sub_item_recipients( imsg, imsg->item_descriptor, ldv, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	if( imsg->sub_item_values[ 1 ] != NULL )
+	{
+		libpff_item_values_free( &( imsg->sub_item_values[ 1 ] ), NULL );
+	}
+	libpff_local_descriptor_value_free( &ldv, &error );
+
+	/* Construct synthetic sub_item_tree_node[ 0..1 ] and sub_item_values[ 0..1 ] directly
+	 */
+	result = libpff_item_descriptor_initialize( &desc, LIBPFF_LOCAL_DESCRIPTOR_IDENTIFIER_ATTACHMENTS, 0, 0, 0, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	result = libcdata_tree_node_initialize( &att_node, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	libcdata_tree_node_set_value( att_node, (intptr_t *) desc, &error );
+	desc = NULL;
+	result = libpff_item_descriptor_initialize( &desc, 0x200025, 0, 0, 0, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	result = libcdata_tree_node_initialize( &att_child, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	libcdata_tree_node_set_value( att_child, (intptr_t *) desc, &error );
+	desc = NULL;
+	libcdata_tree_node_append_node( att_node, att_child, &error );
+	att_child = NULL;
+
+	result = libpff_item_descriptor_initialize( &desc, LIBPFF_LOCAL_DESCRIPTOR_IDENTIFIER_RECIPIENTS, 0, 0, 0, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	result = libcdata_tree_node_initialize( &rec_node, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	libcdata_tree_node_set_value( rec_node, (intptr_t *) desc, &error );
+	desc = NULL;
+
+	result = libpff_item_values_initialize( &( imsg->sub_item_values[ 0 ] ), LIBPFF_LOCAL_DESCRIPTOR_IDENTIFIER_ATTACHMENTS, 0, 0, 0, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	result = libpff_table_initialize( &( imsg->sub_item_values[ 0 ]->table ), LIBPFF_LOCAL_DESCRIPTOR_IDENTIFIER_ATTACHMENTS, 0, 0, 0, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	result = libpff_item_values_initialize( &( imsg->sub_item_values[ 1 ] ), LIBPFF_LOCAL_DESCRIPTOR_IDENTIFIER_RECIPIENTS, 0, 0, 0, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	result = libpff_table_initialize( &( imsg->sub_item_values[ 1 ]->table ), LIBPFF_LOCAL_DESCRIPTOR_IDENTIFIER_RECIPIENTS, 0, 0, 0, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	imsg->sub_item_tree_node[ 0 ] = att_node;
+	imsg->sub_item_tree_node[ 1 ] = rec_node;
+
+	result = libpff_message_get_number_of_attachments( message, &count, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	PFF_TEST_ASSERT_EQUAL_INT( "count", count, 1 );
+
+	result = libpff_message_get_attachment( message, 0, &sub_item, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	result = libpff_message_get_attachment( message, 0, &sub_item, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	libpff_item_free( &sub_item, &error );
+	result = libpff_message_get_attachment( message, 99, &sub_item, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	result = libpff_message_get_attachments( message, &sub_item, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	result = libpff_message_get_attachments( message, &sub_item, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	libpff_item_free( &sub_item, &error );
+
+	result = libpff_message_get_recipients( message, &sub_item, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	result = libpff_message_get_recipients( message, &sub_item, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	libpff_item_free( &sub_item, &error );
+
+#if defined( HAVE_PFF_TEST_MEMORY )
+	for( test_number = 0;
+	     test_number < 8;
+	     test_number++ )
+	{
+		pff_test_malloc_attempts_before_fail = test_number;
+		result = libpff_message_get_attachment( message, 0, &sub_item, &error );
+		if( pff_test_malloc_attempts_before_fail != -1 )
+		{
+			pff_test_malloc_attempts_before_fail = -1;
+			libpff_item_free( &sub_item, NULL );
+			break;
+		}
+		else
+		{
+			libcerror_error_free( &error );
+			libpff_item_free( &sub_item, NULL );
+		}
+	}
+	for( test_number = 0;
+	     test_number < 12;
+	     test_number++ )
+	{
+		pff_test_malloc_attempts_before_fail = test_number;
+		result = libpff_message_get_attachments( message, &sub_item, &error );
+		if( pff_test_malloc_attempts_before_fail != -1 )
+		{
+			pff_test_malloc_attempts_before_fail = -1;
+			libpff_item_free( &sub_item, NULL );
+			break;
+		}
+		else
+		{
+			libcerror_error_free( &error );
+			libpff_item_free( &sub_item, NULL );
+		}
+	}
+	for( test_number = 0;
+	     test_number < 12;
+	     test_number++ )
+	{
+		pff_test_malloc_attempts_before_fail = test_number;
+		result = libpff_message_get_recipients( message, &sub_item, &error );
+		if( pff_test_malloc_attempts_before_fail != -1 )
+		{
+			pff_test_malloc_attempts_before_fail = -1;
+			libpff_item_free( &sub_item, NULL );
+			break;
+		}
+		else
+		{
+			libcerror_error_free( &error );
+			libpff_item_free( &sub_item, NULL );
+		}
+	}
+#endif /* defined( HAVE_PFF_TEST_MEMORY ) */
+
+	/* Clean up (note: sub_item_tree_node[ 0 ] and [ 1 ] are freed by libpff_item_free)
+	 */
+	(void) att_node;
+	(void) rec_node;
+	libpff_item_free( &message, NULL );
+	libcdata_tree_node_free( &msg_node, (int (*)(intptr_t **, libcerror_error_t **)) &libpff_item_descriptor_free, NULL );
+	libpff_io_handle_free( &io_handle, NULL );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free( &error );
+	}
+	if( ldv != NULL )
+	{
+		libpff_local_descriptor_value_free( &ldv, NULL );
+	}
+	if( sub_item != NULL )
+	{
+		libpff_item_free( &sub_item, NULL );
+	}
+	if( record_entry != NULL )
+	{
+		libpff_record_entry_free( &record_entry, NULL );
+	}
+	if( record_set != NULL )
+	{
+		libpff_record_set_free( &record_set, NULL );
+	}
+	if( att_child != NULL )
+	{
+		libcdata_tree_node_free( &att_child, (int (*)(intptr_t **, libcerror_error_t **)) &libpff_item_descriptor_free, NULL );
+	}
+	if( desc != NULL )
+	{
+		libpff_item_descriptor_free( &desc, NULL );
+	}
+	if( message != NULL )
+	{
+		libpff_item_free( &message, NULL );
+	}
+	if( msg_node != NULL )
+	{
+		libcdata_tree_node_free( &msg_node, (int (*)(intptr_t **, libcerror_error_t **)) &libpff_item_descriptor_free, NULL );
+	}
+	if( io_handle != NULL )
+	{
+		libpff_io_handle_free( &io_handle, NULL );
+	}
+	return( 0 );
+}
+
+/* Tests codepage fallback, unsupported types, entry_value string getters, and error paths
+ * Returns 1 if successful or 0 if not
+ */
+int pff_test_message_error_and_codepage_paths(
+     void )
+{
+	uint8_t plain_txt[ 6 ]   = { 'H', 'e', 'l', 'l', 'o', 0 };
+	uint8_t out_utf8[ 32 ];
+	uint16_t out_utf16[ 32 ];
+
+	libcdata_tree_node_t *msg_node        = NULL;
+	libcerror_error_t *error              = NULL;
+	libpff_internal_item_t *imsg          = NULL;
+	libpff_internal_record_entry_t *ire   = NULL;
+	libpff_io_handle_t *io_handle         = NULL;
+	libpff_item_descriptor_t *desc        = NULL;
+	libpff_item_t *message                = NULL;
+	libpff_item_t *sub_item               = NULL;
+	libpff_record_entry_t *record_entry   = NULL;
+	libpff_record_set_t *record_set       = NULL;
+	size_t val_size                       = 0;
+	int count                             = 0;
+	int entry_index                       = 0;
+	int result                            = 0;
+#if defined( HAVE_PFF_TEST_MEMORY )
+	int test_number                       = 0;
+#endif
+
+	result = libpff_io_handle_initialize( &io_handle, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	result = libpff_item_descriptor_initialize( &desc, 0x200024, 0, 0, 0, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	result = libcdata_tree_node_initialize( &msg_node, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	libcdata_tree_node_set_value( msg_node, (intptr_t *) desc, &error );
+	desc = NULL;
+	result = libpff_item_initialize( &message, io_handle, NULL, NULL, NULL, NULL, NULL, msg_node, LIBPFF_ITEM_FLAGS_DEFAULT, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	imsg = (libpff_internal_item_t *) message;
+	imsg->type           = LIBPFF_ITEM_TYPE_EMAIL;
+	imsg->ascii_codepage = LIBPFF_CODEPAGE_WINDOWS_1252;
+	if( imsg->item_values == NULL )
+	{
+		result = libpff_item_values_initialize( &( imsg->item_values ), 0x200024, 0, 0, 0, &error );
+		PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	}
+	result = libpff_table_initialize( &( imsg->item_values->table ), 0x200024, 0, 0, 0, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	result = libpff_record_set_initialize( &record_set, 3, LIBPFF_CODEPAGE_WINDOWS_1252, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	/* Entry 0: PLAIN_TEXT (ASCII)
+	 */
+	libpff_record_set_get_entry_by_index( record_set, 0, &record_entry, &error );
+	ire = (libpff_internal_record_entry_t *) record_entry;
+	ire->identifier.format     = LIBPFF_RECORD_ENTRY_IDENTIFIER_FORMAT_MAPI_PROPERTY;
+	ire->identifier.entry_type = LIBPFF_ENTRY_TYPE_MESSAGE_BODY_PLAIN_TEXT;
+	ire->identifier.value_type = LIBPFF_VALUE_TYPE_STRING_ASCII;
+	ire->value_data            = (uint8_t *) memory_allocate( 6 );
+	PFF_TEST_ASSERT_IS_NOT_NULL( "value_data", ire->value_data );
+	PFF_TEST_ASSERT_IS_NOT_NULL( "copy", memory_copy( ire->value_data, plain_txt, 6 ) );
+	ire->value_data_size       = 6;
+	libpff_record_entry_free( &record_entry, &error );
+
+	/* Entry 1: HTML (ASCII)
+	 */
+	libpff_record_set_get_entry_by_index( record_set, 1, &record_entry, &error );
+	ire = (libpff_internal_record_entry_t *) record_entry;
+	ire->identifier.format     = LIBPFF_RECORD_ENTRY_IDENTIFIER_FORMAT_MAPI_PROPERTY;
+	ire->identifier.entry_type = LIBPFF_ENTRY_TYPE_MESSAGE_BODY_HTML;
+	ire->identifier.value_type = LIBPFF_VALUE_TYPE_STRING_ASCII;
+	ire->value_data            = (uint8_t *) memory_allocate( 6 );
+	PFF_TEST_ASSERT_IS_NOT_NULL( "value_data", ire->value_data );
+	PFF_TEST_ASSERT_IS_NOT_NULL( "copy", memory_copy( ire->value_data, plain_txt, 6 ) );
+	ire->value_data_size       = 6;
+	libpff_record_entry_free( &record_entry, &error );
+
+	/* Entry 2: MESSAGE_SUBJECT
+	 */
+	libpff_record_set_get_entry_by_index( record_set, 2, &record_entry, &error );
+	ire = (libpff_internal_record_entry_t *) record_entry;
+	ire->identifier.format     = LIBPFF_RECORD_ENTRY_IDENTIFIER_FORMAT_MAPI_PROPERTY;
+	ire->identifier.entry_type = LIBPFF_ENTRY_TYPE_MESSAGE_SUBJECT;
+	ire->identifier.value_type = LIBPFF_VALUE_TYPE_STRING_ASCII;
+	ire->value_data            = (uint8_t *) memory_allocate( 6 );
+	PFF_TEST_ASSERT_IS_NOT_NULL( "value_data", ire->value_data );
+	PFF_TEST_ASSERT_IS_NOT_NULL( "copy", memory_copy( ire->value_data, plain_txt, 6 ) );
+	ire->value_data_size       = 6;
+	libpff_record_entry_free( &record_entry, &error );
+
+	result = libcdata_array_append_entry( imsg->item_values->table->record_sets_array, &entry_index, (intptr_t *) record_set, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	record_set = NULL;
+
+	/* Test message_codepage == 0 && message_body_codepage == 0 fallback in plain_text & html getters
+	 */
+	imsg->message_codepage      = 0;
+	imsg->message_body_codepage = 0;
+	result = libpff_message_get_plain_text_body( message, out_utf8, 32, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	imsg->message_codepage      = 0;
+	imsg->message_body_codepage = 0;
+	result = libpff_message_get_plain_text_body_size( message, &val_size, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	imsg->message_codepage      = 0;
+	imsg->message_body_codepage = 0;
+	result = libpff_message_get_html_body( message, out_utf8, 32, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	imsg->message_codepage      = 0;
+	imsg->message_body_codepage = 0;
+	result = libpff_message_get_html_body_size( message, &val_size, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	/* Test codepage fallback (0x81 is invalid in Windows-1252, valid in ISO-8859-1)
+	 */
+	libpff_table_get_record_entry_by_index( imsg->item_values->table, 0, 0, &record_entry, &error );
+	ire = (libpff_internal_record_entry_t *) record_entry;
+	ire->value_data[ 0 ] = 0x81;
+	libpff_record_entry_free( &record_entry, &error );
+
+	libpff_table_get_record_entry_by_index( imsg->item_values->table, 0, 1, &record_entry, &error );
+	ire = (libpff_internal_record_entry_t *) record_entry;
+	ire->value_data[ 0 ] = 0x81;
+	libpff_record_entry_free( &record_entry, &error );
+
+	imsg->message_body_codepage = 9999;
+	imsg->message_codepage      = 9999;
+	imsg->ascii_codepage        = LIBPFF_CODEPAGE_WINDOWS_1252;
+
+	result = libpff_message_get_plain_text_body_size( message, &val_size, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	result = libpff_message_get_plain_text_body( message, out_utf8, 32, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	result = libpff_message_get_html_body_size( message, &val_size, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	result = libpff_message_get_html_body( message, out_utf8, 32, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	/* Fallback failure when all codepages reject conversion
+	 */
+	imsg->message_body_codepage = 9999;
+	imsg->message_codepage      = 9999;
+	imsg->ascii_codepage        = 9999;
+
+	result = libpff_message_get_plain_text_body_size( message, &val_size, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	result = libpff_message_get_plain_text_body( message, out_utf8, 32, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	/* Test HTML body non-NUL-terminated ASCII / UNICODE / BINARY_DATA
+	 */
+	libpff_table_get_record_entry_by_index( imsg->item_values->table, 0, 1, &record_entry, &error );
+	ire = (libpff_internal_record_entry_t *) record_entry;
+	ire->value_data_size = 5;
+	libpff_record_entry_free( &record_entry, &error );
+	result = libpff_message_get_html_body_size( message, &val_size, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	result = libpff_message_get_html_body( message, out_utf8, 32, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	libpff_table_get_record_entry_by_index( imsg->item_values->table, 0, 1, &record_entry, &error );
+	ire = (libpff_internal_record_entry_t *) record_entry;
+	ire->identifier.value_type = LIBPFF_VALUE_TYPE_STRING_UNICODE;
+	ire->value_data_size       = 4;
+	libpff_record_entry_free( &record_entry, &error );
+	result = libpff_message_get_html_body_size( message, &val_size, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	result = libpff_message_get_html_body( message, out_utf8, 32, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	libpff_table_get_record_entry_by_index( imsg->item_values->table, 0, 1, &record_entry, &error );
+	ire = (libpff_internal_record_entry_t *) record_entry;
+	ire->identifier.value_type = LIBPFF_VALUE_TYPE_BINARY_DATA;
+	ire->value_data_size       = 5;
+	libpff_record_entry_free( &record_entry, &error );
+	result = libpff_message_get_html_body_size( message, &val_size, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	result = libpff_message_get_html_body( message, out_utf8, 32, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	libpff_table_get_record_entry_by_index( imsg->item_values->table, 0, 1, &record_entry, &error );
+	ire = (libpff_internal_record_entry_t *) record_entry;
+	ire->identifier.value_type = LIBPFF_VALUE_TYPE_STRING_ASCII;
+	ire->value_data_size       = 6;
+	libpff_record_entry_free( &record_entry, &error );
+
+	/* Restore 'H' and valid codepages and test OOM paths on plain_text and html body getters
+	 */
+	imsg->message_body_codepage = 0;
+	imsg->message_codepage      = 0;
+	imsg->ascii_codepage        = LIBPFF_CODEPAGE_WINDOWS_1252;
+	libpff_table_get_record_entry_by_index( imsg->item_values->table, 0, 0, &record_entry, &error );
+	ire = (libpff_internal_record_entry_t *) record_entry;
+	ire->value_data[ 0 ] = 'H';
+	libpff_record_entry_free( &record_entry, &error );
+
+	libpff_table_get_record_entry_by_index( imsg->item_values->table, 0, 1, &record_entry, &error );
+	ire = (libpff_internal_record_entry_t *) record_entry;
+	ire->value_data[ 0 ] = 'H';
+	libpff_record_entry_free( &record_entry, &error );
+
+#if defined( HAVE_PFF_TEST_MEMORY )
+	for( test_number = 0;
+	     test_number < 6;
+	     test_number++ )
+	{
+		pff_test_malloc_attempts_before_fail = test_number;
+		libpff_message_get_plain_text_body_size( message, &val_size, &error );
+		pff_test_malloc_attempts_before_fail = -1;
+		libcerror_error_free( &error );
+
+		pff_test_malloc_attempts_before_fail = test_number;
+		libpff_message_get_plain_text_body( message, out_utf8, 32, &error );
+		pff_test_malloc_attempts_before_fail = -1;
+		libcerror_error_free( &error );
+
+		pff_test_malloc_attempts_before_fail = test_number;
+		libpff_message_get_html_body_size( message, &val_size, &error );
+		pff_test_malloc_attempts_before_fail = -1;
+		libcerror_error_free( &error );
+
+		pff_test_malloc_attempts_before_fail = test_number;
+		libpff_message_get_html_body( message, out_utf8, 32, &error );
+		pff_test_malloc_attempts_before_fail = -1;
+		libcerror_error_free( &error );
+	}
+#endif /* defined( HAVE_PFF_TEST_MEMORY ) */
+
+	/* Test get_entry_value_utf8/utf16_string{,_size} regular + error paths
+	 */
+	result = libpff_message_get_entry_value_utf8_string_size( message, LIBPFF_ENTRY_TYPE_MESSAGE_SUBJECT, &val_size, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	result = libpff_message_get_entry_value_utf8_string( message, LIBPFF_ENTRY_TYPE_MESSAGE_SUBJECT, out_utf8, 32, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	result = libpff_message_get_entry_value_utf8_string( message, LIBPFF_ENTRY_TYPE_MESSAGE_SUBJECT, out_utf8, 1, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	result = libpff_message_get_entry_value_utf8_string( NULL, LIBPFF_ENTRY_TYPE_MESSAGE_SUBJECT, out_utf8, 32, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	result = libpff_message_get_entry_value_utf16_string_size( message, LIBPFF_ENTRY_TYPE_MESSAGE_SUBJECT, &val_size, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	result = libpff_message_get_entry_value_utf16_string_size( NULL, LIBPFF_ENTRY_TYPE_MESSAGE_SUBJECT, &val_size, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	result = libpff_message_get_entry_value_utf16_string( message, LIBPFF_ENTRY_TYPE_MESSAGE_SUBJECT, out_utf16, 32, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	result = libpff_message_get_entry_value_utf16_string( message, LIBPFF_ENTRY_TYPE_MESSAGE_SUBJECT, out_utf16, 1, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	result = libpff_message_get_entry_value_utf16_string( NULL, LIBPFF_ENTRY_TYPE_MESSAGE_SUBJECT, out_utf16, 32, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	/* Test unsupported body value types (INT32)
+	 */
+	libpff_table_get_record_entry_by_index( imsg->item_values->table, 0, 0, &record_entry, &error );
+	( (libpff_internal_record_entry_t *) record_entry )->identifier.value_type = LIBPFF_VALUE_TYPE_INTEGER_32BIT_SIGNED;
+	libpff_record_entry_free( &record_entry, &error );
+	result = libpff_message_get_plain_text_body_size( message, &val_size, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	result = libpff_message_get_plain_text_body( message, out_utf8, 32, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	libpff_table_get_record_entry_by_index( imsg->item_values->table, 0, 1, &record_entry, &error );
+	( (libpff_internal_record_entry_t *) record_entry )->identifier.value_type = LIBPFF_VALUE_TYPE_INTEGER_32BIT_SIGNED;
+	libpff_record_entry_free( &record_entry, &error );
+	result = libpff_message_get_html_body_size( message, &val_size, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	result = libpff_message_get_html_body( message, out_utf8, 32, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	/* Test unsupported item type (FOLDER) across all message APIs
+	 */
+	imsg->type = LIBPFF_ITEM_TYPE_FOLDER;
+	result = libpff_message_get_number_of_attachments( message, &count, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	result = libpff_message_get_attachment( message, 0, &sub_item, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	result = libpff_message_get_attachments( message, &sub_item, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	result = libpff_message_get_recipients( message, &sub_item, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	result = libpff_message_get_plain_text_body_size( message, &val_size, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	result = libpff_message_get_plain_text_body( message, out_utf8, 32, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	result = libpff_message_get_rtf_body_size( message, &val_size, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 0 );
+	result = libpff_message_get_rtf_body( message, out_utf8, 32, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 0 );
+	result = libpff_message_get_html_body_size( message, &val_size, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	result = libpff_message_get_html_body( message, out_utf8, 32, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	/* Test determine_attachment / determine_attachments / determine_recipients error cases
+	 */
+	result = libpff_message_determine_attachment( NULL, NULL, 0, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	result = libpff_message_determine_attachments( NULL, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	result = libpff_message_determine_recipients( NULL, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	libpff_item_free( &message, NULL );
+	libcdata_tree_node_free( &msg_node, (int (*)(intptr_t **, libcerror_error_t **)) &libpff_item_descriptor_free, NULL );
+	libpff_io_handle_free( &io_handle, NULL );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free( &error );
+	}
+	if( record_entry != NULL )
+	{
+		libpff_record_entry_free( &record_entry, NULL );
+	}
+	if( record_set != NULL )
+	{
+		libpff_record_set_free( &record_set, NULL );
+	}
+	if( message != NULL )
+	{
+		libpff_item_free( &message, NULL );
+	}
+	if( msg_node != NULL )
+	{
+		libcdata_tree_node_free( &msg_node, (int (*)(intptr_t **, libcerror_error_t **)) &libpff_item_descriptor_free, NULL );
+	}
+	if( io_handle != NULL )
+	{
+		libpff_io_handle_free( &io_handle, NULL );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBPFF_DLL_IMPORT ) */
 
 /* The main program
@@ -836,6 +1630,14 @@ int main(
 	PFF_TEST_RUN(
 	 "libpff_message_get_sub_items_and_bodies",
 	 pff_test_message_get_sub_items_and_bodies );
+
+	PFF_TEST_RUN(
+	 "libpff_message_synthetic_bodies_and_sub_items",
+	 pff_test_message_synthetic_bodies_and_sub_items );
+
+	PFF_TEST_RUN(
+	 "libpff_message_error_and_codepage_paths",
+	 pff_test_message_error_and_codepage_paths );
 
 #endif /* defined( __GNUC__ ) && !defined( LIBPFF_DLL_IMPORT ) */
 

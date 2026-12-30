@@ -31,9 +31,9 @@
 #include "libpff_libcnotify.h"
 #include "libpff_libfcache.h"
 #include "libpff_libfdata.h"
-#include "libpff_local_descriptors_node.h"
 #include "libpff_local_descriptor_value.h"
 #include "libpff_local_descriptors.h"
+#include "libpff_local_descriptors_node.h"
 #include "libpff_offsets_index.h"
 #include "libpff_unused.h"
 
@@ -356,7 +356,8 @@ int libpff_local_descriptors_get_leaf_node_from_node_by_identifier(
 		 data_identifier );
 	}
 #endif
-/* TODO handle multiple recovered offsets index values */
+/* TODO handle multiple recovered offsets index values
+ */
 	result = libpff_offsets_index_get_index_value_by_identifier(
 	          local_descriptors->offsets_index,
 	          io_handle,
@@ -531,15 +532,15 @@ int libpff_local_descriptors_get_leaf_node_from_node_by_identifier(
 	if( local_descriptors_node->level != LIBPFF_INDEX_NODE_LEVEL_LEAF )
 	{
 		result = libpff_local_descriptors_get_leaf_node_from_node_by_identifier(
-			  local_descriptors,
+		          local_descriptors,
 		          io_handle,
-			  file_io_handle,
-			  identifier,
-			  sub_node_identifier,
-			  leaf_node,
-			  leaf_node_entry_index,
-			  recursion_depth + 1,
-			  error );
+		          file_io_handle,
+		          identifier,
+		          sub_node_identifier,
+		          leaf_node,
+		          leaf_node_entry_index,
+		          recursion_depth + 1,
+		          error );
 
 		if( result == -1 )
 		{
@@ -656,15 +657,15 @@ int libpff_local_descriptors_get_value_by_identifier(
 	}
 #endif
 	result = libpff_local_descriptors_get_leaf_node_from_node_by_identifier(
-		  local_descriptors,
-		  io_handle,
-		  file_io_handle,
-		  identifier,
-		  local_descriptors->root_node_data_identifier,
-		  &leaf_node,
-		  &leaf_node_entry_index,
-		  0,
-		  error );
+	          local_descriptors,
+	          io_handle,
+	          file_io_handle,
+	          identifier,
+	          local_descriptors->root_node_data_identifier,
+	          &leaf_node,
+	          &leaf_node_entry_index,
+	          0,
+	          error );
 
 	if( result == -1 )
 	{

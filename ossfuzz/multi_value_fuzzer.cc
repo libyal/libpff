@@ -216,13 +216,12 @@ int LLVMFuzzerTestOneInput(
 												value_data_size = 0;
 
 												if( libpff_multi_value_get_value(
-													    multi_value,
-													    value_index,
-													    &value_type,
-													    &value_data,
-													    &( value_data_size ),
-													    NULL ) == 1
-												)
+												     multi_value,
+												     value_index,
+												     &value_type,
+												     &value_data,
+												     &value_data_size,
+												     NULL ) == 1 )
 												{
 													if( value_data_size > 0
 													 && value_data != NULL )

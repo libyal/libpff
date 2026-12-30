@@ -21,6 +21,7 @@
 
 #include <common.h>
 #include <file_stream.h>
+#include <memory.h>
 #include <types.h>
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
@@ -30,12 +31,16 @@
 #include "pff_test_functions.h"
 #include "pff_test_libbfio.h"
 #include "pff_test_libcerror.h"
+#include "pff_test_libcnotify.h"
+#include "pff_test_libfcache.h"
+#include "pff_test_libfdata.h"
 #include "pff_test_libpff.h"
 #include "pff_test_macros.h"
 #include "pff_test_memory.h"
 #include "pff_test_unused.h"
 
 #include "../libpff/libpff_data_block.h"
+#include "../libpff/libpff_definitions.h"
 #include "../libpff/libpff_io_handle.h"
 
 uint8_t pff_test_data_block_data_32bit[ 1408 ] = {
@@ -2030,6 +2035,245 @@ on_error:
 	return( 0 );
 }
 
+/* Tests libpff_data_block_decrypt_data, clone with data, and read_element_data
+ * Returns 1 if successful or 0 if not
+ */
+int pff_test_data_block_decrypt_and_element_data(
+     void )
+{
+	FILE *notify_stream                  = NULL;
+	libbfio_handle_t *file_io_handle     = NULL;
+	libcerror_error_t *error             = NULL;
+	libfcache_cache_t *cache             = NULL;
+	libfdata_list_t *data_list           = NULL;
+	libpff_data_block_t *cloned_block    = NULL;
+	libpff_data_block_t *data_block      = NULL;
+	libpff_data_block_t *elem_block      = NULL;
+	libpff_io_handle_t *io_handle        = NULL;
+	int element_index                    = 0;
+	int result                           = 0;
+
+#if defined( HAVE_PFF_TEST_MEMORY )
+	int test_number                      = 0;
+#endif
+
+	notify_stream = tmpfile();
+
+	if( notify_stream != NULL )
+	{
+		libcnotify_stream_set(
+		 notify_stream,
+		 NULL );
+		libcnotify_verbose_set(
+		 1 );
+	}
+	result = libpff_io_handle_initialize( &io_handle, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	io_handle->file_type       = LIBPFF_FILE_TYPE_32BIT;
+	io_handle->encryption_type = LIBPFF_ENCRYPTION_TYPE_NONE;
+
+	result = pff_test_open_file_io_handle( &file_io_handle, pff_test_data_block_data_32bit, 1408, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	/* Read 32-bit compressible-encrypted table block while encryption_type == NONE
+	 * to exercise forced decryption detection
+	 */
+	result = libpff_data_block_initialize( &data_block, io_handle, LIBPFF_DESCRIPTOR_IDENTIFIER_MESSAGE_STORE, 0x00000104, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	result = libpff_data_block_read_file_io_handle( data_block, file_io_handle, 0, 1384, LIBPFF_FILE_TYPE_32BIT, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	/* Clone data block with non-NULL data (and test malloc/memcpy failure)
+	 */
+	result = libpff_data_block_clone( &cloned_block, data_block, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+	libpff_data_block_free( &cloned_block, &error );
+
+#if defined( HAVE_PFF_TEST_MEMORY )
+	for( test_number = 0;
+	     test_number < 2;
+	     test_number++ )
+	{
+		pff_test_malloc_attempts_before_fail = test_number;
+		result = libpff_data_block_clone( &cloned_block, data_block, &error );
+		if( pff_test_malloc_attempts_before_fail != -1 )
+		{
+			pff_test_malloc_attempts_before_fail = -1;
+			if( cloned_block != NULL )
+			{
+				libpff_data_block_free( &cloned_block, NULL );
+			}
+		}
+		else
+		{
+			PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+			libcerror_error_free( &error );
+		}
+	}
+	pff_test_memcpy_attempts_before_fail = 0;
+	result = libpff_data_block_clone( &cloned_block, data_block, &error );
+	if( pff_test_memcpy_attempts_before_fail != -1 )
+	{
+		pff_test_memcpy_attempts_before_fail = -1;
+		if( cloned_block != NULL )
+		{
+			libpff_data_block_free( &cloned_block, NULL );
+		}
+	}
+	else
+	{
+		PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+		libcerror_error_free( &error );
+	}
+#endif /* defined( HAVE_PFF_TEST_MEMORY ) */
+
+	/* Decrypt with encryption_type == NONE on MESSAGE_STORE -> triggers force_decryption
+	 */
+	result = libpff_data_block_decrypt_data( data_block, 0, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	/* Now io_handle->force_decryption == 1; test non-table descriptor path
+	 */
+	data_block->descriptor_identifier = 0x200025;
+	result = libpff_data_block_decrypt_data( data_block, 0, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	/* Test INTERNAL flag (unencrypted), IGNORE_FORCE_DECRYPTION, COMPRESSIBLE, HIGH, invalid type
+	 */
+	data_block->data_identifier = 0x00000102;
+	result = libpff_data_block_decrypt_data( data_block, 0, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	data_block->data_identifier = 0x00000104;
+	result = libpff_data_block_decrypt_data( data_block, LIBPFF_READ_FLAG_IGNORE_FORCE_DECRYPTION, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	io_handle->encryption_type = LIBPFF_ENCRYPTION_TYPE_COMPRESSIBLE;
+	result = libpff_data_block_decrypt_data( data_block, 0, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	io_handle->encryption_type = LIBPFF_ENCRYPTION_TYPE_HIGH;
+	result = libpff_data_block_decrypt_data( data_block, 0, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	io_handle->encryption_type = 0xff;
+	result = libpff_data_block_decrypt_data( data_block, 0, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	io_handle->encryption_type = LIBPFF_ENCRYPTION_TYPE_COMPRESSIBLE;
+
+	/* Error cases for decrypt_data
+	 */
+	result = libpff_data_block_decrypt_data( NULL, 0, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	data_block->io_handle = NULL;
+	result = libpff_data_block_decrypt_data( data_block, 0, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	data_block->io_handle = io_handle;
+
+	memory_free( data_block->data );
+	data_block->data = NULL;
+	result = libpff_data_block_decrypt_data( data_block, 0, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	/* Test libpff_data_block_read_element_data via libfdata_list + libfcache
+	 */
+	result = libfdata_list_initialize(
+	          &data_list,
+	          (intptr_t *) data_block,
+	          (int (*)(intptr_t **, libcerror_error_t **)) &libpff_data_block_free,
+	          (int (*)(intptr_t **, intptr_t *, libcerror_error_t **)) &libpff_data_block_clone,
+	          (int (*)(intptr_t *, intptr_t *, libfdata_list_element_t *, libfdata_cache_t *, int, off64_t, size64_t, uint32_t, uint8_t, libcerror_error_t **)) &libpff_data_block_read_element_data,
+	          NULL,
+	          LIBFDATA_DATA_HANDLE_FLAG_NON_MANAGED,
+	          &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	result = libfdata_list_append_element( data_list, &element_index, 0, 0, 1384, 0, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	result = libfcache_cache_initialize( &cache, 1, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	result = libfdata_list_get_element_value_by_index( data_list, (intptr_t *) file_io_handle, (libfdata_cache_t *) cache, 0, (intptr_t **) &elem_block, 0, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, 1 );
+
+	/* Direct error cases for libpff_data_block_read_element_data
+	 */
+	result = libpff_data_block_read_element_data( NULL, file_io_handle, NULL, cache, 0, 0, 1344, 0, 0, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	data_block->io_handle = NULL;
+	result = libpff_data_block_read_element_data( data_block, file_io_handle, NULL, cache, 0, 0, 1344, 0, 0, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+	data_block->io_handle = io_handle;
+
+	result = libpff_data_block_read_element_data( data_block, file_io_handle, NULL, cache, 0, 0, (size64_t) UINT32_MAX + 1, 0, 0, &error );
+	PFF_TEST_ASSERT_EQUAL_INT( "result", result, -1 );
+	libcerror_error_free( &error );
+
+	/* Clean up
+	 */
+	if( notify_stream != NULL )
+	{
+		libcnotify_verbose_set( 0 );
+		libcnotify_stream_set( stderr, NULL );
+		fclose( notify_stream );
+		notify_stream = NULL;
+	}
+	libfcache_cache_free( &cache, NULL );
+	libfdata_list_free( &data_list, NULL );
+	pff_test_close_file_io_handle( &file_io_handle, NULL );
+	libpff_data_block_free( &data_block, NULL );
+	libpff_io_handle_free( &io_handle, NULL );
+
+	return( 1 );
+
+on_error:
+	if( notify_stream != NULL )
+	{
+		libcnotify_verbose_set( 0 );
+		libcnotify_stream_set( stderr, NULL );
+		fclose( notify_stream );
+	}
+	if( error != NULL )
+	{
+		libcerror_error_free( &error );
+	}
+	if( cache != NULL )
+	{
+		libfcache_cache_free( &cache, NULL );
+	}
+	if( data_list != NULL )
+	{
+		libfdata_list_free( &data_list, NULL );
+	}
+	if( cloned_block != NULL )
+	{
+		libpff_data_block_free( &cloned_block, NULL );
+	}
+	if( file_io_handle != NULL )
+	{
+		pff_test_close_file_io_handle( &file_io_handle, NULL );
+	}
+	if( data_block != NULL )
+	{
+		libpff_data_block_free( &data_block, NULL );
+	}
+	if( io_handle != NULL )
+	{
+		libpff_io_handle_free( &io_handle, NULL );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBPFF_DLL_IMPORT ) */
 
 /* The main program
@@ -2069,9 +2313,9 @@ int main(
 	 "libpff_data_block_read_file_io_handle",
 	 pff_test_data_block_read_file_io_handle );
 
-	/* TODO: add tests for libpff_data_block_read_element_data */
-
-	/* TODO: add tests for libpff_data_block_decrypt_data */
+	PFF_TEST_RUN(
+	 "libpff_data_block_decrypt_and_element_data",
+	 pff_test_data_block_decrypt_and_element_data );
 
 #endif /* defined( __GNUC__ ) && !defined( LIBPFF_DLL_IMPORT ) */
 

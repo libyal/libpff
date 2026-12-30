@@ -39,6 +39,7 @@
 #include "libpff_libfcache.h"
 #include "libpff_libfdata.h"
 #include "libpff_libfmapi.h"
+#include "libpff_libuna.h"
 #include "libpff_local_descriptor_value.h"
 #include "libpff_mapi.h"
 #include "libpff_record_entry.h"
@@ -173,9 +174,9 @@ int libpff_folder_get_type(
 				folder_type = LIBPFF_ITEM_TYPE_EMAIL;
 			}
 			else if( narrow_string_compare(
-				  container_class_string,
-				  "IPF.Task",
-				  8 ) == 0 )
+			          container_class_string,
+			          "IPF.Task",
+			          8 ) == 0 )
 			{
 				folder_type = LIBPFF_ITEM_TYPE_TASK;
 			}
@@ -190,9 +191,9 @@ int libpff_folder_get_type(
 				folder_type = LIBPFF_ITEM_TYPE_CONTACT;
 			}
 			else if( narrow_string_compare(
-				  container_class_string,
-				  "IPF.Journal",
-				  11 ) == 0 )
+			          container_class_string,
+			          "IPF.Journal",
+			          11 ) == 0 )
 			{
 				folder_type = LIBPFF_ITEM_TYPE_ACTIVITY;
 			}
@@ -207,9 +208,9 @@ int libpff_folder_get_type(
 				folder_type = LIBPFF_ITEM_TYPE_APPOINTMENT;
 			}
 			else if( narrow_string_compare(
-				  container_class_string,
-				  "IPF.StickyNote",
-				  15 ) == 0 )
+			          container_class_string,
+			          "IPF.StickyNote",
+			          15 ) == 0 )
 			{
 				folder_type = LIBPFF_ITEM_TYPE_NOTE;
 			}
@@ -494,13 +495,13 @@ int libpff_folder_determine_sub_folders(
 		sub_folders_descriptor_identifier = internal_item->item_descriptor->descriptor_identifier + 11;
 
 		result = libpff_descriptors_index_get_index_value_by_identifier(
-			  internal_item->descriptors_index,
-			  internal_item->io_handle,
-			  internal_item->file_io_handle,
-			  sub_folders_descriptor_identifier,
-			  internal_item->item_descriptor->recovered,
-			  &descriptor_index_value,
-			  error );
+		          internal_item->descriptors_index,
+		          internal_item->io_handle,
+		          internal_item->file_io_handle,
+		          sub_folders_descriptor_identifier,
+		          internal_item->item_descriptor->recovered,
+		          &descriptor_index_value,
+		          error );
 
 		if( result == -1 )
 		{
@@ -647,13 +648,13 @@ int libpff_folder_determine_sub_messages(
 		sub_messages_descriptor_identifier = internal_item->item_descriptor->descriptor_identifier + 12;
 
 		result = libpff_descriptors_index_get_index_value_by_identifier(
-			  internal_item->descriptors_index,
-			  internal_item->io_handle,
-			  internal_item->file_io_handle,
-			  sub_messages_descriptor_identifier,
-			  internal_item->item_descriptor->recovered,
-			  &descriptor_index_value,
-			  error );
+		          internal_item->descriptors_index,
+		          internal_item->io_handle,
+		          internal_item->file_io_handle,
+		          sub_messages_descriptor_identifier,
+		          internal_item->item_descriptor->recovered,
+		          &descriptor_index_value,
+		          error );
 
 		if( result == -1 )
 		{
@@ -800,13 +801,13 @@ int libpff_folder_determine_sub_associated_contents(
 		sub_associated_contents_descriptor_identifier = internal_item->item_descriptor->descriptor_identifier + 13;
 
 		result = libpff_descriptors_index_get_index_value_by_identifier(
-			  internal_item->descriptors_index,
-			  internal_item->io_handle,
-			  internal_item->file_io_handle,
-			  sub_associated_contents_descriptor_identifier,
-			  internal_item->item_descriptor->recovered,
-			  &descriptor_index_value,
-			  error );
+		          internal_item->descriptors_index,
+		          internal_item->io_handle,
+		          internal_item->file_io_handle,
+		          sub_associated_contents_descriptor_identifier,
+		          internal_item->item_descriptor->recovered,
+		          &descriptor_index_value,
+		          error );
 
 		if( result == -1 )
 		{
@@ -970,7 +971,8 @@ int libpff_folder_determine_unknowns(
 	}
 	/* Make sure the item values have been read
 	 */
-/* TODO is this still necessary ? */
+/* TODO is this still necessary ?
+ */
 	if( internal_item->item_values->table == NULL )
 	{
 #if defined( HAVE_DEBUG_OUTPUT )
@@ -1016,11 +1018,11 @@ int libpff_folder_determine_unknowns(
 	/* Determine if the item has unknowns
 	 */
 	result = libpff_item_values_get_local_descriptors_value_by_identifier(
-		  internal_item->item_values,
-		  internal_item->file_io_handle,
-		  (uint32_t) LIBPFF_LOCAL_DESCRIPTOR_IDENTIFIER_UNKNOWN_1718,
-		  &local_descriptor_value,
-		  error );
+	          internal_item->item_values,
+	          internal_item->file_io_handle,
+	          (uint32_t) LIBPFF_LOCAL_DESCRIPTOR_IDENTIFIER_UNKNOWN_1718,
+	          &local_descriptor_value,
+	          error );
 
 	if( result == -1 )
 	{
@@ -1256,7 +1258,7 @@ int libpff_folder_get_number_of_sub_folders(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
 		 LIBCERROR_ARGUMENT_ERROR_UNSUPPORTED_VALUE,
-		 "%s: unsupported item type: 0x%08" PRIx32 "",
+		 "%s: unsupported item type: 0x%08" PRIx32 ".",
 		 function,
 		 internal_item->type );
 
@@ -1365,7 +1367,7 @@ int libpff_folder_get_sub_folder(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
 		 LIBCERROR_ARGUMENT_ERROR_UNSUPPORTED_VALUE,
-		 "%s: unsupported item type: 0x%08" PRIx32 "",
+		 "%s: unsupported item type: 0x%08" PRIx32 ".",
 		 function,
 		 internal_item->type );
 
@@ -1555,7 +1557,7 @@ int libpff_folder_get_sub_folder_by_utf8_name(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
 		 LIBCERROR_ARGUMENT_ERROR_UNSUPPORTED_VALUE,
-		 "%s: unsupported item type: 0x%08" PRIx32 "",
+		 "%s: unsupported item type: 0x%08" PRIx32 ".",
 		 function,
 		 internal_item->type );
 
@@ -1674,6 +1676,8 @@ int libpff_folder_get_sub_folder_by_utf8_name(
 			          utf8_sub_folder_name_size,
 			          error );
 
+			record_entry = NULL;
+
 			if( result == -1 )
 			{
 				libcerror_error_set(
@@ -1685,7 +1689,7 @@ int libpff_folder_get_sub_folder_by_utf8_name(
 
 				return( -1 );
 			}
-			else if( result != 0 )
+			else if( result == LIBUNA_COMPARE_EQUAL )
 			{
 				break;
 			}
@@ -1838,7 +1842,7 @@ int libpff_folder_get_sub_folder_by_utf16_name(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
 		 LIBCERROR_ARGUMENT_ERROR_UNSUPPORTED_VALUE,
-		 "%s: unsupported item type: 0x%08" PRIx32 "",
+		 "%s: unsupported item type: 0x%08" PRIx32 ".",
 		 function,
 		 internal_item->type );
 
@@ -1957,6 +1961,8 @@ int libpff_folder_get_sub_folder_by_utf16_name(
 			          utf16_sub_folder_name_size,
 			          error );
 
+			record_entry = NULL;
+
 			if( result == -1 )
 			{
 				libcerror_error_set(
@@ -1968,7 +1974,7 @@ int libpff_folder_get_sub_folder_by_utf16_name(
 
 				return( -1 );
 			}
-			else if( result != 0 )
+			else if( result == LIBUNA_COMPARE_EQUAL )
 			{
 				break;
 			}
@@ -2115,7 +2121,7 @@ int libpff_folder_get_sub_folders(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
 		 LIBCERROR_ARGUMENT_ERROR_UNSUPPORTED_VALUE,
-		 "%s: unsupported item type: 0x%08" PRIx32 "",
+		 "%s: unsupported item type: 0x%08" PRIx32 ".",
 		 function,
 		 internal_item->type );
 
@@ -2313,7 +2319,7 @@ int libpff_folder_get_number_of_sub_messages(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
 		 LIBCERROR_ARGUMENT_ERROR_UNSUPPORTED_VALUE,
-		 "%s: unsupported item type: 0x%08" PRIx32 "",
+		 "%s: unsupported item type: 0x%08" PRIx32 ".",
 		 function,
 		 internal_item->type );
 
@@ -2422,7 +2428,7 @@ int libpff_folder_get_sub_message(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
 		 LIBCERROR_ARGUMENT_ERROR_UNSUPPORTED_VALUE,
-		 "%s: unsupported item type: 0x%08" PRIx32 "",
+		 "%s: unsupported item type: 0x%08" PRIx32 ".",
 		 function,
 		 internal_item->type );
 
@@ -2611,7 +2617,7 @@ int libpff_folder_get_sub_message_by_utf8_name(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
 		 LIBCERROR_ARGUMENT_ERROR_UNSUPPORTED_VALUE,
-		 "%s: unsupported item type: 0x%08" PRIx32 "",
+		 "%s: unsupported item type: 0x%08" PRIx32 ".",
 		 function,
 		 internal_item->type );
 
@@ -2730,6 +2736,8 @@ int libpff_folder_get_sub_message_by_utf8_name(
 			          utf8_sub_message_name_size,
 			          error );
 
+			record_entry = NULL;
+
 			if( result == -1 )
 			{
 				libcerror_error_set(
@@ -2741,7 +2749,7 @@ int libpff_folder_get_sub_message_by_utf8_name(
 
 				return( -1 );
 			}
-			else if( result != 0 )
+			else if( result == LIBUNA_COMPARE_EQUAL )
 			{
 				break;
 			}
@@ -2893,7 +2901,7 @@ int libpff_folder_get_sub_message_by_utf16_name(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
 		 LIBCERROR_ARGUMENT_ERROR_UNSUPPORTED_VALUE,
-		 "%s: unsupported item type: 0x%08" PRIx32 "",
+		 "%s: unsupported item type: 0x%08" PRIx32 ".",
 		 function,
 		 internal_item->type );
 
@@ -3012,6 +3020,8 @@ int libpff_folder_get_sub_message_by_utf16_name(
 			          utf16_sub_message_name_size,
 			          error );
 
+			record_entry = NULL;
+
 			if( result == -1 )
 			{
 				libcerror_error_set(
@@ -3023,7 +3033,7 @@ int libpff_folder_get_sub_message_by_utf16_name(
 
 				return( -1 );
 			}
-			else if( result != 0 )
+			else if( result == LIBUNA_COMPARE_EQUAL )
 			{
 				break;
 			}
@@ -3169,7 +3179,7 @@ int libpff_folder_get_sub_messages(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
 		 LIBCERROR_ARGUMENT_ERROR_UNSUPPORTED_VALUE,
-		 "%s: unsupported item type: 0x%08" PRIx32 "",
+		 "%s: unsupported item type: 0x%08" PRIx32 ".",
 		 function,
 		 internal_item->type );
 
@@ -3367,7 +3377,7 @@ int libpff_folder_get_number_of_sub_associated_contents(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
 		 LIBCERROR_ARGUMENT_ERROR_UNSUPPORTED_VALUE,
-		 "%s: unsupported item type: 0x%08" PRIx32 "",
+		 "%s: unsupported item type: 0x%08" PRIx32 ".",
 		 function,
 		 internal_item->type );
 
@@ -3476,7 +3486,7 @@ int libpff_folder_get_sub_associated_content(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
 		 LIBCERROR_ARGUMENT_ERROR_UNSUPPORTED_VALUE,
-		 "%s: unsupported item type: 0x%08" PRIx32 "",
+		 "%s: unsupported item type: 0x%08" PRIx32 ".",
 		 function,
 		 internal_item->type );
 
@@ -3659,7 +3669,7 @@ int libpff_folder_get_sub_associated_contents(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
 		 LIBCERROR_ARGUMENT_ERROR_UNSUPPORTED_VALUE,
-		 "%s: unsupported item type: 0x%08" PRIx32 "",
+		 "%s: unsupported item type: 0x%08" PRIx32 ".",
 		 function,
 		 internal_item->type );
 
@@ -3857,7 +3867,7 @@ int libpff_folder_get_unknowns(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
 		 LIBCERROR_ARGUMENT_ERROR_UNSUPPORTED_VALUE,
-		 "%s: unsupported item type: 0x%08" PRIx32 "",
+		 "%s: unsupported item type: 0x%08" PRIx32 ".",
 		 function,
 		 internal_item->type );
 

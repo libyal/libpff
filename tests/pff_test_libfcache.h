@@ -19,8 +19,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#if !defined( _PFF_TESTS_LIBFCACHE_H )
-#define _PFF_TESTS_LIBFCACHE_H
+#if !defined( _PFF_TEST_LIBFCACHE_H )
+#define _PFF_TEST_LIBFCACHE_H
 
 #include <common.h>
 
@@ -46,5 +46,5 @@
 
 #endif /* defined( HAVE_LOCAL_LIBFCACHE ) */
 
-#endif /* !defined( _PFF_TESTS_LIBFCACHE_H ) */
+#endif /* !defined( _PFF_TEST_LIBFCACHE_H ) */
 

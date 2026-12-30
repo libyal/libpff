@@ -126,10 +126,10 @@ int libpff_decompress_data(
 		zlib_uncompressed_data_size = (uLongf) *uncompressed_data_size;
 
 		result = uncompress(
-			  (Bytef *) uncompressed_data,
-			  &zlib_uncompressed_data_size,
-			  (Bytef *) compressed_data,
-			  (uLong) compressed_data_size );
+		          (Bytef *) uncompressed_data,
+		          &zlib_uncompressed_data_size,
+		          (Bytef *) compressed_data,
+		          (uLong) compressed_data_size );
 
 		if( result == Z_OK )
 		{
@@ -157,7 +157,7 @@ int libpff_decompress_data(
 			if( libcnotify_verbose != 0 )
 			{
 				libcnotify_printf(
-				"%s: unable to read compressed data: target buffer too small.\n",
+				 "%s: unable to read compressed data: target buffer too small.\n",
 				 function );
 			}
 #endif

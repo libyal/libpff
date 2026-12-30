@@ -24,7 +24,7 @@
 
 #include <libpff/types.h>
 
-#ifdef __cplusplus
+#if defined( __cplusplus )
 extern "C" {
 #endif
 
@@ -389,7 +389,7 @@ enum LIBPFF_ENTRY_TYPES
 #define LIBPFF_ENTRY_TYPE_AMOUNT_OF_UNREAD_CONTENT_ITEMS	LIBPFF_ENTRY_TYPE_NUMBER_OF_UNREAD_CONTENT_ITEMS
 #define LIBPFF_ENTRY_TYPE_AMOUNT_OF_ASSOCIATED_CONTENT		LIBPFF_ENTRY_TYPE_NUMBER_OF_ASSOCIATED_CONTENT
 
-#ifdef __cplusplus
+#if defined( __cplusplus )
 }
 #endif
 

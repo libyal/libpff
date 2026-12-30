@@ -92,7 +92,12 @@ int libpff_index_node_initialize(
 		 "%s: unable to clear index node.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *index_node );
+
+		*index_node = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 
@@ -378,7 +383,8 @@ int libpff_index_node_read_data(
 			 calculated_checksum );
 		}
 #endif
-		/* TODO smart error handling */
+		/* TODO smart error handling
+		 */
 	}
 	if( file_type == LIBPFF_FILE_TYPE_32BIT )
 	{
@@ -494,9 +500,9 @@ int libpff_index_node_read_data(
 			if( entry_index == index_node->number_of_entries )
 			{
 				result = libpff_index_node_check_for_empty_block(
-					  index_node_entry_data,
-					  index_node_entry_data_size,
-					  error );
+				          index_node_entry_data,
+				          index_node_entry_data_size,
+				          error );
 
 				if( result == -1 )
 				{

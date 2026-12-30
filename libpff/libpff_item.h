@@ -33,8 +33,8 @@
 #include "libpff_item_tree.h"
 #include "libpff_item_values.h"
 #include "libpff_libbfio.h"
-#include "libpff_libcerror.h"
 #include "libpff_libcdata.h"
+#include "libpff_libcerror.h"
 #include "libpff_libfcache.h"
 #include "libpff_libfdata.h"
 #include "libpff_offsets_index.h"
@@ -88,11 +88,11 @@ struct libpff_internal_item
 
 	/* The item descriptor
 	 */
-        libpff_item_descriptor_t *item_descriptor;
+	libpff_item_descriptor_t *item_descriptor;
 
 	/* The item values
 	 */
-        libpff_item_values_t *item_values;
+	libpff_item_values_t *item_values;
 
 	/* The ASCII codepage
 	 */

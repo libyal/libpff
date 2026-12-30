@@ -101,7 +101,12 @@ int libpff_index_initialize(
 		 "%s: unable to clear index.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *index );
+
+		*index = NULL;
+
+		return( -1 );
 	}
 	( *index )->type                   = index_type;
 	( *index )->root_node_offset       = root_node_offset;
@@ -393,7 +398,8 @@ int libpff_index_get_leaf_node_from_node_by_identifier(
 		 index->type,
 		 index_node->type );
 
-		/* TODO error tolerance */
+		/* TODO error tolerance
+		 */
 
 		goto on_error;
 	}
@@ -410,7 +416,8 @@ int libpff_index_get_leaf_node_from_node_by_identifier(
 			 node_back_pointer,
 			 index_node->back_pointer );
 
-			/* TODO error tolerance */
+			/* TODO error tolerance
+			 */
 
 			goto on_error;
 		}
@@ -533,17 +540,17 @@ int libpff_index_get_leaf_node_from_node_by_identifier(
 			goto on_error;
 		}
 		result = libpff_index_get_leaf_node_from_node_by_identifier(
-			  index,
-			  io_handle,
-			  file_io_handle,
-			  node_block_tree,
-			  sub_node_offset,
-			  sub_node_back_pointer,
-			  identifier,
-			  leaf_node,
-			  leaf_node_entry_index,
-			  recursion_depth + 1,
-			  error );
+		          index,
+		          io_handle,
+		          file_io_handle,
+		          node_block_tree,
+		          sub_node_offset,
+		          sub_node_back_pointer,
+		          identifier,
+		          leaf_node,
+		          leaf_node_entry_index,
+		          recursion_depth + 1,
+		          error );
 
 		if( result == -1 )
 		{
@@ -678,17 +685,17 @@ int libpff_index_get_value_by_identifier(
 	}
 #endif
 	result = libpff_index_get_leaf_node_from_node_by_identifier(
-		  index,
-		  io_handle,
-		  file_io_handle,
-		  node_block_tree,
-		  index->root_node_offset,
-		  index->root_node_back_pointer,
-		  identifier,
-		  &leaf_node,
-		  &leaf_node_entry_index,
-		  0,
-		  error );
+	          index,
+	          io_handle,
+	          file_io_handle,
+	          node_block_tree,
+	          index->root_node_offset,
+	          index->root_node_back_pointer,
+	          identifier,
+	          &leaf_node,
+	          &leaf_node_entry_index,
+	          0,
+	          error );
 
 	if( result == -1 )
 	{

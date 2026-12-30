@@ -239,7 +239,7 @@ int libpff_local_descriptors_tree_clone(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_INITIALIZE_FAILED,
-		 "%s: unable to create destination local descriptors tree",
+		 "%s: unable to create destination local descriptors tree.",
 		 function );
 
 		goto on_error;
@@ -281,12 +281,12 @@ int libpff_local_descriptors_tree_get_value_by_identifier(
 		return( -1 );
 	}
 	result = libpff_local_descriptors_get_value_by_identifier(
-		  local_descriptors_tree->local_descriptors,
-		  local_descriptors_tree->io_handle,
-		  file_io_handle,
-		  identifier,
-		  local_descriptor_value,
-		  error );
+	          local_descriptors_tree->local_descriptors,
+	          local_descriptors_tree->io_handle,
+	          file_io_handle,
+	          identifier,
+	          local_descriptor_value,
+	          error );
 
 	if( result == -1 )
 	{

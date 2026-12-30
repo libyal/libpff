@@ -251,7 +251,8 @@ int pff_test_mapi_value_get_data_as_utf8_string_size(
 	 "error",
 	 error );
 
-/* TODO test codepage 65000 UTF-7 */
+/* TODO test codepage 65000 UTF-7
+ */
 
 	result = libpff_mapi_value_get_data_as_utf8_string_size(
 	          LIBPFF_VALUE_TYPE_STRING_ASCII,
@@ -431,7 +432,8 @@ int pff_test_mapi_value_get_data_as_utf8_string(
 	 "error",
 	 error );
 
-/* TODO test codepage 65000 UTF-7 */
+/* TODO test codepage 65000 UTF-7
+ */
 
 	result = libpff_mapi_value_get_data_as_utf8_string(
 	          LIBPFF_VALUE_TYPE_STRING_ASCII,
@@ -649,7 +651,8 @@ int pff_test_mapi_value_get_data_as_utf16_string_size(
 	 "error",
 	 error );
 
-/* TODO test codepage 65000 UTF-7 */
+/* TODO test codepage 65000 UTF-7
+ */
 
 	result = libpff_mapi_value_get_data_as_utf16_string_size(
 	          LIBPFF_VALUE_TYPE_STRING_ASCII,
@@ -829,7 +832,8 @@ int pff_test_mapi_value_get_data_as_utf16_string(
 	 "error",
 	 error );
 
-/* TODO test codepage 65000 UTF-7 */
+/* TODO test codepage 65000 UTF-7
+ */
 
 	result = libpff_mapi_value_get_data_as_utf16_string(
 	          LIBPFF_VALUE_TYPE_STRING_ASCII,

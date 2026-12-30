@@ -58,8 +58,8 @@ const char *libpff_debug_get_name_to_id_map_property_type_identifier(
 				return( "PidTagNameidBucketCount" );
 		}
 	}
-        else if( entry_type == 0x0002 )
-        {
+	else if( entry_type == 0x0002 )
+	{
 		switch( value_type )
 		{
 			case 0x0102:
@@ -107,8 +107,8 @@ const char *libpff_debug_get_name_to_id_map_property_type_description(
 				return( "Name to ID Map Number of Validation Entries" );
 		}
 	}
-        else if( entry_type == 0x0002 )
-        {
+	else if( entry_type == 0x0002 )
+	{
 		switch( value_type )
 		{
 			case 0x0102:
@@ -671,18 +671,18 @@ int libpff_debug_name_to_id_map_value_print(
 					}
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 					result = libfguid_identifier_copy_to_utf16_string(
-						  guid,
-						  (uint16_t *) guid_string,
-						  48,
-						  LIBFGUID_STRING_FORMAT_FLAG_USE_LOWER_CASE,
-						  error );
+					          guid,
+					          (uint16_t *) guid_string,
+					          48,
+					          LIBFGUID_STRING_FORMAT_FLAG_USE_LOWER_CASE,
+					          error );
 #else
 					result = libfguid_identifier_copy_to_utf8_string(
-						  guid,
-						  (uint8_t *) guid_string,
-						  48,
-						  LIBFGUID_STRING_FORMAT_FLAG_USE_LOWER_CASE,
-						  error );
+					          guid,
+					          (uint8_t *) guid_string,
+					          48,
+					          LIBFGUID_STRING_FORMAT_FLAG_USE_LOWER_CASE,
+					          error );
 #endif
 					if( result != 1 )
 					{

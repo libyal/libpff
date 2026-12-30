@@ -19,8 +19,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#if !defined( _LIBPFF_NODE_INDEX_H )
-#define _LIBPFF_NODE_INDEX_H
+#if !defined( _LIBPFF_INDEX_NODE_H )
+#define _LIBPFF_INDEX_NODE_H
 
 #include <common.h>
 #include <types.h>
@@ -126,5 +126,5 @@ int libpff_index_node_check_for_empty_block(
 }
 #endif
 
-#endif /* !defined( _LIBPFF_NODE_INDEX_H ) */
+#endif /* !defined( _LIBPFF_INDEX_NODE_H ) */
 
