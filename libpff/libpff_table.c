@@ -5942,7 +5942,7 @@ int libpff_table_read_7c_column_definitions(
 		}
 #endif
 		if( ( column_definition->entry_type >= 0x8000 )
-		 || ( column_definition->entry_type <= 0xfffe ) )
+		 && ( column_definition->entry_type <= 0xfffe ) )
 		{
 			result = libpff_name_to_id_map_entry_get_entry_by_identifier(
 			          name_to_id_map_list,
@@ -7432,7 +7432,7 @@ int libpff_table_read_ac_column_definitions(
 		}
 #endif
 		if( ( column_definition->entry_type >= 0x8000 )
-		 || ( column_definition->entry_type <= 0xfffe ) )
+		 && ( column_definition->entry_type <= 0xfffe ) )
 		{
 			result = libpff_name_to_id_map_entry_get_entry_by_identifier(
 			          name_to_id_map_list,
@@ -9267,7 +9267,7 @@ int libpff_table_read_entry_value(
 	}
 #endif
 	if( ( record_entry_type >= 0x8000 )
-	 || ( record_entry_type <= 0xfffe ) )
+	 && ( record_entry_type <= 0xfffe ) )
 	{
 		/* The corresponding name to id map entry was already determined
 		 */
